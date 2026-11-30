@@ -1,0 +1,142 @@
+<div class="jcf-modulo">
+
+  <div class="jcf-banner jcf-banner--columna">
+    <h1 class="jcf-titulo">Verificar solicitudes de baja</h1>
+    <span class="jcf-subtitulo">
+      <span *ngIf="entidad">Coordinación {{ entidad }} · </span>
+      {{ conteos.solicitadas }} pendientes de su revisión
+    </span>
+  </div>
+
+  <!-- Flujo de estados -->
+  <div class="jcf-card flujo">
+    <span class="paso">Solicitada · técnico</span>
+    <mat-icon>arrow_forward</mat-icon>
+    <span class="paso paso--activo">Verificada · usted</span>
+    <mat-icon>arrow_forward</mat-icon>
+    <span class="paso">Tramitada</span>
+    <mat-icon>arrow_forward</mat-icon>
+    <span class="paso">Confirmada</span>
+  </div>
+
+  <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <div class="jcf-card jcf-vacio" *ngIf="!cargando && !solicitudes.length">
+    <mat-icon>fact_check</mat-icon>
+    <span>No hay solicitudes de baja en la cola de su entidad.</span>
+  </div>
+
+  <!-- Detalle de la solicitud enfocada -->
+  <div class="jcf-card jcf-card--flotante detalle" *ngIf="solicitudEnfocada">
+    <div class="detalle-datos">
+      <span class="detalle-nombre">{{ solicitudEnfocada.cNombreAprendiz }}</span>
+      <span class="jcf-subtitulo">
+        {{ solicitudEnfocada.cCurpAprendiz || solicitudEnfocada.cFolioAprendiz }}
+        <span *ngIf="entidad"> · {{ entidad }}</span>
+      </span>
+
+      <div class="dato">
+        <span class="jcf-etiqueta">Técnico que solicita</span>
+        <span>{{ solicitudEnfocada.cNombreTecnico || '—' }}</span>
+      </div>
+      <div class="dato">
+        <span class="jcf-etiqueta">Motivo del catálogo</span>
+        <span class="jcf-fuerte">{{ solicitudEnfocada.cMotivoBaja || '—' }}</span>
+      </div>
+      <div class="dato">
+        <span class="jcf-etiqueta">Fecha de la solicitud</span>
+        <span>{{ solicitudEnfocada.dFechaSolicitud | date:'dd/MM/yyyy' }}</span>
+      </div>
+      <div class="dato">
+        <span class="jcf-etiqueta">Descripción</span>
+        <span class="dato-descripcion">{{ solicitudEnfocada.cObservaciones || 'Sin descripción capturada.' }}</span>
+      </div>
+      <div class="dato" *ngIf="solicitudEnfocada.cFileIdEvidencia">
+        <span class="jcf-etiqueta">Evidencia</span>
+        <button type="button" class="jcf-enlace enlace-evidencia" (click)="verEvidencia(solicitudEnfocada)">
+          <mat-icon>picture_as_pdf</mat-icon>Ver evidencia
+        </button>
+      </div>
+      <div class="dato">
+        <span class="jcf-etiqueta">Estado actual</span>
+        <span class="jcf-chip" [ngClass]="claseEstado(solicitudEnfocada)">
+          {{ estado(solicitudEnfocada) }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Lo ya dictaminado se consulta, no se vuelve a dictaminar desde aquí. -->
+    <div class="detalle-acciones" *ngIf="estado(solicitudEnfocada) === 'PENDIENTE'">
+      <span class="jcf-etiqueta">Nota de verificación (obligatoria si devuelve)</span>
+      <textarea class="jcf-textarea" rows="4" [(ngModel)]="notaVerificacion"
+                placeholder="Ej. Confirmado con el técnico por teléfono el 29/07…"></textarea>
+
+      <button type="button" class="jcf-btn jcf-btn--confirmar jcf-btn--bloque"
+              [disabled]="cargando" (click)="verificarBaja(solicitudEnfocada)">
+        <mat-icon>check</mat-icon>Verificar solicitud
+      </button>
+      <button type="button" class="jcf-btn jcf-btn--bloque"
+              [disabled]="cargando" (click)="devolverConNota(solicitudEnfocada)">
+        <mat-icon>undo</mat-icon>Devolver al técnico
+      </button>
+
+      <span class="jcf-subtitulo">Toda transición queda registrada con autor y fecha.</span>
+    </div>
+  </div>
+
+  <!-- Cola de solicitudes -->
+  <div class="jcf-card" *ngIf="solicitudes.length">
+    <div class="jcf-card-encabezado">
+      <span class="jcf-seccion-titulo">Cola<span *ngIf="entidad"> de {{ entidad }}</span></span>
+      <span class="jcf-chip jcf-chip--guinda">Solicitadas {{ conteos.solicitadas }}</span>
+      <span class="jcf-chip jcf-chip--warning">Devueltas {{ conteos.devueltas }}</span>
+      <span class="jcf-chip jcf-chip--success">Verificadas {{ conteos.verificadas }}</span>
+      <span class="jcf-espacio"></span>
+      <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+              [disabled]="!totalSeleccionadas || cargando" (click)="verificarSeleccionadas()">
+        <mat-icon>checklist</mat-icon>Verificar seleccionadas ({{ totalSeleccionadas }})
+      </button>
+    </div>
+
+    <div class="jcf-tabla-wrap">
+      <table class="jcf-tabla">
+        <thead>
+          <tr>
+            <th class="col-check"></th>
+            <th>Joven</th>
+            <th>Técnico</th>
+            <th>Motivo</th>
+            <th>Solicitada</th>
+            <th>Antigüedad</th>
+            <th>Estado</th>
+            <th class="jcf-num">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of solicitudes; trackBy: trackPorSolicitud"
+              [class.jcf-fila--alerta]="solicitudEnfocada?.iCveSolicitudBaja === s.iCveSolicitudBaja">
+            <td class="col-check">
+              <input type="checkbox" [checked]="seleccionadas[s.iCveSolicitudBaja]"
+                     (change)="alternarSeleccion(s)"
+                     [disabled]="estado(s) !== 'PENDIENTE'">
+            </td>
+            <td>{{ s.cNombreAprendiz }}</td>
+            <td>{{ s.cNombreTecnico || '—' }}</td>
+            <td>{{ s.cMotivoBaja || '—' }}</td>
+            <td>{{ s.dFechaSolicitud | date:'dd/MM/yy' }}</td>
+            <td>
+              <span class="jcf-chip" *ngIf="antiguedad(s) >= 4"
+                    [ngClass]="'jcf-chip--warning'">{{ antiguedad(s) }} días</span>
+              <span *ngIf="antiguedad(s) < 4">{{ antiguedad(s) }} día(s)</span>
+            </td>
+            <td><span class="jcf-chip" [ngClass]="claseEstado(s)">{{ estado(s) }}</span></td>
+            <td class="jcf-num">
+              <button type="button" class="jcf-enlace" (click)="enfocar(s)">Revisar</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

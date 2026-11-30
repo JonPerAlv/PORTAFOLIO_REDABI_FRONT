@@ -1,0 +1,1355 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">
+        {{ esEdicion ? 'Editar Comunidad Milpera' : 'Registro de Comunidad Milpera' }}
+      </h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Expediente y administración integral en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions d-flex align-items-center gap-2">
+      <span *ngIf="identificadorComunidad" class="header-badge-white-guinda text-noto-sans-bold">
+        <mat-icon class="text-16 icon-16 vertical-align-middle mr-4px" >groups</mat-icon>
+        {{ identificadorComunidad }}
+      </span>
+      <span *ngIf="bComunidadCompleta || bExpedienteCompletoComunidad" class="header-badge-white-green text-noto-sans-bold">
+        <mat-icon class="icon-sm">verified</mat-icon> Registro completado
+      </span>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper animate-premium-slide-up mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-11 col-md-12 p-0">
+
+      <!-- Primera revisión: lo bloqueado se deshabilita; lo observado se puede corregir -->
+      <div *ngIf="edicionRevision.enRevision" class="alert d-flex align-items-center gap-2 mb-3"
+        style="background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a; border-radius: 8px;">
+        <mat-icon>pending_actions</mat-icon>
+        <span>En revisión ({{ cEtapaRevisionTexto }}): solo puedes corregir lo observado. Lo demás del padrón sigue abierto.</span>
+      </div>
+
+      <!-- Barra de Acciones Principal (Debajo del Título) -->
+      <div class="actions-card-top mb-4 p-3 bg-white shadow-sm border d-flex justify-content-between align-items-center flex-wrap gap-3 rounded-card-lg"
+        >
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn-action-back" routerLink="/pages/REDABI_ListaComunidades" (click)="volver()">
+            <mat-icon>arrow_back</mat-icon> Volver a la Lista
+          </button>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" class="btn btn-success d-flex align-items-center gap-1 font-weight-bold shadow-sm"
+            style="background-color: #1e7a46; border-color: #1b6c3e; padding: 7px 16px; border-radius: 6px;"
+            (click)="abrirDialogElegibilidadTarjeta()" [disabled]="cargando || !esEdicion">
+            <mat-icon class="icon-18">credit_card</mat-icon> Comunidad Lista para Tarjeta
+          </button>
+          <button type="button" class="btn-action-secondary" (click)="guardarComunidad(true)" [disabled]="cargando || bDatosBloqueadosRevision">
+            <mat-icon>save</mat-icon> Guardar Borrador
+          </button>
+        </div>
+      </div>
+
+      <!-- ERROR MESSAGE -->
+      <div *ngIf="mensajeError" class="alert alert-danger mb-4 shadow-sm text-left rounded-card font-weight-medium" >
+        <mat-icon class="align-middle mr-2">error_outline</mat-icon>
+        {{ mensajeError }}
+      </div>
+
+      <!-- SECTION 1: Identidad y Ubicación -->
+      <mat-card class="shadow-sm border-0 mb-4 rounded-card-xl" >
+        <div class="section-card-header py-3">
+          <h4>
+            <mat-icon class="mr-2 align-middle">location_on</mat-icon> 1. Identidad y Ubicación Geográfica
+          </h4>
+        </div>
+        <mat-card-content class="p-4">
+          <form [formGroup]="formIdentidad">
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Clave de la Comunidad</mat-label>
+                  <input class="text-noto-sans-bold" matInput formControlName="cClaveComunidad"
+                    placeholder="Autogenerado: CM-EE-MMM-LLLL-CC" readonly>
+                </mat-form-field>
+              </div>
+              <div class="col-md-8 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Nombre de la Comunidad Milpera</mat-label>
+                  <input class="text-noto-sans-bold text-uppercase" matInput formControlName="cNombreComunidad"
+                    >
+                  <mat-error *ngIf="formIdentidad.get('cNombreComunidad')?.hasError('required')">El nombre es
+                    obligatorio</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Fecha de Constitución</mat-label>
+                  <input class="text-noto-sans-bold" matInput [matDatepicker]="picker" [min]="minDateFechaCreacion" [max]="maxDateFechaCreacion"
+                    formControlName="dFechaConstitucion">
+                  <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                  <mat-datepicker #picker></mat-datepicker>
+                  <mat-error *ngIf="formIdentidad.get('dFechaConstitucion')?.hasError('required')">La fecha es obligatoria</mat-error>
+                </mat-form-field>
+              </div>
+              <div class="col-md-6 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Total de productores participantes</mat-label>
+                  <input class="text-noto-sans-bold" matInput type="number" formControlName="iTotalProductoresParticipantes" [placeholder]="'Entre 10 y ' + maxProductoresParticipantes">
+                  <mat-error *ngIf="formIdentidad.get('iTotalProductoresParticipantes')?.hasError('required')">El total de productores es obligatorio</mat-error>
+                  <mat-error *ngIf="formIdentidad.get('iTotalProductoresParticipantes')?.hasError('min') || formIdentidad.get('iTotalProductoresParticipantes')?.hasError('max')">Debe ser un valor entre 10 y {{maxProductoresParticipantes}}</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Número aproximado de clases locales</mat-label>
+                  <input class="text-noto-sans-bold" matInput type="number" formControlName="iNumeroClasesLocales" placeholder="Mayor a 0 y menor a 10">
+                  <mat-error *ngIf="formIdentidad.get('iNumeroClasesLocales')?.hasError('required')">El número de clases locales es obligatorio</mat-error>
+                  <mat-error *ngIf="formIdentidad.get('iNumeroClasesLocales')?.hasError('min') || formIdentidad.get('iNumeroClasesLocales')?.hasError('max')">Debe ser mayor a 0 y menor a 10</mat-error>
+                </mat-form-field>
+              </div>
+              <div class="col-md-6 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Sistema de cultivo predominante</mat-label>
+                  <mat-select class="text-noto-sans-bold" formControlName="iCveCultivoPredominante">
+                    <mat-option>
+                      <ngx-mat-select-search [formControl]="filterCtrlSistemaCultivo" placeholderLabel="Buscar..."
+                        noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                    </mat-option>
+                    <mat-option *ngFor="let cult of filteredSistemasCultivo | async" [value]="cult.iCveCultivoPredominante">
+                      {{cult.cDescCultivoPredominante}}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="formIdentidad.get('iCveCultivoPredominante')?.hasError('required')">El cultivo predominante
+                    es obligatorio</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-12 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Nombres locales de los maíces nativos predominantes en la comunidad</mat-label>
+                  <input class="text-noto-sans-bold text-uppercase" matInput formControlName="cNombresLocales" placeholder="Ej. Olotillo, Amarillo, Blanco, etc." >
+                  <mat-error *ngIf="formIdentidad.get('cNombresLocales')?.hasError('required')">Los nombres locales de los maíces nativos predominantes en la comunidad son obligatorios</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Entidad Federativa</mat-label>
+                  <mat-select class="text-noto-sans-bold" formControlName="iCveEntidadFederativa">
+                    <mat-option>
+                      <ngx-mat-select-search [formControl]="filterCtrlEntidad" placeholderLabel="Buscar..."
+                        noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                    </mat-option>
+                    <mat-option *ngFor="let ent of filteredEntidades | async" [value]="ent.iCveEntidadFederativa">
+                      {{ent.cDescEntidadFederativa}}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="formIdentidad.get('iCveEntidadFederativa')?.hasError('required')">La entidad es obligatoria</mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Municipio</mat-label>
+                  <mat-select class="text-noto-sans-bold" formControlName="iCveMunicipio">
+                    <mat-option>
+                      <ngx-mat-select-search [formControl]="filterCtrlMunicipio" placeholderLabel="Buscar..."
+                        noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                    </mat-option>
+                    <mat-option *ngFor="let mun of filteredMunicipios | async" [value]="mun.iCveMunicipio">
+                      {{mun.cDescMunicipio}}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="formIdentidad.get('iCveMunicipio')?.hasError('required')">El municipio es obligatorio</mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-4 mb-3">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label class="text-noto-sans-regular">Localidad</mat-label>
+                  <mat-select class="text-noto-sans-bold" formControlName="cLocalidad">
+                    <mat-option>
+                      <ngx-mat-select-search [formControl]="filterCtrlLocalidad" placeholderLabel="Buscar..."
+                        noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                    </mat-option>
+                    <mat-option *ngFor="let loc of filteredLocalidades | async" [value]="loc.CVE_LOC">
+                      {{loc.NOM_LOC}}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="formIdentidad.get('cLocalidad')?.hasError('required')">La localidad es obligatoria</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Mapa y Coordenadas -->
+            <div class="row mt-3">
+              <div class="col-md-5 mb-3">
+                <mat-card class="bg-light p-3 border rounded-card h-100" >
+                  <h5 class="text-noto-sans-bold text-secondary mb-3"><mat-icon class="align-middle">pin_drop</mat-icon>
+                    Coordenadas Geográficas</h5>
+                  <div class="mb-3">
+                    <mat-form-field appearance="outline" class="w-100 mb-2">
+                      <mat-label class="text-noto-sans-regular">Latitud</mat-label>
+                      <input class="text-noto-sans-bold" matInput type="number" step="any" formControlName="dLatitud">
+                      <mat-error *ngIf="formIdentidad.get('dLatitud')?.hasError('required')">La latitud es obligatoria</mat-error>
+                      <mat-error *ngIf="formIdentidad.get('dLatitud')?.hasError('fueraDeEntidad')">Las coordenadas no corresponden a la Entidad Federativa seleccionada</mat-error>
+                    </mat-form-field>
+                    <mat-form-field appearance="outline" class="w-100 mb-2">
+                      <mat-label class="text-noto-sans-regular">Longitud</mat-label>
+                      <input class="text-noto-sans-bold" matInput type="number" step="any" formControlName="dLongitud">
+                      <mat-error *ngIf="formIdentidad.get('dLongitud')?.hasError('required')">La longitud es obligatoria</mat-error>
+                      <mat-error *ngIf="formIdentidad.get('dLongitud')?.hasError('fueraDeEntidad')">Las coordenadas no corresponden a la Entidad Federativa seleccionada</mat-error>
+                    </mat-form-field>
+                    <div class="mb-2 text-15 badge-coord-preview" >
+                      <strong class="text-noto-sans-bold">Entidad Federativa identificada por mapeo de punto en BD:
+                      </strong>
+                      <strong [ngClass]="{
+                            'text-success': estadoDetectado && estadoDetectado !== 'No detectado / Fuera de rango' && !buscandoEstado && estadoDetectado !== 'Error de conexión',
+                            'text-warning': estadoDetectado === 'No detectado / Fuera de rango',
+                            'text-danger': estadoDetectado === 'Error de conexión',
+                            'text-info': buscandoEstado
+                          }">
+                        {{ estadoDetectado || 'Esperando coordenadas...' }}
+                      </strong>
+                    </div>
+                    <!-- <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Superficie Aproximada (ha)</mat-label>
+                      <input matInput type="number" step="any" formControlName="dSuperficieAproximada">
+                    </mat-form-field> -->
+                  </div>
+                  <button type="button" mat-raised-button color="primary" class="w-100 py-2 text-noto-sans-bold rounded" (click)="abrirMapaModal()">
+                    <mat-icon>map</mat-icon> Seleccionar en Mapa
+                  </button>
+                </mat-card>
+              </div>
+
+              <div class="col-md-7 mb-3">
+                <div id="mapaMiniaturaContainer" class="border rounded shadow-sm w-100 bg-white map-container-320" >
+                </div>
+              </div>
+            </div>
+          </form>
+
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECTION 2: Anexos de la Comunidad Milpera (Nueva Sección) -->
+      <mat-card class="shadow-sm border-0 mb-4 rounded-card-xl" *ngIf="esEdicion">
+        <div class="section-card-header py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h4>
+            <mat-icon class="mr-2 align-middle">folder_shared</mat-icon> 2. Anexos de la Comunidad Milpera
+          </h4>
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <button type="button" class="btn-action-word" [disabled]="cargando"
+              (click)="descargarAnexo5()"
+              matTooltip="Descargar / Imprimir Acta de Integración de Comunidad Milpera en Word (.DOCX)">
+              <mat-icon>description</mat-icon> Generar Acta (Anexo V)
+            </button>
+            <button type="button" class="btn-action-word" (click)="descargarAnexo7()" [disabled]="cargando"
+              matTooltip="Generar y descargar Convenio de Concertación Milpateca en Word (.DOCX)">
+              <mat-icon>description</mat-icon> Generar Convenio (Anexo VII)
+            </button>
+          </div>
+        </div>
+        <mat-card-content class="p-4">
+          <p class="text-muted mb-3 font-size-sm">
+            Genere, firme y cargue los anexos.
+          </p>
+          <app-redabi-documentos-comunidad [iCveComunidad]="comunidadId" [claveComunidad]="identificadorComunidad"
+            [bExpedienteCompletoTecnico]="bExpedienteCompletoComunidad">
+          </app-redabi-documentos-comunidad>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECCIÓN: Validación de Elegibilidad para Tarjeta Bienestar -->
+      <mat-card class="shadow-sm border-0 mb-4 rounded-card-xl elegibilidad-tarjeta-card" *ngIf="esEdicion">
+        <div class="section-card-header py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h4>
+            <mat-icon class="mr-2 align-middle">credit_card</mat-icon> Validación: Comunidad Lista para Tarjeta Bienestar
+          </h4>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-light d-flex align-items-center gap-1 font-weight-bold"
+              (click)="refrescarEstadoCompletoComunidad()" [disabled]="cargandoElegibilidad || cargando">
+              <mat-icon class="icon-16" [class.animate-spin]="cargandoElegibilidad || cargando">refresh</mat-icon>
+              Actualizar Auditoría
+            </button>
+            <button type="button" class="btn btn-sm btn-light d-flex align-items-center gap-1"
+              (click)="mostrarDetalleElegibilidad = !mostrarDetalleElegibilidad">
+              <mat-icon class="icon-16">{{ mostrarDetalleElegibilidad ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <mat-card-content class="p-4" *ngIf="mostrarDetalleElegibilidad">
+          <!-- Spinner mientras audita -->
+          <div *ngIf="cargandoElegibilidad && !elegibilidadTarjeta" class="text-center py-4">
+            <mat-spinner diameter="32" class="mx-auto mb-2"></mat-spinner>
+            <span class="text-muted font-size-sm">Auditando requisitos para asignación de tarjeta...</span>
+          </div>
+
+          <div *ngIf="elegibilidadTarjeta">
+            <!-- Banner Global de Estatus -->
+            <div class="alert p-3 mb-4 rounded-card d-flex align-items-center justify-content-between flex-wrap gap-3"
+              [ngClass]="elegibilidadTarjeta.bComunidadElegible ? 'alert-success border-success' : 'alert-warning border-warning'">
+              <div class="d-flex align-items-center gap-3">
+                <mat-icon class="icon-36" [color]="elegibilidadTarjeta.bComunidadElegible ? 'primary' : 'warn'">
+                  {{ elegibilidadTarjeta.bComunidadElegible ? 'verified' : 'pending_actions' }}
+                </mat-icon>
+                <div>
+                  <h5 class="mb-0 font-weight-bold">
+                    {{ elegibilidadTarjeta.bComunidadElegible ? '¡COMUNIDAD LISTA PARA ASIGNACIÓN DE TARJETA!' : 'COMUNIDAD CON REQUISITOS PENDIENTES PARA TARJETA' }}
+                  </h5>
+                  <small class="d-block text-dark mt-1" *ngIf="elegibilidadTarjeta.bComunidadElegible">
+                    Cumple con la Comunidad Activa con Anexos V y VII, Presidente y Tesorero Titulares con datos y 3 PDFs, y al menos {{ elegibilidadTarjeta.iTotalProductoresParticipantes }} productores en Padrón SADER.
+                  </small>
+                  <small class="d-block text-dark mt-1" *ngIf="!elegibilidadTarjeta.bComunidadElegible">
+                    Revise a continuación qué requisitos ya se tienen y cuáles faltan por completar.
+                  </small>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge px-3 py-2 font-size-sm shadow-sm"
+                  [ngClass]="elegibilidadTarjeta.bComunidadElegible ? 'badge-success' : 'badge-warning text-dark'">
+                  Padrón SADER: {{ elegibilidadTarjeta.iProductoresSaderCumplen }} / {{ elegibilidadTarjeta.iTotalProductoresParticipantes }} productores cumplidos
+                </span>
+              </div>
+            </div>
+
+            <!-- Grilla de los 3 Pilares -->
+            <div class="row">
+              <!-- Pilar 1: Comunidad -->
+              <div class="col-lg-4 mb-3">
+                <div class="card h-100 shadow-sm border rounded-card">
+                  <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center"
+                    [class.border-left-success]="elegibilidadTarjeta.comunidad.bCumple"
+                    [class.border-left-danger]="!elegibilidadTarjeta.comunidad.bCumple">
+                    <strong class="font-size-sm text-primary d-flex align-items-center">
+                      <mat-icon class="icon-18 mr-1">apartment</mat-icon> 1. Comunidad Milpera
+                    </strong>
+                    <mat-icon [color]="elegibilidadTarjeta.comunidad.bCumple ? 'primary' : 'warn'" class="icon-20">
+                      {{ elegibilidadTarjeta.comunidad.bCumple ? 'check_circle' : 'cancel' }}
+                    </mat-icon>
+                  </div>
+                  <div class="card-body p-3 font-size-sm">
+                    <ul class="list-unstyled mb-0">
+                      <li class="d-flex align-items-center justify-content-between py-1 border-bottom">
+                        <span>Comunidad Activa:</span>
+                        <span class="badge" [ngClass]="elegibilidadTarjeta.comunidad.bActiva ? 'badge-success' : 'badge-danger'">
+                          {{ elegibilidadTarjeta.comunidad.bActiva ? 'Sí (Activa)' : 'Inactiva' }}
+                        </span>
+                      </li>
+                      <li class="d-flex align-items-center justify-content-between py-1 border-bottom">
+                        <span>Acta Anexo V (Tipo 3):</span>
+                        <span class="badge" [ngClass]="elegibilidadTarjeta.comunidad.bTieneAnexoV ? 'badge-success' : 'badge-secondary'">
+                          {{ elegibilidadTarjeta.comunidad.bTieneAnexoV ? '✓ Cargado' : 'Falta Anexo V' }}
+                        </span>
+                      </li>
+                      <li class="d-flex align-items-center justify-content-between py-1">
+                        <span>Anexo VII (firmado o sin firmas):</span>
+                        <span class="badge" [ngClass]="elegibilidadTarjeta.comunidad.bTieneAnexoVII ? 'badge-success' : 'badge-secondary'">
+                          {{ elegibilidadTarjeta.comunidad.bTieneAnexoVII ? '✓ Cargado' : 'Falta Anexo VII' }}
+                        </span>
+                      </li>
+                    </ul>
+                    <div *ngIf="elegibilidadTarjeta.comunidad.faltantes && elegibilidadTarjeta.comunidad.faltantes.length > 0" class="mt-2 text-danger small">
+                      <mat-icon class="icon-14 align-middle">error</mat-icon> {{ elegibilidadTarjeta.comunidad.faltantes.join(', ') }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pilar 2: Presidente y Tesorero Titulares -->
+              <div class="col-lg-4 mb-3">
+                <div class="card h-100 shadow-sm border rounded-card">
+                  <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center"
+                    [class.border-left-success]="elegibilidadTarjeta.presidente.bCumple && elegibilidadTarjeta.tesorero.bCumple"
+                    [class.border-left-danger]="!elegibilidadTarjeta.presidente.bCumple || !elegibilidadTarjeta.tesorero.bCumple">
+                    <strong class="font-size-sm text-primary d-flex align-items-center">
+                      <mat-icon class="icon-18 mr-1">group</mat-icon> 2. Comité Titular
+                    </strong>
+                    <mat-icon [color]="elegibilidadTarjeta.presidente.bCumple && elegibilidadTarjeta.tesorero.bCumple ? 'primary' : 'warn'" class="icon-20">
+                      {{ elegibilidadTarjeta.presidente.bCumple && elegibilidadTarjeta.tesorero.bCumple ? 'check_circle' : 'cancel' }}
+                    </mat-icon>
+                  </div>
+                  <div class="card-body p-3 font-size-sm">
+                    <!-- Presidente -->
+                    <div class="mb-3 pb-2 border-bottom">
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>Presidente:</strong>
+                        <span class="badge" [ngClass]="elegibilidadTarjeta.presidente.bCumple ? 'badge-success' : 'badge-warning text-dark'">
+                          {{ elegibilidadTarjeta.presidente.bCumple ? 'Completo' : 'Incompleto' }}
+                        </span>
+                      </div>
+                      <div class="text-truncate text-muted font-size-xs mb-1">
+                        {{ elegibilidadTarjeta.presidente.cNombreCompleto || 'Sin asignar' }}
+                      </div>
+                      <div *ngIf="elegibilidadTarjeta.presidente.faltantes && elegibilidadTarjeta.presidente.faltantes.length > 0" class="text-danger small mb-1">
+                        Pendiente: {{ elegibilidadTarjeta.presidente.faltantes.join(', ') }}
+                      </div>
+                      <button type="button" class="btn btn-xs btn-outline-primary w-100 py-1 font-size-xs"
+                        (click)="abrirDialogComiteTitular('PRESIDENTE')">
+                        <mat-icon class="icon-14 align-middle">edit</mat-icon> Registrar / Validar Presidente
+                      </button>
+                    </div>
+
+                    <!-- Tesorero -->
+                    <div>
+                      <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>Tesorero:</strong>
+                        <span class="badge" [ngClass]="elegibilidadTarjeta.tesorero.bCumple ? 'badge-success' : 'badge-warning text-dark'">
+                          {{ elegibilidadTarjeta.tesorero.bCumple ? 'Completo' : 'Incompleto' }}
+                        </span>
+                      </div>
+                      <div class="text-truncate text-muted font-size-xs mb-1">
+                        {{ elegibilidadTarjeta.tesorero.cNombreCompleto || 'Sin asignar' }}
+                      </div>
+                      <div *ngIf="elegibilidadTarjeta.tesorero.faltantes && elegibilidadTarjeta.tesorero.faltantes.length > 0" class="text-danger small mb-1">
+                        Pendiente: {{ elegibilidadTarjeta.tesorero.faltantes.join(', ') }}
+                      </div>
+                      <button type="button" class="btn btn-xs btn-outline-primary w-100 py-1 font-size-xs"
+                        (click)="abrirDialogComiteTitular('TESORERO')">
+                        <mat-icon class="icon-14 align-middle">edit</mat-icon> Registrar / Validar Tesorero
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Pilar 3: Productores Padrón SADER -->
+              <div class="col-lg-4 mb-3">
+                <div class="card h-100 shadow-sm border rounded-card">
+                  <div class="card-header bg-white border-bottom py-2 px-3 d-flex justify-content-between align-items-center"
+                    [class.border-left-success]="elegibilidadTarjeta.iProductoresSaderCumplen >= elegibilidadTarjeta.iTotalProductoresParticipantes"
+                    [class.border-left-danger]="elegibilidadTarjeta.iProductoresSaderCumplen < elegibilidadTarjeta.iTotalProductoresParticipantes">
+                    <strong class="font-size-sm text-primary d-flex align-items-center">
+                      <mat-icon class="icon-18 mr-1">people_alt</mat-icon> 3. Padrón SADER
+                    </strong>
+                    <mat-icon [color]="elegibilidadTarjeta.iProductoresSaderCumplen >= elegibilidadTarjeta.iTotalProductoresParticipantes ? 'primary' : 'warn'" class="icon-20">
+                      {{ elegibilidadTarjeta.iProductoresSaderCumplen >= elegibilidadTarjeta.iTotalProductoresParticipantes ? 'check_circle' : 'cancel' }}
+                    </mat-icon>
+                  </div>
+                  <div class="card-body p-3 font-size-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span>Meta Requerida (Sec. 1):</span>
+                      <strong>{{ elegibilidadTarjeta.iTotalProductoresParticipantes }} productores</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span>Cumplen Criterios SADER:</span>
+                      <strong [class.text-success]="elegibilidadTarjeta.iProductoresSaderCumplen >= elegibilidadTarjeta.iTotalProductoresParticipantes"
+                              [class.text-danger]="elegibilidadTarjeta.iProductoresSaderCumplen < elegibilidadTarjeta.iTotalProductoresParticipantes">
+                        {{ elegibilidadTarjeta.iProductoresSaderCumplen }} de {{ elegibilidadTarjeta.iTotalProductoresRegistrados }}
+                      </strong>
+                    </div>
+
+                    <!-- Barra de progreso -->
+                    <div class="progress mb-3" style="height: 10px;">
+                      <div class="progress-bar"
+                        [ngClass]="elegibilidadTarjeta.iProductoresSaderCumplen >= elegibilidadTarjeta.iTotalProductoresParticipantes ? 'bg-success' : 'bg-warning'"
+                        role="progressbar"
+                        [style.width.%]="elegibilidadTarjeta.iTotalProductoresParticipantes > 0 ? (elegibilidadTarjeta.iProductoresSaderCumplen / elegibilidadTarjeta.iTotalProductoresParticipantes * 100) : 0">
+                      </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button type="button" class="btn btn-sm w-100 font-size-xs"
+                        [ngClass]="filtroSoloPendientesTarjeta ? 'btn-danger' : 'btn-outline-danger'"
+                        (click)="toggleFiltroSoloPendientesTarjeta()">
+                        <mat-icon class="icon-14 align-middle">filter_alt</mat-icon>
+                        {{ filtroSoloPendientesTarjeta ? 'Ver Todos' : 'Filtrar Solo Pendientes SADER' }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECTION 3: Productores  -->
+      <mat-card class="shadow-sm border-0 mb-4 rounded-card-xl" >
+        <div class="section-card-header py-3">
+          <h4>
+            <mat-icon class="mr-2 align-middle">people</mat-icon> 3. Productores
+          </h4>
+          <button class="btn-action-new"
+            [disabled]="!esEdicion || bPadronBloqueado" (click)="agregarProductor()"
+            [matTooltip]="bPadronBloqueado ? 'Comunidad Completa: Registro de nuevos productores bloqueado' : 'Agregar nuevo productor'">
+            <mat-icon>{{bPadronBloqueado ? 'lock' : 'person_add'}}</mat-icon> {{bPadronBloqueado ? 'Comunidad
+            Completa' : 'Agregar Productor'}}
+          </button>
+        </div>
+        <mat-card-content class="p-4">
+          <div *ngIf="!esEdicion" class="alert alert-info text-center mb-0 py-3 rounded-card" >
+            <mat-icon class="align-middle mr-1">info</mat-icon> Guarde la comunidad inicialmente para poder asociar
+            productores.
+          </div>
+
+          <div *ngIf="esEdicion">
+            <!-- Pestañas de Visualización: Activos vs Dados de baja -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div class="btn-group" role="group" *ngIf="esAdmin">
+
+                <button type="button" class="btn text-noto-sans-bold d-inline-flex align-items-center gap-1"
+                        [ngClass]="vistaProductoresTab === 'activos' ? 'btn-success' : 'btn-outline-success'"
+                        (click)="cambiarTabProductores('activos')">
+                  <mat-icon class="icon-16">group</mat-icon>
+                  <span>Productores Activos ({{listaProductores.length}})</span>
+                </button>
+                
+                <button type="button" class="btn text-noto-sans-bold d-inline-flex align-items-center gap-1"
+                        [ngClass]="vistaProductoresTab === 'inactivos' ? 'btn-danger' : 'btn-outline-danger'"
+                        (click)="cambiarTabProductores('inactivos')"
+                        matTooltip="Ver productores dados de baja para reincorporarlos a esta comunidad">
+                  <mat-icon class="icon-16">person_off</mat-icon>
+                  <span>Dados de baja ({{totalProductoresBaja}})</span>
+                </button>
+
+              </div>
+            </div>
+
+            <!-- CONTENEDOR 1: PRODUCTORES ACTIVOS -->
+            <div *ngIf="vistaProductoresTab === 'activos'">
+            <!-- KPIs con Regla de 4 Colores que actúan como Filtro -->
+            <div class="row mb-3 g-2">
+              <div class="col-md-2 col-6">
+                <button type="button" 
+                        class="w-100 p-2 border rounded text-center bg-white shadow-sm border-left-verde-accent btn-kpi-filtro"
+                        [class.active-kpi-filter]="filtroTarjetaEstado === null"
+                        [attr.aria-pressed]="filtroTarjetaEstado === null"
+                        (click)="filtrarPorTarjeta(null)"
+                        matTooltip="Mostrar todos los productores">
+                  <span class="text-muted font-size-xs d-block">Total</span>
+                  <h4 class="text-noto-sans-bold mt-1 mb-0">{{totalProductores}}</h4>
+                  <small class="text-muted font-size-xxs">{{totalHombres}} H / {{totalMujeres}} M</small>
+                </button>
+              </div>
+              <div class="col-md-2 col-6">
+                <button type="button" 
+                        class="w-100 p-2 border rounded text-center bg-white shadow-sm btn-kpi-filtro"
+                        [class.active-kpi-filter]="filtroTarjetaEstado === 'Completo'"
+                        [attr.aria-pressed]="filtroTarjetaEstado === 'Completo'"
+                        style="border-left: 4px solid #1e7a46 !important;"
+                        (click)="filtrarPorTarjeta('Completo')"
+                        matTooltip="Filtrar por productores completos">
+                  <span class="text-muted font-size-xs d-block">Completos</span>
+                  <h4 class="text-noto-sans-bold mt-1 mb-0" style="color: #1e7a46;">{{totalCompletos}}</h4>
+                  <small class="text-muted font-size-xxs">Listos para tarjeta</small>
+                </button>
+              </div>
+              <div class="col-md-3 col-6">
+                <button type="button" 
+                        class="w-100 p-2 border rounded text-center bg-white shadow-sm btn-kpi-filtro"
+                        [class.active-kpi-filter]="filtroTarjetaEstado === 'Incompleto'"
+                        [attr.aria-pressed]="filtroTarjetaEstado === 'Incompleto'"
+                        style="border-left: 4px solid #94a3b8 !important;"
+                        (click)="filtrarPorTarjeta('Incompleto')"
+                        matTooltip="Filtrar por productores incompletos">
+                  <span class="text-muted font-size-xs d-block">Incompletos</span>
+                  <h4 class="text-noto-sans-bold mt-1 mb-0" style="color: #64748b;">{{totalIncompletos}}</h4>
+                  <small class="text-muted font-size-xxs">Falta dato/doc</small>
+                </button>
+              </div>
+              <div class="col-md-2 col-6">
+                <button type="button" 
+                        class="w-100 p-2 border rounded text-center bg-white shadow-sm btn-kpi-filtro"
+                        [class.active-kpi-filter]="filtroTarjetaEstado === 'Con observación'"
+                        [attr.aria-pressed]="filtroTarjetaEstado === 'Con observación'"
+                        style="border-left: 4px solid #dc2626 !important;"
+                        (click)="filtrarPorTarjeta('Con observación')"
+                        matTooltip="Filtrar por productores con observación">
+                  <span class="text-muted font-size-xs d-block">Con Observación</span>
+                  <h4 class="text-noto-sans-bold mt-1 mb-0 text-danger">{{totalObservados}}</h4>
+                  <small class="text-muted font-size-xxs">Por corregir</small>
+                </button>
+              </div>
+              <div class="col-md-3 col-12">
+                <button type="button" 
+                        class="w-100 p-2 border rounded text-center bg-white shadow-sm btn-kpi-filtro"
+                        [class.active-kpi-filter]="filtroTarjetaEstado === 'Corregido'"
+                        [attr.aria-pressed]="filtroTarjetaEstado === 'Corregido'"
+                        style="border-left: 4px solid #ea8a2e !important;"
+                        (click)="filtrarPorTarjeta('Corregido')"
+                        matTooltip="Filtrar por productores corregidos en espera de revisión">
+                  <span class="text-muted font-size-xs d-block">Corregidos</span>
+                  <h4 class="text-noto-sans-bold mt-1 mb-0" style="color: #ea8a2e;">{{totalCorregidos}}</h4>
+                  <small class="text-muted font-size-xxs">En espera de revisión</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Search and list -->
+            <div class="d-flex justify-content-start align-items-center mb-3">
+              <mat-form-field appearance="outline" class="mb-0 w-320px">
+                <mat-label class="text-noto-sans-bold">Buscar Productor</mat-label>
+                <input matInput (keyup)="aplicarFiltroProductores($event)" placeholder="Ej. Juan Pérez">
+                <mat-icon matSuffix>search</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <div class="overflow-visible" [hidden]="dataSourceProductores.data.length === 0" >
+              <table mat-table [dataSource]="dataSourceProductores" matSort #sortProductores="matSort"
+                class="w-100 table-hover">
+                
+                <!-- Editar (Columna Lápiz al inicio) -->
+                <ng-container matColumnDef="editar">
+                  <th mat-header-cell *matHeaderCellDef class="th-col-min-60 text-center"> EDITAR </th>
+                  <td mat-cell *matCellDef="let element" class="text-center" (click)="$event.stopPropagation()">
+                    <button mat-icon-button class="btn-action-edit" (click)="editarProductor(element)" matTooltip="Editar Productor">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <!-- Nombre Completo con Cargo Titular -->
+                <ng-container matColumnDef="cNombreCompleto">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header> Nombre Completo </th>
+                  <td mat-cell *matCellDef="let element">
+                    <div class="font-weight-bold text-dark">{{element.cNombre}} {{element.cPrimerApellido}} {{element.cSegundoApellido}}</div>
+                    <span *ngIf="obtenerCargoComite(element.iCveProductor)" class="badge badge-warning text-dark font-size-xs mt-1">
+                      {{ obtenerCargoComite(element.iCveProductor) }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <!-- CURP -->
+                <ng-container matColumnDef="cCURP">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header> CURP </th>
+                  <td mat-cell *matCellDef="let element"> <code>{{element.cCURP}}</code> </td>
+                </ng-container>
+
+                <!-- Género -->
+                <ng-container matColumnDef="genero">
+                  <th mat-header-cell *matHeaderCellDef class="text-center"> Género </th>
+                  <td mat-cell *matCellDef="let element" class="text-center">
+                    <span class="badge text-12 font-weight-semibold px-2 py-1"
+                      [style.background-color]="(element.cCURP?.length >= 11 ? element.cCURP[10] : '') === 'H' ? '#eff6ff' : ((element.cCURP?.length >= 11 ? element.cCURP[10] : '') === 'M' ? '#fdf2f8' : '#f8fafc')"
+                      [style.color]="(element.cCURP?.length >= 11 ? element.cCURP[10] : '') === 'H' ? '#1e3a8a' : ((element.cCURP?.length >= 11 ? element.cCURP[10] : '') === 'M' ? '#831843' : '#475569')"
+                      [style.border]="(element.cCURP?.length >= 11 ? element.cCURP[10] : '') === 'H' ? '1px solid #3b82f6' : ((element.cCURP?.length >= 11 ? element.cCURP[10] : '') === 'M' ? '1px solid #ec4899' : '1px solid #cbd5e1')">
+                      {{ element.cCURP?.length >= 11 ? element.cCURP[10] : '?' }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <!-- Municipio -->
+                <ng-container matColumnDef="cMunicipio">
+                  <th mat-header-cell *matHeaderCellDef> Municipio </th>
+                  <td mat-cell *matCellDef="let element"> {{element.cMunicipio || 'No especificado'}} </td>
+                </ng-container>
+
+                <!-- Localidad -->
+                <ng-container matColumnDef="cLocalidad">
+                  <th mat-header-cell *matHeaderCellDef> Localidad </th>
+                  <td mat-cell *matCellDef="let element"> {{element.cLocalidadDesc || element.cLocalidad || 'No especificado'}} </td>
+                </ng-container>
+
+                <!-- Pendientes para Tarjeta -->
+                <ng-container matColumnDef="pendientesTarjeta">
+                  <th mat-header-cell *matHeaderCellDef class="text-center"> Pendientes para Tarjeta </th>
+                  <td mat-cell *matCellDef="let element" class="text-center">
+                    <span class="badge px-2 py-1 text-12" [ngClass]="'badge-estado-' + (element.estadoTarjeta === 'Completo' ? 'completo' : (element.estadoTarjeta === 'Con observación' ? 'observado' : (element.estadoTarjeta === 'Corregido' ? 'corregido' : 'incompleto')))">
+                      {{ element.estadoTarjeta }}
+                    </span>
+                    <div *ngIf="element.pendientesTarjeta && element.pendientesTarjeta.length > 0" class="mt-1">
+                      <small class="text-muted font-size-xxs d-block" *ngFor="let pend of element.pendientesTarjeta | slice:0:2">
+                        • {{ pend }}
+                      </small>
+                      <small *ngIf="element.pendientesTarjeta.length > 2" class="text-primary font-size-xxs">
+                        +{{ element.pendientesTarjeta.length - 2 }} más
+                      </small>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Expediente y Acciones -->
+                <ng-container matColumnDef="expediente">
+                  <th mat-header-cell *matHeaderCellDef class="text-center" style="min-width: 180px;"> Acciones </th>
+                  <td mat-cell *matCellDef="let element" class="text-center" (click)="$event.stopPropagation()">
+                    <div class="d-flex align-items-center justify-content-center gap-2">
+                      <!-- Expediente Digital -->
+                      <button class="btn-action-primary px-2 py-1 font-size-xs" (click)="verDocumentosProductor(element, dialogDocumentosProductor)" matTooltip="Ver y gestionar expediente del productor">
+                        <mat-icon class="icon-16 mr-1">folder_shared</mat-icon> Expediente
+                      </button>
+
+                      <!-- Dar de baja / Eliminar Productor -->
+                      <button mat-icon-button color="warn"
+                        (click)="eliminarProductor(element)"
+                        [disabled]="bPadronBloqueado"
+                        matTooltip="Dar de baja a este productor de la comunidad">
+                        <mat-icon class="icon-18">person_remove</mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumnsProductores"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumnsProductores;" [ngClass]="row.estadoTarjetaClase" class="clickable-producer-row" (click)="editarProductor(row)"></tr>
+              </table>
+              <mat-paginator #paginatorProductores [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons
+                class="mt-2"></mat-paginator>
+            </div>
+
+            <div *ngIf="dataSourceProductores.data.length === 0" class="text-center text-muted py-4">
+              <p>No se han encontrado productores asociados a esta comunidad milpera.</p>
+            </div>
+            </div> <!-- Fin Contenedor Activos -->
+
+            <!-- CONTENEDOR 2: PRODUCTORES DADOS DE BAJA (REINCORPORACIÓN) -->
+            <div *ngIf="esAdmin && vistaProductoresTab === 'inactivos'">
+              <div class="alert alert-warning d-flex align-items-center gap-2 mb-3 rounded-card">
+                <mat-icon class="text-warning">info</mat-icon>
+                <div class="font-size-sm">
+                  <strong>Reincorporación de Productores:</strong> Al reincorporar un productor a esta comunidad, se reactivará automáticamente con sus datos, parcelas asociadas y expediente histórico.
+                </div>
+              </div>
+
+              <!-- Spinner de carga de bajas -->
+              <div class="d-flex justify-content-center my-4" *ngIf="cargandoBajas">
+                <mat-spinner diameter="35"></mat-spinner>
+              </div>
+
+              <!-- Filtro de Búsqueda de Productores en Baja -->
+              <div class="d-flex justify-content-start align-items-center mb-3" *ngIf="!cargandoBajas">
+                <mat-form-field appearance="outline" class="mb-0 w-320px">
+                  <mat-label class="text-noto-sans-bold">Buscar en dados de baja</mat-label>
+                  <input matInput (keyup)="aplicarFiltroProductoresBaja($event)" placeholder="Ej. Juan Pérez, CURP...">
+                  <mat-icon matSuffix>search</mat-icon>
+                </mat-form-field>
+              </div>
+
+              <!-- Tabla de Productores Dados de Baja -->
+              <div class="overflow-visible" *ngIf="!cargandoBajas && dataSourceProductoresBaja.data.length > 0">
+                <table mat-table [dataSource]="dataSourceProductoresBaja" matSort #sortProductoresBaja="matSort" class="w-100 table-hover">
+                  
+                  <!-- Nombre Completo -->
+                  <ng-container matColumnDef="cNombreCompleto">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="th-col-min-200"> Nombre Completo </th>
+                    <td mat-cell *matCellDef="let element">
+                      <div class="font-weight-bold text-dark">{{element.cNombre}} {{element.cPrimerApellido}} {{element.cSegundoApellido}}</div>
+                      <span class="badge bg-danger-subtle text-danger border border-danger-subtle font-size-xxs">Dado de baja</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- CURP -->
+                  <ng-container matColumnDef="cCURP">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="th-col-min-160"> CURP </th>
+                    <td mat-cell *matCellDef="let element">
+                      <span class="badge text-muted border bg-light font-size-xs">{{element.cCURP}}</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- Fecha de Baja -->
+                  <ng-container matColumnDef="dFechaBaja">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="th-col-min-120 text-center"> Fecha de Baja </th>
+                    <td mat-cell *matCellDef="let element" class="text-center">
+                      <span class="text-muted font-size-xs">{{element.dFechaBaja ? (element.dFechaBaja | date:'dd/MM/yyyy HH:mm') : 'No registrada'}}</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- Motivo de Baja -->
+                  <ng-container matColumnDef="cMotivoBaja">
+                    <th mat-header-cell *matHeaderCellDef class="th-col-min-180"> Motivo de Baja </th>
+                    <td mat-cell *matCellDef="let element">
+                      <span class="text-secondary font-size-xs fst-italic">{{element.cMotivoBaja || 'Baja administrativa'}}</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- Total Parcelas -->
+                  <ng-container matColumnDef="iTotalParcelas">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="th-col-min-100 text-center"> Parcelas </th>
+                    <td mat-cell *matCellDef="let element" class="text-center">
+                      <span class="badge bg-light text-dark border">{{element.iTotalParcelas || 0}} parcelas</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- Acción de Reincorporar -->
+                  <ng-container matColumnDef="reincorporar">
+                    <th mat-header-cell *matHeaderCellDef class="th-col-min-140 text-center"> REINCORPORACIÓN </th>
+                    <td mat-cell *matCellDef="let element" class="text-center" (click)="$event.stopPropagation()">
+                      <button *ngIf="esAdmin" type="button" class="btn btn-sm btn-success text-noto-sans-bold d-inline-flex align-items-center gap-1 py-1 px-3 shadow-xs"
+                              (click)="reincorporarProductor(element)"
+                              matTooltip="Reactivar al productor y sus parcelas en esta comunidad">
+                        <mat-icon class="icon-16">person_add</mat-icon>
+                        <span>Reincorporar</span>
+                      </button>
+                    </td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="displayedColumnsProductoresBaja"></tr>
+                  <tr mat-row *matRowDef="let row; columns: displayedColumnsProductoresBaja;"></tr>
+                </table>
+
+                <mat-paginator #paginatorProductoresBaja [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons class="mt-2"></mat-paginator>
+              </div>
+
+              <!-- Mensaje sin bajas -->
+              <div *ngIf="!cargandoBajas && dataSourceProductoresBaja.data.length === 0" class="text-center text-muted py-4">
+                <mat-icon class="icon-32 text-secondary mb-2">how_to_reg</mat-icon>
+                <p class="mb-0">No hay productores dados de baja en esta comunidad milpera.</p>
+              </div>
+            </div> <!-- Fin Contenedor Inactivos -->
+
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECTION 4: Comité Milpero -->
+      <mat-card class="shadow-sm border-0 mb-4 rounded-card-xl" >
+        <div class="section-card-header py-3">
+          <h4>
+            <mat-icon class="mr-2 align-middle">assignment_ind</mat-icon> 4. Comité Milpero
+          </h4>
+        </div>
+        <mat-card-content class="p-4">
+          <form [formGroup]="formAcompanamiento">
+            <div class="row" *ngIf="bEstecnico===false">
+              <div class="col-md-12 mb-4">
+                <mat-form-field appearance="outline" class="w-100">
+                  <mat-label>Técnico Asignado</mat-label>
+                  <mat-select class="text-noto-sans-bold" formControlName="iCveTecnico">
+                    <mat-option>
+                      <ngx-mat-select-search [formControl]="filterCtrlTecnico" placeholderLabel="Buscar..."
+                        noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                    </mat-option>
+                    <mat-option *ngFor="let tec of filteredTecnicos | async" [value]="tec.iCveTecnico">
+                      {{tec.cNombre}} {{tec.cPrimerApellido}} {{tec.cSegundoApellido}}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="formAcompanamiento.get('iCveTecnico')?.hasError('required')">El técnico es
+                    obligatorio</mat-error>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <!-- Committee Grid -->
+            <div class="border rounded p-3 bg-light">
+              <h5 class="font-weight-bold text-success mb-3">
+                <mat-icon class="align-middle mr-1">group_work</mat-icon> Integrantes del Comité Técnico Milpero
+              </h5>
+
+              <div *ngIf="listaProductores.length === 0" class="text-muted p-3 text-center">
+                <mat-icon class="mb-2 text-32 icon-32" >info_outline</mat-icon>
+                <p class="mb-0">Los integrantes del comité se podrán asignar seleccionando productores de esta comunidad
+                  (se requiere guardar la comunidad primero).</p>
+              </div>
+
+              <div class="row" *ngIf="listaProductores.length > 0">
+                <!-- Presidente -->
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Presidente Propietario</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Presi_T">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlPresiT" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredPresiT | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Presi_T')?.hasError('required')">El Presidente Propietario es obligatorio</mat-error>
+                  </mat-form-field>
+                  <button type="button" class="btn btn-sm btn-outline-success w-100 d-flex align-items-center justify-content-center gap-1 font-weight-bold mt-1"
+                    (click)="abrirDialogComiteTitular('PRESIDENTE')" [disabled]="cargando">
+                    <mat-icon class="icon-16">badge</mat-icon> Registrar / Validar Datos Presidente (Tarjeta)
+                  </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Presidente Suplente</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Presi_S">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlPresiS" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredPresiS | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Presi_S')?.hasError('required')">El Presidente Suplente es obligatorio</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Secretario -->
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Secretario Propietario</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Secr_T">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlSecrT" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredSecrT | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Secr_T')?.hasError('required')">El Secretario Propietario es obligatorio</mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Secretario Suplente</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Secr_S">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlSecrS" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredSecrS | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Secr_S')?.hasError('required')">El Secretario Suplente es obligatorio</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Tesorero -->
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Tesorero Propietario</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Teso_T">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlTesoT" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredTesoT | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Teso_T')?.hasError('required')">El Tesorero Propietario es obligatorio</mat-error>
+                  </mat-form-field>
+                  <button type="button" class="btn btn-sm btn-outline-success w-100 d-flex align-items-center justify-content-center gap-1 font-weight-bold mt-1"
+                    (click)="abrirDialogComiteTitular('TESORERO')" [disabled]="cargando">
+                    <mat-icon class="icon-16">badge</mat-icon> Registrar / Validar Datos Tesorero (Tarjeta)
+                  </button>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Tesorero Suplente</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Teso_S">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlTesoS" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredTesoS | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Teso_S')?.hasError('required')">El Tesorero Suplente es obligatorio</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Vocal 1 -->
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Vocal 1 Propietario</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Voc1_T">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlVoc1T" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredVoc1T | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Voc1_T')?.hasError('required')">El Vocal 1 Propietario es obligatorio</mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Vocal 1 Suplente</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Voc1_S">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlVoc1S" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredVoc1S | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Voc1_S')?.hasError('required')">El Vocal 1 Suplente es obligatorio</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Vocal 2 -->
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Vocal 2 Propietario</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Voc2_T">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlVoc2T" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredVoc2T | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Voc2_T')?.hasError('required')">El Vocal 2 Propietario es obligatorio</mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Vocal 2 Suplente</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Voc2_S">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlVoc2S" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredVoc2S | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formAcompanamiento.get('iCveProductor_Voc2_S')?.hasError('required')">El Vocal 2 Suplente es obligatorio</mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- Guardián del Maíz -->
+              <h5 class="font-weight-bold text-success mb-3 mt-4 border-top pt-3">
+                <mat-icon class="align-middle mr-1">eco</mat-icon> Guardián del Maíz
+              </h5>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Seleccionar Guardián (Opcional)</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iCveProductor_Guardian">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlGuardian" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option [value]="null">-- Ninguno --</mat-option>
+                      <mat-option *ngFor="let prod of filteredGuardian | async" [value]="prod.iCveProductor">
+                        {{prod.cNombre}} {{prod.cPrimerApellido}} ({{prod.cCURP}})
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label class="text-noto-sans-regular">Estatus del Guardián</mat-label>
+                    <mat-select class="text-noto-sans-bold" formControlName="iEstatusGuardian">
+                      <mat-option [value]="1">Participa</mat-option>
+                      <mat-option [value]="0">No Participa</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+              <div *ngIf="formAcompanamiento.hasError('duplicateProducers')" class="alert alert-danger mt-3 mb-0 rounded">
+                <mat-icon class="align-middle mr-1">warning</mat-icon>
+                Un mismo productor no puede ocupar más de un cargo en el comité al mismo tiempo. Por favor, verifique
+                sus selecciones.
+              </div>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECTION 5: Módulo de Aprendizaje e Innovación Comunitario (MAIC) -->
+      <mat-card class="shadow-sm border-0 mb-4 rounded-card-xl" >
+        <div class="section-card-header py-3">
+          <h4>
+            <mat-icon class="mr-2 align-middle">terrain</mat-icon> 5. Módulo de Aprendizaje e Innovación Comunitario
+          </h4>
+          <button class="btn-action-new"
+            [disabled]="!esEdicion" (click)="guardarParcelaComunidad()" *ngIf="esEdicion && !parcelaComunidad">
+            <mat-icon>add</mat-icon> Registrar Módulo
+          </button>
+        </div>
+        <mat-card-content class="p-4">
+          <div *ngIf="!esEdicion" class="alert alert-info text-center mb-0 py-3 rounded-card" >
+            <mat-icon class="align-middle mr-1">info</mat-icon>
+            Guarde la comunidad para poder registrar su módulo asociado.
+          </div>
+
+          <div *ngIf="esEdicion && !parcelaComunidad" class="text-center text-muted py-4">
+            <mat-icon class="mb-2 icon-48">terrain</mat-icon>
+            <p>No se ha registrado el módulo de esta comunidad.</p>
+            <button class="btn-action-primary"
+              (click)="guardarParcelaComunidad()">
+              <mat-icon>add</mat-icon> Registrar Módulo de Aprendizaje e Innovación Comunitario
+            </button>
+          </div>
+
+          <div *ngIf="esEdicion && parcelaComunidad" class="parcela-comunidad-info">
+            <div class="row">
+              <div class="col-md-4 mb-3" *ngIf="parcelaComunidad.cClaveMAIC">
+                <label class="text-seccion-noto-sans-regular text-12 text-vino font-weight-bold" >Clave MAIC</label>
+                <p class="font-weight-bold mb-0 text-seccion-noto-sans-bold-black text-primary">{{
+                  parcelaComunidad.cClaveMAIC }}</p>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="text-seccion-noto-sans-regular text-12" >Nombre del Predio/Módulo</label>
+                <p class="font-weight-bold mb-0 text-seccion-noto-sans-bold-black">{{ parcelaComunidad.cNombrePredio ||
+                  '—' }}</p>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="text-seccion-noto-sans-regular font-size-xs">Superficie (ha)</label>
+                <p class="font-weight-bold mb-0 text-seccion-noto-sans-regular">{{ parcelaComunidad.dSuperficie || '—'
+                  }}</p>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="text-seccion-noto-sans-regular font-size-xs">Localidad</label>
+                <p class="font-weight-bold mb-0 text-seccion-noto-sans-bold-black">{{ parcelaComunidad.cLocalidad || '—'
+                  }}</p>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="text-seccion-noto-sans-regular font-size-xs">Coordenadas</label>
+                <p class="font-weight-bold mb-0 text-seccion-noto-sans-bold-black">{{ parcelaComunidad.dLatitud }}, {{
+                  parcelaComunidad.dLongitud }}</p>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="text-seccion-noto-sans-regular font-size-xs">Sistema de Cultivo</label>
+                <p class="font-weight-bold mb-0 text-seccion-noto-sans-bold-black">{{
+                  obtenerSistemaCultivo(parcelaComunidad.iCveSistemaCultivo) }}</p>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="text-seccion-noto-sans-regular font-size-xs">Régimen Hídrico</label>
+                <p class="font-weight-bold mb-0 text-seccion-noto-sans-bold-black">{{
+                  obtenerRegimenHidrico(parcelaComunidad.iCveRegimenHidrico) }}</p>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end mt-2 gap-2">
+              <button type="button" mat-raised-button color="primary" (click)="editarParcelaComunidad()">
+                <mat-icon>edit</mat-icon> Editar Módulo
+              </button>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECTION 6: Mapa de Parcelas de Productores Integrantes -->
+      <mat-card class="shadow-sm border-0 mb-4 rounded-card-xl" *ngIf="esEdicion">
+        <div class="section-card-header py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h4>
+            <mat-icon class="mr-2 align-middle">map</mat-icon> 6. Mapa de Parcelas de Productores Integrantes
+          </h4>
+        </div>
+        <mat-card-content class="p-4 bg-light">
+          <!-- Chips resumen -->
+          <div class="row g-2 mb-3">
+            <div class="col-md-4 col-sm-6">
+              <div class="p-2 border rounded bg-white text-center shadow-sm">
+                <span class="text-muted font-size-xs d-block">Productores con Parcela</span>
+                <h5 class="text-noto-sans-bold mt-1 mb-0 text-success">{{totalProductoresMap}}</h5>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-6">
+              <div class="p-2 border rounded bg-white text-center shadow-sm">
+                <span class="text-muted font-size-xs d-block">Parcelas Georreferenciadas</span>
+                <h5 class="text-noto-sans-bold mt-1 mb-0 text-primary">{{totalParcelasMap}}</h5>
+              </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+              <div class="p-2 border rounded bg-white text-center shadow-sm">
+                <span class="text-muted font-size-xs d-block">Superficie Total Registrada</span>
+                <h5 class="text-noto-sans-bold mt-1 mb-0 text-dark">{{superficieTotalMap | number:'1.1-2'}} ha</h5>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="cargandoMapaProductores" class="text-center py-5">
+            <mat-spinner diameter="32" class="mx-auto mb-2"></mat-spinner>
+            <span class="text-muted font-size-sm">Cargando ubicación geográfica de parcelas...</span>
+          </div>
+
+          <div *ngIf="!cargandoMapaProductores && totalParcelasMap === 0" class="text-center text-muted py-5 border rounded bg-white">
+            <mat-icon class="icon-48 mb-2 text-secondary">explore_off</mat-icon>
+            <p class="mb-0">Aún no hay parcelas georreferenciadas con coordenadas válidas para esta comunidad milpera.</p>
+            <small class="text-muted">Al registrar parcelas para cada productor, sus coordenadas se visualizarán en este mapa de territorio milpero.</small>
+          </div>
+
+          <div [hidden]="cargandoMapaProductores || totalParcelasMap === 0" class="border rounded shadow-sm bg-white overflow-hidden">
+            <div id="mapaProductoresParcelasContainer" style="height: 480px; width: 100%;"></div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECTION 7: Validación de Constancia de CURP (Lector Automatizado PDF) -->
+      <mat-card class="shadow-sm border-0 mb-4 rounded-card-xl" >
+        <div class="section-card-header py-3">
+          <h4>
+            <mat-icon class="mr-2 align-middle">verified_user</mat-icon> 7. Validación de Constancia de CURP (Lector Automatizado PDF)
+          </h4>
+        </div>
+        <mat-card-content class="p-4 bg-light">
+          <p class="text-muted mb-3 text-13-5" >
+            Cargue o arrastre una constancia de CURP oficial en formato PDF para verificar su autenticidad, código QR, algoritmo de dígito verificador y extraer automáticamente la información del titular.
+          </p>
+          <app-curp-lector
+            [iCveComunidad]="comunidadId"
+            [padronComunidad]="listaProductores"
+            [iCveEntidadFederativa]="formIdentidad.get('iCveEntidadFederativa')?.value"
+            [iCveMunicipio]="formIdentidad.get('iCveMunicipio')?.value"
+            [cLocalidad]="formIdentidad.get('cLocalidad')?.value"
+            (analisisCompletado)="onAnalisisCurpCompletado($event)"
+            (productoresRegistrados)="onProductoresRegistrados($event)">
+          </app-curp-lector>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- SECTION 8: Reparto de Identificaciones Oficiales (Credencial INE) -->
+      <mat-card class="shadow-sm border-0 mb-4 rounded-card-xl" >
+        <div class="section-card-header py-3">
+          <h4>
+            <mat-icon class="mr-2 align-middle">badge</mat-icon> 8. Reparto de Identificaciones Oficiales (Credencial INE)
+          </h4>
+        </div>
+        <mat-card-content class="p-4 bg-light">
+          <p class="text-muted mb-3 text-13-5" >
+            Cargue las credenciales en PDF; se asignan a los productores ya registrados.
+          </p>
+          <app-ine-reparto #ineReparto [iCveComunidad]="comunidadId"></app-ine-reparto>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Barra de Acciones al Final del Formulario -->
+      <div class="actions-card-footer mt-4 mb-4 p-4 bg-white shadow-sm border d-flex justify-content-between align-items-center flex-wrap gap-3 rounded-card-xl">
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn-action-back" routerLink="/pages/REDABI_ListaComunidades" (click)="volver()">
+            <mat-icon>arrow_back</mat-icon> Volver a la Lista
+          </button>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+                    <button type="button" class="btn btn-success d-flex align-items-center gap-1 font-weight-bold shadow-sm"
+            style="background-color: #1e7a46; border-color: #1b6c3e; padding: 7px 16px; border-radius: 6px;"
+            (click)="abrirDialogElegibilidadTarjeta()" [disabled]="cargando || !esEdicion">
+            <mat-icon class="icon-18">credit_card</mat-icon> Comunidad Lista para Tarjeta
+          </button>
+          <button type="button" class="btn-action-secondary" (click)="guardarComunidad(true)" [disabled]="cargando || bDatosBloqueadosRevision">
+            <mat-icon>save</mat-icon> Guardar Borrador
+          </button>
+        </div>
+      </div>
+
+      <!-- Zona de Peligro: Borrar Comunidad Milpera -->
+      <mat-card class="shadow-sm border-0 mb-5 rounded-card-xl danger-zone-card" *ngIf="esEdicion && comunidadId > 0">
+        <div class="danger-zone-header p-3 d-flex align-items-center">
+          <mat-icon class="text-danger mr-2">error_outline</mat-icon>
+          <h4 class="mb-0 text-danger font-weight-bold">Zona de Peligro · Eliminar Comunidad Milpera</h4>
+        </div>
+        <mat-card-content class="p-4 bg-white">
+          <p class="text-muted font-size-sm mb-3">
+            La comunidad y sus productores dejarán de aparecer en el padrón.
+          </p>
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+              <span class="font-weight-bold text-dark font-size-sm">¿Desea dar de baja esta comunidad?</span>
+            </div>
+            <button type="button" mat-flat-button color="warn" class="btn-danger-zone font-weight-bold" (click)="borrarComunidadZonaPeligro()">
+              <mat-icon class="mr-1">delete_forever</mat-icon> Borrar comunidad milpera
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal del Mapa Grande para Búsqueda (Nominatim) -->
+<div class="mapa-modal-overlay modal-preview-backdrop" *ngIf="mostrarMapaModal" >
+  <div class="mapa-modal-content bg-white shadow-lg p-4 modal-preview-container" >
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="m-0 font-weight-bold text-primary"><mat-icon class="align-middle mr-1 text-primary">map</mat-icon> Buscar Ubicación
+        en el Mapa</h4>
+      <button mat-icon-button (click)="cerrarMapaModal()"><mat-icon>close</mat-icon></button>
+    </div>
+
+    <!-- Barra de Búsqueda -->
+    <div class="d-flex gap-2 mb-3 align-items-center">
+      <mat-form-field appearance="outline" class="flex-grow-1 m-0 mb-0" >
+        <mat-label>Buscar por dirección (ej. Calle, Municipio, Estado, México)</mat-label>
+        <input matInput [(ngModel)]="textoBusquedaDireccion" (keyup.enter)="buscarDireccion()">
+      </mat-form-field>
+      <button class="btn-action-primary" (click)="buscarDireccion()">
+        <mat-icon>search</mat-icon> Buscar
+      </button>
+    </div>
+
+    <!-- Contenido Principal: Listado y Vista del Mapa/Mensaje -->
+    <div class="flex-grow-1 row overflow-hidden">
+      <!-- Resultados de búsqueda -->
+      <div class="col-md-5 overflow-auto h-100 border-right">
+        <h5 class="text-secondary font-weight-bold mb-2">Resultados de búsqueda:</h5>
+        <div *ngIf="listaResultadosBusqueda.length === 0" class="text-muted text-center py-5">
+          <mat-icon class="mb-2 text-32">location_off</mat-icon>
+          <p>No se han encontrado resultados. Escriba una dirección y presione Buscar.</p>
+        </div>
+        <mat-list *ngIf="listaResultadosBusqueda.length > 0">
+          <mat-list-item *ngFor="let res of listaResultadosBusqueda"
+            class="border-bottom py-2 cursor-pointer hover-bg-light cursor-pointer"
+            (click)="seleccionarUbicacionBusqueda(res)">
+            <mat-icon mat-list-icon class="text-primary">place</mat-icon>
+            <div mat-line class="font-weight-bold text-wrap text-13 lh-sm" >
+              {{res.display_name}}</div>
+            <div mat-line class="text-muted font-size-xxs">Lat: {{res.lat}} | Lon: {{res.lon}}</div>
+          </mat-list-item>
+        </mat-list>
+      </div>
+
+      <!-- Lado derecho: Mapa interactivo real de Leaflet -->
+      <div class="col-md-7 h-100 p-0 border rounded overflow-hidden position-relative" >
+        <div class="modal-preview-iframe" id="mapaGrandeModalContainer" ></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Modal de Documentos del Productor -->
+<ng-template #dialogDocumentosProductor>
+  <mat-dialog-content class="p-3 dialog-scroll-body" >
+    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+      <div>
+        <h4 class="mb-1 font-weight-bold text-18 text-vino">
+          <mat-icon class="align-middle mr-2 text-primary">folder_shared</mat-icon> Documentos de Productor
+        </h4>
+        <p class="mb-0 text-muted font-size-sm">
+          <strong>{{ productorSeleccionadoModal?.cNombre }} {{ productorSeleccionadoModal?.cPrimerApellido }} {{
+            productorSeleccionadoModal?.cSegundoApellido }}</strong>
+          &middot; CURP: <code>{{ productorSeleccionadoModal?.cCURP }}</code>
+        </p>
+      </div>
+      <button mat-icon-button mat-dialog-close>
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <div>
+      <app-redabi-documentos-productor 
+        [iCveProductor]="productorSeleccionadoModal?.iCveProductor || 0"
+        [curp]="productorSeleccionadoModal?.cCURP || ''"
+        [iCveComunidad]="comunidadId"
+        [showAnexos]="true"
+        [domicilio]="productorSeleccionadoModal?.cNombreVialidad || productorSeleccionadoModal?.cDomicilio || ''"
+        [numeroDomicilio]="productorSeleccionadoModal?.cNumeroExterior || ''"
+        [codigoPostal]="productorSeleccionadoModal?.cCodigoPostal || ''"
+        [numeroIdentificacion]="productorSeleccionadoModal?.cClaveElector || productorSeleccionadoModal?.cNumIdentificacion || ''"
+        [fechaIngresoPrograma]="productorSeleccionadoModal?.dFechaRegistro || productorSeleccionadoModal?.dFechaIngreso || null"
+        [listaParcelas]="productorSeleccionadoModal?.listaParcelas || []">
+      </app-redabi-documentos-productor>
+    </div>
+  </mat-dialog-content>
+</ng-template>

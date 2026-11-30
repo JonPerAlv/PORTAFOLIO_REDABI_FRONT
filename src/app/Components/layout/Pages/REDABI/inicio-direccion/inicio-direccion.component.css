@@ -1,0 +1,276 @@
+/* Inicio de Dirección General (NC Admin). */
+
+:host {
+  display: block;
+}
+
+.inicio-direccion {
+  font-family: 'Noto Sans', sans-serif;
+  color: #212121;
+}
+
+.mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  line-height: 16px;
+}
+
+/* ---------- Bienvenida ---------- */
+
+.id-bienvenida {
+  background-size: cover;
+  background-position: center;
+  padding: 32px 40px 28px;
+  border-bottom: 1px solid #ebd9b4;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.id-bienvenida-fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.id-bienvenida-texto {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.id-insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #ebd9b4;
+  color: var(--color-redmaiz-vino-oscuro, #611323);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.id-insignia .mat-icon {
+  color: var(--color-redmaiz-dorado, #a57f2c);
+}
+
+.id-titulo {
+  margin: 12px 0 6px;
+  font-family: 'Patria_Bold', 'Noto Sans', sans-serif;
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--color-redmaiz-vino-oscuro, #611323);
+  line-height: 1.15;
+}
+
+.id-mascota {
+  max-height: 150px;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+}
+
+/* ---------- Cuerpo ---------- */
+
+.id-cuerpo {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.id-aviso {
+  padding: 16px;
+  border-radius: 12px;
+  background: #fdfbf7;
+  border: 1px solid #f1e8d6;
+  color: #6b6458;
+}
+
+.id-aviso-error {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #fdf1f1;
+  color: #7a1d1d;
+}
+
+.id-btn-reintentar {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #7a1d1d;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #7a1d1d;
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.id-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.id-tarjeta {
+  background: #ffffff;
+  border: 1px solid #f1e8d6;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.id-tarjeta-productores {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.id-anillo {
+  width: 132px;
+  height: 132px;
+  flex-shrink: 0;
+}
+
+.id-tarjeta-datos {
+  flex: 1 1 140px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.id-etiqueta {
+  font-size: 12px;
+  font-weight: 700;
+  color: #6b6458;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.id-cifra {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--color-redmaiz-vino-oscuro, #611323);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 4px;
+}
+
+.id-cifra-oro {
+  color: #7a5c1c;
+  margin: 0;
+  line-height: 1;
+}
+
+.id-leyenda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.id-muestra {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.id-muestra-vino { background: #611323; }
+.id-muestra-oro { background: #a57f2c; }
+
+.id-tarjeta-lenguas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.id-lenguas-encabezado {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.id-lenguas-texto {
+  font-size: 14px;
+  font-weight: 700;
+  color: #3d3a35;
+}
+
+.id-nota {
+  margin: 0;
+  font-size: 13px;
+  color: #6b6458;
+}
+
+.id-barra-texto {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.id-barra-fondo {
+  height: 8px;
+  border-radius: 4px;
+  background: #f3ece0;
+  margin-top: 3px;
+}
+
+.id-barra-relleno {
+  height: 100%;
+  border-radius: 4px;
+  background: #a57f2c;
+}
+
+.id-tarjeta-cobertura {
+  background: var(--color-redmaiz-vino-oscuro, #611323);
+  border-color: var(--color-redmaiz-vino-oscuro, #611323);
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(97, 19, 35, 0.18);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.id-tarjeta-cobertura > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.id-cobertura-cifra {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.id-cobertura-texto {
+  font-size: 13px;
+  color: #f1e3c2;
+}
+
+/* ---------- Celular (A-Movil) ---------- */
+
+@media (max-width: 576px) {
+  .id-bienvenida { padding: 20px 16px; gap: 16px; }
+  .id-titulo { font-size: 26px; margin: 10px 0 4px; }
+  .id-mascota { display: none; }
+  .id-cuerpo { padding: 16px; gap: 12px; }
+  .id-tarjetas { gap: 12px; }
+  .id-tarjeta { padding: 16px; }
+  .id-anillo { width: 104px; height: 104px; }
+  .id-cifra { font-size: 30px; }
+  .id-cobertura-cifra { font-size: 26px; }
+}

@@ -1,0 +1,111 @@
+<div class="oc-pagina">
+
+  <app-oc-encabezado titulo="¿Dónde se atoran las comunidades?"
+                     [estado]="estado" (estadoChange)="alCambiarEstado($event)"
+                     (resumen)="alCargarResumen($event)" (actualizado)="alActualizar()"></app-oc-encabezado>
+
+  <app-loading-spinner *ngIf="cargando" message="Cargando el embudo…"></app-loading-spinner>
+
+  <ng-container *ngIf="!cargando">
+    <div class="oc-fila">
+      <!-- Embudo -->
+      <section class="oc-tarjeta oc-embudo">
+        <div>
+          <h2 class="oc-h2">Embudo de {{ nombreAlcance }}</h2>
+          <p class="oc-texto">Cada escalón exige también los anteriores.</p>
+        </div>
+        <div *ngFor="let s of escalones; trackBy: trackPorIndice" class="oc-escalon">
+          <span class="oc-escalon-nombre">{{ s.nombre }}</span>
+          <div class="oc-escalon-barra">
+            <div class="oc-escalon-fondo"><div [style.width]="s.ancho" [style.background]="s.color"></div></div>
+            <strong>{{ s.valor }}</strong>
+          </div>
+          <ng-container *ngIf="s.caida">
+            <span></span>
+            <span class="oc-caida" [class.oc-caida-cuello]="s.esCuello">
+              <mat-icon aria-hidden="true">south</mat-icon>{{ s.caida }}<ng-container *ngIf="s.esCuello"> · cuello principal</ng-container>
+            </span>
+          </ng-container>
+        </div>
+        <p *ngIf="!escalones.length" class="oc-texto">Sin corte para este alcance.</p>
+      </section>
+
+      <!-- Cuello principal -->
+      <section class="oc-tarjeta oc-cuello">
+        <div class="oc-cuello-titulo">
+          <span class="oc-cuello-icono"><mat-icon aria-hidden="true">block</mat-icon></span>
+          <h2>Cuello de botella principal</h2>
+        </div>
+        <ng-container *ngIf="cuello; else sinCuello">
+          <p class="oc-cuello-frase"><strong>{{ cuello.comunidades }}</strong> comunidades quedan listas con <strong>{{ cuello.acciones }}</strong> acciones</p>
+          <p class="oc-texto-negro">Solo les falta <strong>{{ cuello.nombre }}</strong> ({{ cuello.porComunidad }} por comunidad).</p>
+          <p *ngIf="segundo" class="oc-texto">Segundo: {{ segundo }}.</p>
+        </ng-container>
+        <ng-template #sinCuello><p class="oc-texto">Ninguna comunidad está a un solo paso.</p></ng-template>
+        <!-- Espacio para la descarga: los reportes se definen aparte. -->
+        <button type="button" class="oc-enlace-descarga" disabled title="Próximamente">
+          <mat-icon aria-hidden="true">download</mat-icon>Descargar esas comunidades (próximamente)
+        </button>
+      </section>
+    </div>
+
+    <!-- Por estado -->
+    <section *ngIf="barras.length" class="oc-tarjeta">
+      <div class="oc-fila-titulo">
+        <div>
+          <h2 class="oc-h2">En qué paso está cada comunidad, por estado</h2>
+          <p class="oc-texto">Cada barra suma el 100 % de las comunidades registradas del estado.{{ barras.length > 1 ? ' Toque un estado para verlo arriba.' : '' }}</p>
+        </div>
+        <div class="oc-leyenda" aria-label="Leyenda">
+          <span *ngFor="let l of leyenda; trackBy: trackPorIndice"><span class="oc-muestra" [style.background]="l.color"></span>{{ l.nombre }}</span>
+        </div>
+      </div>
+      <div *ngFor="let b of barras; trackBy: trackPorCve" class="oc-barra" [class.oc-barra-elegida]="b.iCve === estado">
+        <button type="button" class="oc-barra-nombre" (click)="elegirEstado(b.iCve)" [disabled]="barras.length < 2"
+                [attr.aria-pressed]="b.iCve === estado">{{ b.cEstado }}</button>
+        <div role="img" [attr.aria-label]="b.aria" class="oc-barra-tramos">
+          <div *ngFor="let t of b.tramos; trackBy: trackPorIndice" [style.width]="t.ancho" [style.background]="t.color"></div>
+        </div>
+        <span class="oc-texto">Más se atoran en: <strong class="oc-negro">{{ b.peor }}</strong></span>
+      </div>
+    </section>
+
+    <!-- Revisiones -->
+    <section class="oc-tarjeta">
+      <div>
+        <h2 class="oc-h2">Revisiones del expediente</h2>
+        <p class="oc-texto">Expedientes en cada etapa, en vivo<ng-container *ngIf="consulta"> (consultado a las {{ consulta }})</ng-container>.</p>
+      </div>
+      <div class="oc-fila">
+        <ol class="oc-etapas">
+          <li *ngFor="let e of etapas; let i = index; trackBy: trackPorIndice">
+            <span class="oc-etapa-nombre">{{ i + 1 }}. {{ e.nombre }}</span>
+            <span class="oc-etapa-valor">{{ e.valor }}</span>
+            <span class="oc-texto">{{ e.nota }}</span>
+            <app-oc-chip *ngIf="e.valor !== '0'" [nivel]="e.nivel" [texto]="e.chip"></app-oc-chip>
+          </li>
+          <li *ngIf="!etapas.length" class="oc-texto">Sin expedientes en revisión.</li>
+        </ol>
+        <div *ngIf="!correccion" class="oc-correccion">
+          <span class="oc-correccion-titulo"><mat-icon aria-hidden="true">undo</mat-icon>En corrección con el técnico</span>
+          <span class="oc-texto">Ningún expediente espera corrección del técnico.</span>
+        </div>
+        <div *ngIf="correccion as c" class="oc-correccion">
+          <span class="oc-correccion-titulo"><mat-icon aria-hidden="true">undo</mat-icon>En corrección con el técnico</span>
+          <div class="oc-correccion-cifra">
+            <strong>{{ c.expedientes }}</strong>
+            <span>expedientes · {{ c.observaciones }} observaciones sin corregir · {{ c.tecnicos }} técnicos</span>
+          </div>
+          <span class="oc-correccion-rotulo">Días que llevan esperando al técnico</span>
+          <div class="oc-chips">
+            <app-oc-chip *ngFor="let s of c.semaforo; trackBy: trackPorIndice" [nivel]="s.nivel" [texto]="s.texto"></app-oc-chip>
+          </div>
+          <span class="oc-texto">
+            <ng-container *ngIf="c.horasProm">Los que ya corrigieron tardaron {{ c.horasProm }} h en promedio ({{ c.corregidas }} observaciones).</ng-container>
+            <ng-container *ngIf="c.diasMax"> Lo más largo hoy: {{ c.diasMax }}.</ng-container>
+          </span>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>

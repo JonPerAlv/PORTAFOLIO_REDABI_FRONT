@@ -1,0 +1,39 @@
+<h2 mat-dialog-title class="dialog-title text-noto-sans-bold">{{tituloAccion}}</h2>
+<mat-dialog-content>
+  <form class="d-flex flex-column gap-3 pt-2 w-450px" [formGroup]="formulario">
+    <mat-form-field appearance="outline">
+      <mat-label>Título</mat-label>
+      <input matInput formControlName="cTitulo" placeholder="Escriba el título del aviso">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Contenido</mat-label>
+      <textarea matInput formControlName="cContenido" rows="4" placeholder="Escriba el detalle del aviso"></textarea>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Tipo de Aviso</mat-label>
+      <mat-select formControlName="cTipo">
+        <mat-option *ngFor="let tipo of tiposAviso" [value]="tipo">{{tipo}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Fecha de Expiración (Vigencia)</mat-label>
+      <input matInput [matDatepicker]="picker" formControlName="dFechaVigencia">
+      <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+      <mat-datepicker #picker></mat-datepicker>
+    </mat-form-field>
+
+    <div class="d-flex flex-column gap-2 mt-1">
+      <mat-slide-toggle formControlName="bActivo" color="primary">¿Activo?</mat-slide-toggle>
+      <mat-slide-toggle formControlName="bRequiereConfirmacion" color="primary">¿Requiere confirmación de lectura?</mat-slide-toggle>
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-stroked-button mat-dialog-close class="btn-action-cancel">Cancelar</button>
+  <button mat-raised-button class="btn-action-primary" [disabled]="formulario.invalid" (click)="guardar()">
+    <mat-icon>save</mat-icon> {{botonAccion}}
+  </button>
+</mat-dialog-actions>

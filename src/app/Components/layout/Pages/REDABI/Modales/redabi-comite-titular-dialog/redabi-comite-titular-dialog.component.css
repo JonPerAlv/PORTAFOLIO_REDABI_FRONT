@@ -1,0 +1,8 @@
+/**
+ * Redabi Comite Titular Dialog Component Styles
+ * Usa el sistema de diseño global REDMAÍZ (variables.css, headers.css, controls.css)
+ */
+
+.border-left-primary {
+  border-left: 4px solid var(--color-primary-600, #611323) !important;
+}

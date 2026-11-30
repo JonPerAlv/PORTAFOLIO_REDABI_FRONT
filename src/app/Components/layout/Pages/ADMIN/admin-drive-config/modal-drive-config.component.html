@@ -1,0 +1,69 @@
+<h2 mat-dialog-title class="dialog-title text-noto-sans-bold d-flex align-items-center gap-2">
+  <mat-icon color="primary">{{esEdicion ? 'edit' : 'add_to_drive'}}</mat-icon>
+  <span>{{tituloAccion}}</span>
+</h2>
+
+<mat-dialog-content>
+  <div class="alert alert-info py-2 px-3 mb-3 small" style="background-color: #f4f6f8; border-left: 4px solid #1e5b4f; border-radius: 4px;">
+    <strong class="text-noto-sans-bold" style="color: #1e5b4f;">Importante:</strong>
+    <span *ngIf="!esEdicion">
+      Al activar una nueva unidad, la unidad actual pasará a estado histórico (deshabilitada) y los nuevos documentos se guardarán en esta nueva unidad.
+    </span>
+    <span *ngIf="esEdicion">
+      Puedes actualizar los identificadores y observaciones de esta unidad. Si la marcas como ACTIVA, todas las demás pasarán a estar inactivas automáticamente.
+    </span>
+  </div>
+
+  <form class="d-flex flex-column gap-2 pt-1" [formGroup]="formulario" style="min-width: 480px; max-width: 100%;">
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Nombre descriptivo de la unidad</mat-label>
+      <input matInput formControlName="cNombreUnidad" placeholder="Ej: Unidad Compartida 4 (2026)">
+      <mat-icon matPrefix class="me-2 text-muted">folder_shared</mat-icon>
+      <mat-error *ngIf="formulario.get('cNombreUnidad')?.hasError('required')">El nombre es obligatorio.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>ID de la Unidad Compartida (Google Drive)</mat-label>
+      <input matInput formControlName="cDriveId" placeholder="Ej: 0ABwrlrLExRqLUk9PVA">
+      <mat-icon matPrefix class="me-2 text-muted">cloud_queue</mat-icon>
+      <mat-hint>ID que aparece tras /folders/ en la URL de la unidad compartida</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-100 mt-2">
+      <mat-label>ID Carpeta Productores</mat-label>
+      <input matInput formControlName="cFolderIdProductor" placeholder="Ej: 1iBPI13vHrp0X5RE3CEwjCRiJqsA7s4lA">
+      <mat-icon matPrefix class="me-2 text-muted">badge</mat-icon>
+      <mat-error *ngIf="formulario.get('cFolderIdProductor')?.hasError('required')">El ID de carpeta de productores es obligatorio.</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>ID Carpeta Comunidades</mat-label>
+      <input matInput formControlName="cFolderIdComunidad" placeholder="Ej: 1kC3Znyd2wNRashnFTWl-NueLKn5ya7_j">
+      <mat-icon matPrefix class="me-2 text-muted">location_city</mat-icon>
+      <mat-error *ngIf="formulario.get('cFolderIdComunidad')?.hasError('required')">El ID de carpeta de comunidades es obligatorio.</mat-error>
+    </mat-form-field>
+
+    <div class="py-1" *ngIf="esEdicion">
+      <mat-slide-toggle formControlName="bActivo" color="primary">
+        <span class="text-noto-sans-bold">{{formulario.value.bActivo ? 'Unidad Activa (En uso para nuevas subidas)' : 'Unidad Inactiva / Histórica'}}</span>
+      </mat-slide-toggle>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Observaciones o Razón de Rotación</mat-label>
+      <textarea matInput formControlName="cObservaciones" rows="3" placeholder="Ej: Rotación por límite alcanzado de 400k elementos en la unidad previa."></textarea>
+      <mat-icon matPrefix class="me-2 text-muted">notes</mat-icon>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="gap-2 pe-3 pb-3">
+  <button mat-stroked-button mat-dialog-close class="btn-action-cancel">
+    Cancelar
+  </button>
+  <button mat-raised-button class="btn-action-primary" [disabled]="formulario.invalid || guardando" (click)="guardar()">
+    <mat-icon *ngIf="!guardando">{{esEdicion ? 'save' : 'check_circle'}}</mat-icon>
+    <mat-spinner *ngIf="guardando" diameter="18" class="me-1"></mat-spinner>
+    <span>{{botonAccion}}</span>
+  </button>
+</mat-dialog-actions>

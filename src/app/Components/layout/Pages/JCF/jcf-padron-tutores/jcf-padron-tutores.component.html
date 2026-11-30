@@ -1,0 +1,287 @@
+<div class="jcf-modulo">
+
+  <!-- Cabecera con los tres indicadores del padrón -->
+  <div class="jcf-banner cabecera">
+    <h1 class="jcf-titulo">Padrón de Tutores</h1>
+    <div class="cabecera-espacio"></div>
+    <div class="cabecera-kpis">
+      <div class="cabecera-kpi">
+        <span class="jcf-etiqueta">Tutores activos</span>
+        <span class="jcf-metrica">{{ totalTutoresActivos | number }}</span>
+      </div>
+      <div class="cabecera-kpi">
+        <span class="jcf-etiqueta">Jóvenes vinculados</span>
+        <span class="jcf-metrica">{{ totalJovenes | number }}</span>
+      </div>
+      <div class="cabecera-kpi">
+        <span class="jcf-etiqueta">Lugares libres</span>
+        <span class="jcf-metrica cabecera-kpi--verde">{{ lugaresLibres | number }}</span>
+      </div>
+    </div>
+  </div>
+
+  <span class="jcf-subtitulo padron-leyenda">
+    Padrón de tutores registrados en el plan El Maíz es la Raíz
+    <ng-container *ngIf="tutoresOcultos">
+      · No se muestran {{ tutoresOcultos | number }} tutores de JCF que no son
+      técnicos de REDMAIZ ni tienen jóvenes vinculados.
+    </ng-container>
+  </span>
+
+  <!-- Filtros -->
+  <div class="jcf-filtros">
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="fEntidadTut">Entidad Federativa</label>
+      <app-jcf-select id="fEntidadTut" [opciones]="entidadesList" vacio="Todas las entidades"
+                      [(ngModel)]="filtroEntidad" (cambio)="onFiltroChange()"></app-jcf-select>
+    </div>
+
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="fTecnicoTut">Técnico asignado</label>
+      <app-jcf-select id="fTecnicoTut" [opciones]="tecnicosList" vacio="Todos los técnicos"
+                      [(ngModel)]="filtroTecnico" (cambio)="onFiltroChange()"></app-jcf-select>
+    </div>
+
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="fJovenesTut">Jóvenes vinculados</label>
+      <select id="fJovenesTut" class="jcf-select"
+              [(ngModel)]="filtroJovenes" (change)="onFiltroChange()">
+        <option value="">Todos</option>
+        <option value="sin">Solo técnicos sin jóvenes</option>
+        <option value="con">Solo con jóvenes</option>
+      </select>
+    </div>
+
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="fBuscarTut">Buscar</label>
+      <div class="jcf-buscador">
+        <mat-icon>search</mat-icon>
+        <input id="fBuscarTut" type="text" class="jcf-input"
+               placeholder="Buscar tutor por nombre o CURP"
+               [(ngModel)]="filtroBusqueda" (input)="onFiltroChange()">
+      </div>
+    </div>
+
+    <div class="filtros-acciones">
+      <button type="button" class="jcf-btn jcf-btn--ghost" (click)="limpiarFiltros()">
+        <mat-icon>filter_list_off</mat-icon>Limpiar filtros
+      </button>
+      <button type="button" class="jcf-btn jcf-btn--exportar"
+              [disabled]="!tutoresFiltrados.length" (click)="exportarExcel()">
+        <mat-icon>download</mat-icon>Exportar excel
+      </button>
+    </div>
+  </div>
+
+  <!-- Tabla del padrón -->
+  <div class="jcf-card">
+    <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+
+    <div class="jcf-vacio" *ngIf="!cargando && !tutoresPaginados.length">
+      <mat-icon>badge</mat-icon>
+      <span>No hay tutores que coincidan con los filtros aplicados.</span>
+    </div>
+
+    <div class="jcf-tabla-wrap" *ngIf="!cargando && tutoresPaginados.length">
+      <table class="jcf-tabla">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('sede')">
+                Sede<mat-icon>{{ iconoOrden('sede') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('estado')">
+                Estado<mat-icon>{{ iconoOrden('estado') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('apellidoPaterno')">
+                Apellido paterno<mat-icon>{{ iconoOrden('apellidoPaterno') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('apellidoMaterno')">
+                Apellido materno<mat-icon>{{ iconoOrden('apellidoMaterno') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('nombres')">
+                Nombre (s)<mat-icon>{{ iconoOrden('nombres') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('nombreCompleto')">
+                Nombre completo<mat-icon>{{ iconoOrden('nombreCompleto') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('curp')">
+                CURP<mat-icon>{{ iconoOrden('curp') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('status')">
+              <span title="Estatus del técnico en REDMAIZ (REDABI). Es distinto del que reporta la plataforma de la JCF.">Estatus REDMAIZ</span><mat-icon>{{ iconoOrden('status') }}</mat-icon>
+              </button>
+            </th>
+            <th class="jcf-num">
+              <button type="button" class="jcf-th-orden" (click)="ordenar('comunidadesRedmaiz')"
+                      title="Comunidades milperas activas que tiene asignadas como técnico en REDMAIZ">
+                Comunidades REDMAIZ<mat-icon>{{ iconoOrden('comunidadesRedmaiz') }}</mat-icon>
+              </button>
+            </th>
+            <th class="jcf-num">
+              <button type="button" class="jcf-th-orden" (click)="ordenar('comunidades0Productores')"
+                      title="Comunidades milperas activas del técnico sin ningún productor activo">
+                Comunidades con 0 productores<mat-icon>{{ iconoOrden('comunidades0Productores') }}</mat-icon>
+              </button>
+            </th>
+            <th class="jcf-num">
+              <button type="button" class="jcf-th-orden" (click)="ordenar('comunidades1a9Productores')"
+                      title="Comunidades milperas activas del técnico con 1 a 9 productores activos">
+                Comunidades con 1 a 9 productores<mat-icon>{{ iconoOrden('comunidades1a9Productores') }}</mat-icon>
+              </button>
+            </th>
+            <th class="jcf-num">
+              <button type="button" class="jcf-th-orden" (click)="ordenar('aprendices')"
+                      title="Jóvenes vinculados al tutor en el corte vigente. Clic en el número para ver el detalle.">
+                Aprendices<mat-icon>{{ iconoOrden('aprendices') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('estatusJCF')">
+              <span title="Estatus que trae el archivo de la STPS en la última carga. Un tutor puede estar activo en REDMAIZ e inactivo aquí.">Estatus en plataforma de JCF</span><mat-icon>{{ iconoOrden('estatusJCF') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('folioPlan')">
+                Folio de plan de actividades<mat-icon>{{ iconoOrden('folioPlan') }}</mat-icon>
+              </button>
+            </th>
+            <th class="jcf-num">
+              <button type="button" class="jcf-th-orden" (click)="ordenar('bajasHistoricas')"
+                      title="Jóvenes del tutor que han causado baja desde que hay registro">
+                Bajas históricas<mat-icon>{{ iconoOrden('bajasHistoricas') }}</mat-icon>
+              </button>
+            </th>
+            <th>Observaciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let t of tutoresPaginados; trackBy: trackPorTutor">
+            <tr>
+              <td>{{ t.sede }}</td>
+              <td>{{ t.estado }}</td>
+              <td>{{ t.apellidoPaterno }}</td>
+              <td>{{ t.apellidoMaterno }}</td>
+              <td>{{ t.nombres }}</td>
+              <td class="jcf-fuerte">
+                {{ t.nombreCompleto }}
+                <span class="jcf-chip jcf-chip--warning marca-sin-jovenes"
+                      *ngIf="t.sinJovenes"
+                      title="Es técnico de REDMAIZ pero no tiene jóvenes vinculados en este corte">
+                  Sin jóvenes
+                </span>
+              </td>
+              <td class="jcf-mono">{{ t.curp }}</td>
+              <td>
+                <span class="jcf-chip"
+                      [class.jcf-chip--success]="(t.status || '').toUpperCase() === 'ACTIVO'"
+                      [class.jcf-chip--guinda]="(t.status || '').toUpperCase() !== 'ACTIVO'">{{ t.status }}</span>
+              </td>
+              <td class="jcf-num">
+                <span *ngIf="t.comunidadesRedmaiz" class="jcf-fuerte">{{ t.comunidadesRedmaiz }}</span>
+                <span *ngIf="!t.comunidadesRedmaiz" class="jcf-tenue">0</span>
+              </td>
+              <td class="jcf-num">
+                <span *ngIf="t.comunidades0Productores" class="jcf-fuerte">{{ t.comunidades0Productores }}</span>
+                <span *ngIf="!t.comunidades0Productores" class="jcf-tenue">0</span>
+              </td>
+              <td class="jcf-num">
+                <span *ngIf="t.comunidades1a9Productores" class="jcf-fuerte">{{ t.comunidades1a9Productores }}</span>
+                <span *ngIf="!t.comunidades1a9Productores" class="jcf-tenue">0</span>
+              </td>
+              <td class="jcf-num">
+                <button type="button" class="jcf-enlace" (click)="toggleExpandirTutor(t.iCveTutor)"
+                        [class.jcf-tenue]="!t.aprendices"
+                        [attr.aria-expanded]="tutorExpandidoId === t.iCveTutor"
+                        [title]="tutorExpandidoId === t.iCveTutor ? 'Ocultar detalle' : 'Ver planes y jóvenes del tutor'">
+                  {{ t.aprendices }}
+                </button>
+              </td>
+              <td>
+                <span class="jcf-chip" *ngIf="t.estatusJCF !== '—'"
+                      [class.jcf-chip--success]="t.estatusJCF === 'Activo'"
+                      [class.jcf-chip--guinda]="t.estatusJCF !== 'Activo'">{{ t.estatusJCF }}</span>
+                <span *ngIf="t.estatusJCF === '—'" class="jcf-tenue">—</span>
+              </td>
+              <td class="jcf-mono">{{ t.folioPlan }}</td>
+              <td class="jcf-num">
+                <span *ngIf="t.bajasHistoricas" class="jcf-chip jcf-chip--guinda">{{ t.bajasHistoricas }}</span>
+                <span *ngIf="!t.bajasHistoricas" class="jcf-tenue">0</span>
+              </td>
+              <td>
+                <button type="button" class="jcf-enlace celda-obs"
+                        (click)="editarObservaciones(t)"
+                        [title]="t.observaciones || 'Agregar observación'">
+                  <span *ngIf="t.observaciones">{{ t.observaciones }}</span>
+                  <span *ngIf="!t.observaciones" class="jcf-tenue">Agregar…</span>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Detalle: planes y aprendices del tutor -->
+            <tr *ngIf="tutorExpandidoId === t.iCveTutor">
+              <td colspan="16" class="celda-detalle">
+                <div class="detalle">
+                  <div class="detalle-col">
+                    <span class="jcf-seccion-titulo">Planes</span>
+                    <div class="detalle-item" *ngFor="let p of planesDelTutor">
+                      <div>
+                        <span class="jcf-fuerte">{{ p.cNombrePlan }}</span>
+                        <span class="jcf-tenue"> · folio {{ p.cFolioPlan }}</span>
+                      </div>
+                    </div>
+                    <span class="jcf-tenue" *ngIf="!planesDelTutor.length">
+                      Sin planes vinculados.
+                    </span>
+                  </div>
+
+                  <div class="detalle-col">
+                    <span class="jcf-seccion-titulo">Jóvenes vinculados</span>
+                    <div class="detalle-item" *ngFor="let a of aprendicesDelTutor">
+                      <div>
+                        <span class="jcf-fuerte">{{ a.cNombreCompleto }}</span>
+                        <span class="jcf-tenue"> · {{ a.cCURP }}</span>
+                      </div>
+                    </div>
+                    <span class="jcf-tenue" *ngIf="!aprendicesDelTutor.length">
+                      Sin jóvenes vinculados.
+                    </span>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="jcf-tabla-pie" *ngIf="!cargando && tutoresFiltrados.length">
+      <span>El orden se aplica sobre el padrón ya filtrado.</span>
+      <div class="paginacion">
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+                [disabled]="paginaActual === 1" (click)="anteriorPagina()">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+                [disabled]="paginaActual === totalPaginas" (click)="siguientePagina()">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+        <span>Mostrando {{ tutoresFiltrados.length }} de {{ tutoresList.length }} tutores</span>
+      </div>
+    </div>
+  </div>

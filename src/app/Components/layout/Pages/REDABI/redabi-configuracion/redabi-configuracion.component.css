@@ -1,0 +1,10 @@
+/* Encabezado hereda el diseño institucional global de headers.css */
+
+.table-row-hover:hover {
+    background-color: rgba(155, 34, 71, 0.04) !important;
+}
+
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}

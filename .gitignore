@@ -1,0 +1,10 @@
+/.angular
+/.vs
+/.vscode
+/dist
+create_sp.sql
+tools/ia_extras/ListaBotones.json
+/node_modules
+/src/app/Interfaces/interfacessinusar
+.copilot-instructions.md
+graphify-out/

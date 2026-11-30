@@ -1,0 +1,422 @@
+<section class="curp-lector">
+
+  <header class="cabecera">
+    <h2>Lectura y Validación de Constancias de CURP</h2>
+    <p class="subtitulo">
+      Seleccione o arrastre uno o varios archivos PDF de constancias de CURP para analizarlas y registrar sus datos masivamente en la comunidad.
+    </p>
+  </header>
+
+  <!-- ================= Zona de subida (Múltiple) ================= -->
+  <div
+    class="zona-subida"
+    [class.arrastrando]="arrastrando"
+    (dragover)="alArrastrar($event, true)"
+    (dragleave)="alArrastrar($event, false)"
+    (drop)="alSoltar($event)">
+
+    <p class="zona-titulo">Arrastra aquí una o varias constancias de CURP en PDF</p>
+    <p class="zona-o">o</p>
+
+    <label class="boton-principal">
+      Seleccionar archivo(s)
+      <input type="file" accept="application/pdf,.pdf" multiple (change)="alElegirArchivo($event)" hidden />
+    </label>
+
+    <p class="zona-limite">
+      Formato PDF, máximo {{ formatearTamano(configuracion.tamanoMaximoBytes) }} por archivo,
+      hasta {{ maxArchivosLote }} constancias por lote.
+    </p>
+  </div>
+
+  <!-- ================= Avance del lote ================= -->
+  <div *ngIf="avance.total > 0" class="avance-lote" role="status" aria-live="polite">
+    <div class="avance-texto">
+      <span *ngIf="analizando" class="girador girador-marca" aria-hidden="true"></span>
+      <span *ngIf="analizando">Analizando {{ avance.analizadas + 1 }} de {{ avance.total }}...</span>
+      <span *ngIf="!analizando" class="avance-listo">
+        Listo: {{ avance.analizadas }} de {{ avance.total }} analizadas<ng-container *ngIf="avance.conError > 0">, {{ avance.conError }} con error</ng-container>.
+      </span>
+    </div>
+
+    <div class="avance-barra">
+      <div class="avance-relleno"
+           [class.avance-relleno-listo]="!analizando"
+           [style.width.%]="avance.total ? (avance.analizadas / avance.total) * 100 : 0"></div>
+    </div>
+  </div>
+
+  <!-- ================= Error Global ================= -->
+  <div *ngIf="errorGlobal" class="mensaje-error" role="alert">
+    <strong>Aviso:</strong>
+    <p>{{ errorGlobal }}</p>
+  </div>
+
+  <!-- ================= Tabla de Resultados Extraídos ================= -->
+  <div *ngIf="items.length > 0" class="panel-resultados">
+
+    <div class="resultados-cabecera">
+      <h3 class="resultados-titulo">
+        Constancias Analizadas ({{ items.length }})
+      </h3>
+
+      <div class="resultados-acciones">
+        <!-- Botón de Registro Masivo -->
+        <button
+          type="button"
+          class="boton-registrar"
+          [disabled]="contarSeleccionados() === 0 || guardandoMasivo"
+          (click)="registrarSeleccionados()">
+          <span *ngIf="guardandoMasivo" class="girador" aria-hidden="true"></span>
+          <mat-icon *ngIf="!guardandoMasivo" aria-hidden="true">save</mat-icon>
+          <span>{{ obtenerTextoBotonRegistro() }}</span>
+        </button>
+
+        <button type="button" class="boton-limpiar" (click)="limpiarTodo()">
+          Limpiar Lista
+        </button>
+      </div>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla-constancias">
+        <thead>
+          <tr>
+            <th class="col-marca">
+              <input
+                type="checkbox"
+                [checked]="todosSeleccionados()"
+                (change)="seleccionarTodos($event)"
+                title="Seleccionar / Deseleccionar todos" />
+            </th>
+            <th class="col-archivo">Archivo</th>
+            <th class="col-curp">CURP</th>
+            <th class="col-nombre">Nombre(s)</th>
+            <th class="col-apellido">Primer Apellido</th>
+            <th class="col-apellido">Segundo Apellido</th>
+            <th class="col-fecha">Fecha Nacimiento</th>
+            <th class="col-estado">Evaluación / Estado</th>
+            <th class="col-accion">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of items; let i = index">
+            <!-- Checkbox de selección -->
+            <td class="col-marca">
+              <input
+                type="checkbox"
+                [(ngModel)]="item.seleccionado"
+                [disabled]="!esElegibleParaRegistro(item)"
+                [title]="!esElegibleParaRegistro(item) ? 'No elegible: requiere datos completos o CURP válida.' : (item.productorExistente ? 'Seleccionar para adjuntar constancia a su expediente' : 'Seleccionar para registrar en BD y adjuntar constancia')" />
+            </td>
+
+            <!-- Archivo -->
+            <td>
+              <span class="archivo-nombre" [title]="item.archivo.name">
+                <strong>{{ item.archivo.name }}</strong>
+              </span>
+              <small class="archivo-peso">{{ formatearTamano(item.archivo.size) }}</small>
+            </td>
+
+            <!-- Si está cargando -->
+            <td colspan="6" *ngIf="item.cargando">
+              <div class="celda-proceso">
+                <span class="girador girador-marca" aria-hidden="true"></span>
+                <span class="texto-suave">{{ item.faseTexto || 'Analizando...' }} ({{ item.progreso }}%)</span>
+              </div>
+            </td>
+
+            <!-- Si hubo error -->
+            <td colspan="6" *ngIf="!item.cargando && item.error">
+              <span class="celda-error">Error: {{ item.error }}</span>
+              <button
+                type="button"
+                class="boton-reintentar"
+                title="Volver a analizar esta constancia"
+                (click)="reintentarItem(item)">
+                <mat-icon aria-hidden="true">refresh</mat-icon>
+                <span>Reintentar</span>
+              </button>
+            </td>
+
+            <!-- Datos extraídos si finalizó con éxito -->
+            <ng-container *ngIf="!item.cargando && !item.error && item.resultado as r">
+              <!-- CURP -->
+              <td>
+                <code class="curp-chip">
+                  {{ r.campos.curp?.valor || 'No leída' }}
+                </code>
+              </td>
+
+              <!-- Nombre(s) -->
+              <td>{{ r.campos.nombres?.valor || '—' }}</td>
+
+              <!-- Primer Apellido -->
+              <td>{{ r.campos.apellidoPaterno?.valor || '—' }}</td>
+
+              <!-- Segundo Apellido -->
+              <td>{{ r.campos.apellidoMaterno?.valor || '—' }}</td>
+
+              <!-- Fecha Nacimiento -->
+              <td>{{ r.campos.fechaNacimiento?.valor || '—' }}</td>
+
+              <!-- Evaluación / Estado -->
+              <td class="col-estado">
+                <div class="estado-pila">
+                  <span *ngIf="!item.registrado" class="pastilla-estado" [ngClass]="claseEstado(r.estado, item)">
+                    {{ textoEstado(r.estado, item) }}
+                  </span>
+                  <span *ngIf="item.registrado" class="pastilla-estado estado-registrado">
+                    ✓ {{ item.esExistente ? 'Adjuntado a Expediente' : 'Registrado en BD' }} (ID: {{ item.iCveProductorRegistrado }})
+                  </span>
+
+                  <small class="estado-evaluacion" *ngIf="!item.productorExistente">
+                    Evaluación: <strong>{{ porcentaje(r.confianzaGlobal) }}</strong>
+                  </small>
+                  <small class="estado-evaluacion text-info-dark" *ngIf="item.productorExistente && item.nombreProductorExistente">
+                    Titular: <strong>{{ item.nombreProductorExistente }}</strong>
+                  </small>
+
+                  <!-- Badges para productor existente -->
+                  <span *ngIf="item.productorExistente && item.tieneDocumentoCurp && !item.registrado" class="aviso-fila aviso-media">
+                    <mat-icon aria-hidden="true">info</mat-icon> CURP ya en expediente
+                  </span>
+                  <span *ngIf="item.productorExistente && !item.tieneDocumentoCurp && !item.registrado" class="aviso-fila aviso-existente">
+                    <mat-icon aria-hidden="true">attachment</mat-icon> Se adjuntará a su expediente
+                  </span>
+
+                  <!-- Badges de Advertencia para productor nuevo por Evaluación o Datos Incompletos -->
+                  <ng-container *ngIf="!item.productorExistente && !item.registrado">
+                    <span *ngIf="r.confianzaGlobal < 0.70" class="aviso-fila aviso-baja">
+                      <mat-icon aria-hidden="true">warning</mat-icon> Captura manual requerida (&lt; 70%)
+                    </span>
+                    <span *ngIf="r.confianzaGlobal >= 0.70 && r.confianzaGlobal < 0.90" class="aviso-fila aviso-media">
+                      <mat-icon aria-hidden="true">warning</mat-icon> Captura manual requerida (&lt; 90%)
+                    </span>
+                    <span *ngIf="r.confianzaGlobal >= 0.90 && !esElegibleParaRegistro(item)" class="aviso-fila aviso-neutro">
+                      <mat-icon aria-hidden="true">warning</mat-icon> Datos incompletos
+                    </span>
+                  </ng-container>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Acciones -->
+            <td class="col-accion">
+              <div class="acciones-fila">
+                <button
+                  type="button"
+                  class="boton-detalle"
+                  [disabled]="item.cargando || !item.resultado"
+                  (click)="abrirModalDetalle(item)">
+                  <mat-icon aria-hidden="true">search</mat-icon>
+                  <span>Ver Detalle</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="boton-eliminar"
+                  title="Eliminar de la lista"
+                  (click)="eliminarItem(i)">
+                  &times;
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= MODAL OVERLAY: VER DETALLE COMPLETO ================= -->
+  <div *ngIf="mostrarModalDetalle && itemSeleccionadoModal as itemModal" class="modal-curp-overlay">
+
+    <div class="modal-curp-contenedor">
+
+      <!-- Header del Modal -->
+      <div class="modal-curp-header">
+        <div>
+          <h3>Detalle de Verificación de Constancia de CURP</h3>
+          <small>Archivo: <strong>{{ itemModal.archivo.name }}</strong></small>
+        </div>
+
+        <button type="button" class="modal-curp-cerrar" (click)="cerrarModalDetalle()" aria-label="Cerrar">
+          &times;
+        </button>
+      </div>
+
+      <!-- Cuerpo del Modal -->
+      <div class="modal-curp-body">
+
+        <div *ngIf="itemModal.resultado as r" class="resultado">
+
+          <div class="resumen" [ngClass]="claseEstado(r.estado, itemModal)">
+            <span class="resumen-estado">{{ textoEstado(r.estado, itemModal) }}</span>
+            <span class="resumen-dato">Confianza global {{ porcentaje(r.confianzaGlobal) }}</span>
+            <span class="resumen-dato">{{ duracionLegible(r.duracion) }}</span>
+          </div>
+
+          <div class="columnas">
+
+            <!-- ---------- Documento ---------- -->
+            <div class="panel panel-documento">
+              <h3>Vista Previa del Documento</h3>
+
+              <img *ngIf="imagenDocumentoModal as src; else sinImagen"
+                   [src]="src"
+                   alt="Página 1 de la constancia subida"
+                   class="documento" />
+
+              <ng-template #sinImagen>
+                <p class="vacio">
+                  La vista del documento está desactivada en la configuración del servidor.
+                </p>
+              </ng-template>
+            </div>
+
+            <!-- ---------- Campos ---------- -->
+            <div class="panel panel-campos">
+              <h3>Datos extraídos</h3>
+
+              <p class="ayuda">
+                Cada campo indica de qué ruta salió y con qué confianza. Puedes corregir a mano cualquiera que se haya leído mal.
+              </p>
+
+              <div *ngFor="let clave of clavesCampo" class="campo">
+                <label [attr.for]="'campo-modal-' + clave" class="campo-etiqueta">
+                  {{ etiquetaCampo[clave] }}
+                </label>
+
+                <input
+                  [id]="'campo-modal-' + clave"
+                  type="text"
+                  class="campo-valor"
+                  [ngClass]="'banda-' + banda(campo(clave, itemModal).confianza, !!campo(clave, itemModal).valor)"
+                  [ngModel]="campo(clave, itemModal).valor"
+                  (ngModelChange)="corregirDetalle(clave, $event)"
+                  [attr.placeholder]="campo(clave, itemModal).textoCrudo || 'No se pudo leer'" />
+
+                <div class="campo-meta">
+                  <span class="pastilla" [ngClass]="'banda-' + banda(campo(clave, itemModal).confianza, !!campo(clave, itemModal).valor)">
+                    {{ textoBanda(banda(campo(clave, itemModal).confianza, !!campo(clave, itemModal).valor)) }}
+                    <ng-container *ngIf="campo(clave, itemModal).valor"> · {{ porcentaje(campo(clave, itemModal).confianza) }}</ng-container>
+                  </span>
+
+                  <span class="origen">{{ etiquetaOrigen[campo(clave, itemModal).origen] }}</span>
+
+                  <span *ngIf="campo(clave, itemModal).corregidoManualmente" class="marca-manual">Corregido a mano</span>
+
+                  <span *ngIf="campo(clave, itemModal).origen === 'DeducidoDeCurp'" class="marca-deducido" [title]="notaDeducido">Deducido</span>
+
+                  <span *ngIf="!campo(clave, itemModal).valor && campo(clave, itemModal).textoCrudo" class="crudo">
+                    Se leyó: “{{ campo(clave, itemModal).textoCrudo }}”
+                  </span>
+                </div>
+              </div>
+
+              <p *ngIf="hayCorreccionesManualesDetalle()" class="nota-manual">
+                Hay campos corregidos a mano. Las verificaciones de la derecha ya están recalculadas con los valores corregidos.
+              </p>
+            </div>
+
+            <!-- ---------- Verificaciones ---------- -->
+            <div class="panel panel-verificaciones">
+              <h3>Verificaciones Cruzadas</h3>
+
+              <p class="ayuda">
+                La CURP codifica fecha, sexo y entidad, y esos datos vienen impresos aparte en el documento. Compararlos entre sí es la comprobación más valiosa sin consultar nada externo.
+              </p>
+
+              <ul class="lista-verificaciones">
+                <li *ngFor="let codigo of codigosVerificacion" class="verificacion">
+                  <ng-container *ngIf="verificacion(codigo, itemModal) as v">
+                    <span class="marca" [ngClass]="'resultado-' + v.resultado.toLowerCase()" aria-hidden="true">
+                      {{ v.resultado === 'Pasa' ? '✓' : v.resultado === 'Falla' ? '✕' : '–' }}
+                    </span>
+
+                    <div class="verificacion-texto">
+                      <span class="verificacion-titulo">{{ etiquetaVerificacion[codigo] }}</span>
+                      <span class="verificacion-resultado" [ngClass]="'resultado-' + v.resultado.toLowerCase()">
+                        {{ textoResultado(v.resultado) }}
+                      </span>
+                      <span *ngIf="v.detalle" class="verificacion-detalle">{{ v.detalle }}</span>
+                    </div>
+                  </ng-container>
+                </li>
+              </ul>
+
+              <!-- ---------- Marcas del documento ---------- -->
+              <div *ngIf="r.frases?.length" class="bloque-frases">
+                <h4>Marcas del documento</h4>
+
+                <ul class="lista-frases">
+                  <li *ngFor="let f of r.frases" class="frase" [ngClass]="f.detectada ? 'frase-si' : 'frase-no'">
+                    <span class="marca" [ngClass]="f.detectada ? 'resultado-pasa' : 'resultado-noevaluable'" aria-hidden="true">
+                      {{ f.detectada ? '✓' : '–' }}
+                    </span>
+
+                    <div class="frase-texto">
+                      <span class="frase-titulo">
+                        {{ f.detectada ? 'Presente' : 'No encontrada' }}
+                      </span>
+
+                      <span class="frase-literal">“{{ f.frase }}”</span>
+
+                      <span *ngIf="!f.detectada && f.similitud > 0" class="frase-detalle">
+                        Coincidencia parcial ({{ similitudFrase(f) }}), insuficiente para darla por encontrada.
+                      </span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- ---------- Corrección ---------- -->
+              <div *ngIf="r.correccion as c" class="bloque-correccion">
+                <h4>Corrección por dígito verificador</h4>
+
+                <p *ngIf="c.corregidoAutomaticamente">
+                  Se corrigió automáticamente <code>{{ c.original }}</code> → <code>{{ c.candidatos[0] }}</code>. La confianza se bajó en consecuencia.
+                </p>
+
+                <div *ngIf="c.ambiguo" class="ambiguo">
+                  <p>
+                    Hay {{ c.candidatos.length }} lecturas posibles y todas cuadran. No se elige ninguna: hace falta revisión.
+                  </p>
+                  <ul>
+                    <li *ngFor="let candidato of c.candidatos"><code>{{ candidato }}</code></li>
+                  </ul>
+                </div>
+
+                <p *ngIf="c.busquedaTruncada" class="aviso">
+                  La búsqueda de correcciones alcanzó su tope y puede haber variantes sin explorar.
+                </p>
+              </div>
+
+              <!-- ---------- Advertencias ---------- -->
+              <!-- Solo se muestran cuando la lectura exige revision manual, es decir
+                   por debajo del 90% que pide esElegibleParaRegistro(). Por encima de
+                   ese umbral la captura es automatica y los avisos son ruido. -->
+              <div *ngIf="r.advertencias.length && r.confianzaGlobal < 0.90" class="bloque-advertencias">
+                <h4>Avisos</h4>
+                <ul>
+                  <li *ngFor="let a of r.advertencias">{{ a }}</li>
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer del Modal -->
+      <div class="modal-curp-footer">
+        <button type="button" class="boton-secundario" (click)="cerrarModalDetalle()">
+          Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</section>

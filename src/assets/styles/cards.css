@@ -1,0 +1,453 @@
+/**
+ * ============================================================================
+ * ESTILOS DE CARDS Y CONTENEDORES
+ * Sistema de Diseño Moderno v2.0
+ * ============================================================================
+ */
+
+/* =======================
+   STATS CARDS (KPI)
+   ======================= */
+
+.stats-card {
+  background: var(--color-white);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.stats-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stats-card .icon,
+.stats-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-white);
+  background: var(--color-primary-600);
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.stats-icon mat-icon,
+.stats-card .icon mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+}
+
+.stats-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.stats-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 var(--space-1);
+}
+
+.stats-value,
+.stat-value {
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--color-gray-900);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.stats-description,
+.stat-label {
+  font-size: var(--text-sm);
+  color: var(--color-gray-500);
+  margin: var(--space-1) 0 0;
+}
+
+/* =======================
+   STAT CARDS CON BORDER
+   ======================= */
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+  border-left: 4px solid;
+  background: linear-gradient(135deg, var(--color-white) 0%, var(--color-gray-50) 100%);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-card.border-primary { border-left-color: var(--color-primary-500); }
+.stat-card.border-success { border-left-color: var(--color-success); }
+.stat-card.border-warning { border-left-color: var(--color-warning); }
+.stat-card.border-danger { border-left-color: var(--color-danger); }
+.stat-card.border-info { border-left-color: var(--color-info); }
+
+.stat-icon {
+  margin-right: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  width: 48px;
+  height: 48px;
+  color: var(--color-white);
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.stat-icon.bg-primary { background: linear-gradient(135deg, var(--color-primary-500) 0%, var(--color-primary-700) 100%); }
+.stat-icon.bg-success { background: linear-gradient(135deg, var(--color-success) 0%, var(--color-success-dark) 100%); }
+.stat-icon.bg-warning { background: linear-gradient(135deg, var(--color-warning) 0%, var(--color-warning-dark) 100%); }
+.stat-icon.bg-danger { background: linear-gradient(135deg, var(--color-danger) 0%, var(--color-danger-dark) 100%); }
+.stat-icon.bg-info { background: linear-gradient(135deg, var(--color-info) 0%, var(--color-info-dark) 100%); }
+.stat-icon.bg-blue { background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%); }
+.stat-icon.bg-green { background: linear-gradient(135deg, #4CAF50 0%, #388E3C 100%); }
+.stat-icon.bg-red { background: linear-gradient(135deg, #F44336 0%, #D32F2F 100%); }
+.stat-icon.bg-purple { background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%); }
+.stat-icon.bg-orange { background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); }
+.stat-icon.bg-teal { background: linear-gradient(135deg, #009688 0%, #00796B 100%); }
+
+/* Colores de borde legacy */
+.border-blue { border-left-color: #2196F3; }
+.border-green { border-left-color: #4CAF50; }
+.border-red { border-left-color: #F44336; }
+.border-purple { border-left-color: #9C27B0; }
+.border-orange { border-left-color: #FF9800; }
+.border-teal { border-left-color: #009688; }
+
+/* =======================
+   CHART CARDS
+   ======================= */
+
+.chart-card,
+.chart-card-exec {
+  background: var(--color-white);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+  min-height: 400px;
+}
+
+.chart-header {
+  margin-bottom: var(--space-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.chart-header h5 {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-gray-900);
+  margin: 0;
+}
+
+.chart-container {
+  height: 320px;
+  width: 100%;
+  min-height: 300px;
+  position: relative;
+}
+
+/* =======================
+   TABLE CARDS
+   ======================= */
+
+.table-card {
+  background: var(--color-white);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+  overflow: hidden;
+}
+
+.table-card mat-card-content {
+  padding: 0;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-6);
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.table-header h5 {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--color-gray-900);
+  margin: 0;
+}
+
+/* =======================
+   PAGE CARDS
+   ======================= */
+
+.page-card {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-md);
+  background: var(--color-white);
+}
+
+/* =======================
+   CONTAINERS
+   ======================= */
+
+.container {
+  padding: var(--space-6);
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.dashboard-container {
+  padding: var(--space-6);
+  margin: 0;
+}
+
+/* =======================
+   RESUMEN STATS
+   ======================= */
+
+.resumen-stats-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+/* =======================
+   SECTION CARDS
+   ======================= */
+
+.dashboard-section {
+  margin-bottom: var(--space-8);
+}
+
+.dashboard-cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--space-6);
+}
+
+/* =======================
+   CULTIVO SUMMARY CARD
+   ======================= */
+
+.cultivo-summary-card {
+  background: var(--color-white);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base), transform var(--transition-base);
+}
+
+.cultivo-summary-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+
+/* =======================
+   RESPONSIVE
+   ======================= */
+
+@media (max-width: 1200px) {
+  .resumen-stats-container {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+  
+  .chart-container {
+    height: 280px;
+  }
+}
+
+@media (max-width: 992px) {
+  .stats-card {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .stats-icon,
+  .stats-card .icon {
+    margin-right: 0;
+    margin-bottom: var(--space-4);
+  }
+  
+  .dashboard-cards-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .stat-card {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .stat-icon {
+    margin-right: 0;
+    margin-bottom: var(--space-3);
+  }
+}
+
+@media (max-width: 768px) {
+  .table-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+  
+  .chart-card,
+  .chart-card-exec {
+    min-height: 320px;
+  }
+  
+  .chart-container {
+    height: 240px;
+  }
+  
+  .resumen-stats-container {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 576px) {
+  .container,
+  .dashboard-container {
+    padding: var(--space-4);
+  }
+  
+  .stats-card,
+  .stat-card,
+  .chart-card,
+  .table-card {
+    padding: var(--space-4);
+  }
+  
+  .stats-value,
+  .stat-value {
+    font-size: var(--text-2xl);
+  }
+}
+
+/* ============================================================================
+   SURFACE CARDS & ROUNDED CARDS - Paneles y tarjetas institucionales
+   ============================================================================ */
+.surface-card-subtle {
+  background-color: #f8fafc !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 12px !important;
+}
+
+.surface-card-clean {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+.surface-card-warning {
+  background-color: #fff9db !important;
+  border: 1px solid #ffe066 !important;
+  border-radius: 12px !important;
+}
+
+.surface-card-cream {
+  background-color: #fdfbf7 !important;
+  border: 1px solid #ebd9b4 !important;
+  border-radius: 12px !important;
+}
+
+.rounded-card {
+  border-radius: 12px !important;
+}
+
+.rounded-card-lg {
+  border-radius: 14px !important;
+}
+
+.rounded-card-xl {
+  border-radius: 16px !important;
+}
+
+.surface-card-flat {
+  box-shadow: none !important;
+  border-radius: 10px !important;
+}
+
+.rounded-10 {
+  border-radius: 10px !important;
+}
+
+/* Card y Contenedor de Formularios y Pasos */
+.card-glass-morphism {
+  border-radius: 16px !important;
+  overflow: hidden !important;
+  background: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.card-header-vino-gradiente {
+  background: linear-gradient(135deg, #611323 0%, #7a182d 100%) !important;
+  color: #ffffff !important;
+}
+
+.card-header-morado-gradiente {
+  background: #6f42c1 !important;
+  border-top-left-radius: 16px !important;
+  border-top-right-radius: 16px !important;
+  color: #ffffff !important;
+}
+
+.banner-alerta-ambar {
+  border-radius: 12px !important;
+  border: 1px solid #e6d194 !important;
+  background-color: #fff3cd !important;
+  color: #856404 !important;
+}
+
+.banner-alerta-info-soft {
+  border-radius: 12px !important;
+  background: rgba(227, 242, 253, 0.5) !important;
+}
+
+.surface-box-verde-soft {
+  background-color: #e8f5e9 !important;
+  border: 1px solid #c8e6c9 !important;
+  border-radius: 16px !important;
+  color: #2e7d32 !important;
+}
+
+.surface-box-slate-soft {
+  border-radius: 14px !important;
+  background-color: #f8fafc !important;
+}
+

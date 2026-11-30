@@ -1,0 +1,107 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Administrador Dinámico de Catálogos</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Consulta, actualización y administración de catálogos en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-action-new" (click)="nuevoElemento()">
+        <mat-icon>add</mat-icon>
+        <span>Nuevo Elemento</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper p-4 animate-premium-slide-up">
+  <div class="card shadow-sm border-0 mb-4 rounded-card-lg">
+    <div class="card-body bg-white rounded p-4">
+      
+      <!-- Selector de Catálogos -->
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">Catálogo a Administrar</mat-label>
+            <mat-select [value]="catalogoSeleccionado.id" (selectionChange)="onSeleccionarCatalogoById($event.value)" class="text-noto-sans-bold">
+              <mat-option *ngFor="let cat of catalogosDisponibles" [value]="cat.id">
+                {{cat.nombre}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="col-md-6">
+          <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">Buscar en {{catalogoSeleccionado.nombre}}</mat-label>
+            <input matInput (keyup)="aplicarFiltro($event)" placeholder="Filtrar por nombre o clave..." class="text-noto-sans-bold">
+            <mat-icon matSuffix>search</mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Tabla de Datos -->
+      <div class="table-responsive">
+        <table mat-table [dataSource]="dataSource" matSort class="w-100 compact-table">
+          
+          <!-- Clave/ID Column -->
+          <ng-container matColumnDef="id">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> Clave </th>
+            <td mat-cell *matCellDef="let element"> {{element.id}} </td>
+          </ng-container>
+
+          <!-- Descripción Column -->
+          <ng-container matColumnDef="descripcion">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> Descripción / Nombre </th>
+            <td mat-cell *matCellDef="let element"> {{element.descripcion}} </td>
+          </ng-container>
+
+          <!-- Columna Extra: Entidad Federativa, Ruta, etc. (Condicional) -->
+          <ng-container [matColumnDef]="catalogoSeleccionado.extraColumna?.campo || 'entidadFederativa'">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> {{catalogoSeleccionado.extraColumna?.label || 'Dato Extra'}} </th>
+            <td mat-cell *matCellDef="let element"> {{element[catalogoSeleccionado.extraColumna?.campo || 'entidadFederativa']}} </td>
+          </ng-container>
+
+          <!-- Columna Extra 2: Ruta de Página (Condicional) -->
+          <ng-container [matColumnDef]="catalogoSeleccionado.extraColumna2?.campo || 'extra2'">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> {{catalogoSeleccionado.extraColumna2?.label || 'Dato Extra 2'}} </th>
+            <td mat-cell *matCellDef="let element"> {{element[catalogoSeleccionado.extraColumna2?.campo || 'extra2']}} </td>
+          </ng-container>
+
+          <!-- Estatus Column -->
+          <ng-container matColumnDef="estatus">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header> Estatus </th>
+            <td mat-cell *matCellDef="let element">
+              <span class="badge" [ngClass]="element.bActivo ? 'badge-success' : 'badge-secondary'">
+                {{element.bActivo ? 'ACTIVO' : 'INACTIVO'}}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Acciones Column -->
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="text-center"> Acciones </th>
+            <td mat-cell *matCellDef="let element" class="text-center">
+              <div class="d-flex align-items-center gap-1 justify-content-center">
+                <button mat-icon-button class="btn-action-edit" (click)="editarElemento(element)" matTooltip="Editar">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button class="btn-action-delete" (click)="eliminarElemento(element)" matTooltip="Eliminar" *ngIf="catalogoSeleccionado.id === 'accesos'">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+        </table>
+
+        <mat-paginator [pageSizeOptions]="[10, 25, 50]" showFirstLastButtons class="mt-2"></mat-paginator>
+      </div>
+
+    </div>
+  </div>
+</div>

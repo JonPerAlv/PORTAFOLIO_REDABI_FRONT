@@ -1,0 +1,213 @@
+/**
+ * ============================================================================
+ * REDABI - LISTA DE TÉCNICOS - PREMIUM UI/UX (REFACTORED)
+ * ============================================================================
+ * La mayoría de los estilos premium se encuentran en premium-theme.css
+ */
+
+.table-container {
+  padding: 10px 20px;
+  overflow: auto !important;
+  max-height: 65vh;
+}
+
+/* Minimalist Scrollbars (replicados del global por si acaso) */
+.table-container::-webkit-scrollbar { width: 6px; height: 6px; display: block !important; }
+.table-container::-webkit-scrollbar-track { background: transparent; }
+.table-container::-webkit-scrollbar-thumb { background: #d1d1d1; border-radius: 10px; }
+.table-container { scrollbar-width: thin; scrollbar-color: #d1d1d1 transparent; }
+
+.mat-mdc-table { width: 100% !important; min-width: 1300px; background: transparent !important; }
+
+.mat-mdc-header-row { height: 56px !important; }
+.mat-mdc-row { height: 75px !important; transition: all 0.3s ease !important; }
+.mat-mdc-row:hover { background: rgba(168, 61, 67, 0.05) !important; transform: translateX(5px); }
+
+/* Ajustes específicos de columnas agrupadas */
+.combined-info { display: flex; flex-direction: column; gap: 2px; }
+.main-info { font-weight: 700; color: var(--color-gray-900); font-size: 0.95rem; }
+.sub-info { font-size: 0.8rem; color: var(--color-primary-500); }
+
+/* Nombre cell específica */
+.nombre-container { 
+  display: flex; 
+  flex-direction: column; 
+  gap: 4px; 
+  line-height: 1.4;
+}
+.nombre-text { 
+  font-size: 0.95rem; 
+  color: var(--color-gray-900); 
+  white-space: normal;
+  word-wrap: break-word;
+}
+.curp-text { 
+  font-family: var(--font-family-mono); 
+  color: var(--color-primary-500); 
+  font-size: 0.85rem; 
+  font-weight: 700; 
+}
+.usuario-text { 
+  font-size: 0.82rem; 
+  color: var(--color-gray-600); 
+  font-style: italic;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .mat-mdc-table { min-width: 1000px; }
+}
+
+
+/* Toolbar y Filtros Premium */
+.premium-table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background: var(--color-gray-50);
+    border-radius: 20px 20px 0 0;
+}
+
+.toolbar-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.title-icon { color: var(--color-primary-600); }
+
+.premium-filters-box {
+    background: linear-gradient(135deg, #f8faf6 0%, #ffffff 100%);
+    padding: 28px 32px;
+    border-bottom: 2px solid rgba(122, 147, 99, 0.12);
+    border-radius: 0;
+}
+
+.filters-grid-modern {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px 24px;
+    margin-bottom: 8px;
+}
+
+@media (max-width: 1400px) {
+    .filters-grid-modern {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .filters-grid-modern {
+        grid-template-columns: 1fr;
+    }
+}
+
+.filter-actions-modern {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(122, 147, 99, 0.08);
+}
+
+.btn-toggle-filters {
+    color: var(--color-primary-700);
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    padding: 8px 18px;
+    font-weight: 600;
+    border: 1.5px solid transparent;
+}
+
+.btn-toggle-filters:hover {
+    background: rgba(122, 147, 99, 0.06);
+    border-color: rgba(122, 147, 99, 0.15);
+}
+
+.btn-toggle-filters.is-expanded {
+    background: var(--color-primary-50);
+    color: var(--color-primary-900);
+    border-color: var(--color-primary-200);
+}
+
+.btn-toggle-filters mat-icon {
+    margin-right: 6px;
+}
+
+/* Animaciones y Estados Especiales */
+.animate-slide-up-delayed { 
+    animation: premiumFadeInUp 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.1s forwards; 
+    opacity: 0; 
+}
+
+.resaltado-rojo {
+    color: var(--color-danger-dark) !important;
+    font-weight: 800 !important;
+    background: rgba(239, 68, 68, 0.05);
+}
+
+.premium-badge-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    background: var(--color-primary-100);
+    color: var(--color-primary-800);
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* Botones de acción mejorados */
+.action-button {
+    transition: all 0.2s ease;
+}
+
+.action-button:hover {
+    transform: scale(1.1);
+    background: rgba(var(--color-primary-rgb), 0.1);
+}
+
+.icon-ojo-tecnico { color: var(--color-primary-600); }
+.icon-transfer { color: var(--color-secondary-600); }
+
+/* Colores específicos para KPIs de Técnicos */
+.kpi-total .kpi-icon-square { background: var(--color-primary-100) !important; color: var(--color-primary-700) !important; }
+.kpi-active .kpi-icon-square { background: rgba(76, 175, 80, 0.1) !important; color: #2e7d32 !important; }
+.kpi-inactive .kpi-icon-square { background: rgba(244, 67, 54, 0.1) !important; color: #d32f2f !important; }
+.kpi-verified .kpi-icon-square { background: rgba(25, 118, 210, 0.1) !important; color: #1976d2 !important; }
+.kpi-filtered .kpi-icon-square { background: rgba(255, 152, 0, 0.1) !important; color: #ef6c00 !important; }
+
+/* Botones de acción coloreados */
+.btn-danger-action { color: #d32f2f !important; }
+.btn-danger-action:hover { background: rgba(211, 47, 47, 0.1) !important; }
+
+.btn-success-action { color: #2e7d32 !important; }
+.btn-success-action:hover { background: rgba(46, 125, 50, 0.1) !important; }
+
+.btn-info-action { color: #0288d1 !important; }
+.btn-info-action:hover { background: rgba(2, 136, 209, 0.1) !important; }
+
+.btn-warning-action { color: #ed6c02 !important; }
+.btn-warning-action:hover { background: rgba(237, 108, 2, 0.1) !important; }
+
+/* Status Pills mejorados */
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.status-pill mat-icon { font-size: 16px; width: 16px; height: 16px; }
+
+.pill-active { background: rgba(76, 175, 80, 0.1); color: #2e7d32; }
+.pill-inactive { background: rgba(255, 152, 0, 0.1); color: #ef6c00; }
+.pill-baja { background: rgba(244, 67, 54, 0.1); color: #d32f2f; }
+.pill-verified { background: rgba(25, 118, 210, 0.1); color: #1976d2; }
+.pill-unverified { background: rgba(158, 158, 158, 0.1); color: #757575; }

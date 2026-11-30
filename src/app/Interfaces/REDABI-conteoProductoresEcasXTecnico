@@ -1,0 +1,5 @@
+export interface IPRONATConteoProductoresEcasXTecnico {
+    iCveTecnico: number;
+    productores: number;
+    ecas: number;
+}

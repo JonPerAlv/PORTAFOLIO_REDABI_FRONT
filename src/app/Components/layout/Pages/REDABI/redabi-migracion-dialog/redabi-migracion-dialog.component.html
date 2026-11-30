@@ -1,0 +1,47 @@
+<div class="premium-card m-0 rounded-card overflow-hidden" >
+    <div class="premium-card-header p-3">
+        <div class="premium-card-title">
+            <div class="premium-icon-box bg-warning">
+                <mat-icon>move_down</mat-icon>
+            </div>
+            <h3>Migrar Productores</h3>
+        </div>
+    </div>
+
+    <mat-dialog-content class="premium-form-section pt-3">
+        <p class="text-muted mb-3" >
+            Vas a transferir los <strong>{{data.totalProductores}}</strong> productores activos del técnico 
+            <span class="text-primary font-weight-bold">{{data.nombreTecnico}}</span> a otro técnico del sistema.
+        </p>
+
+        <form [formGroup]="formMigracion">
+            <mat-form-field appearance="fill" class="premium-field full-width">
+                <mat-label>Técnico de Destino</mat-label>
+                <mat-select formControlName="iCveTecnicoDestino">
+                    <mat-option *ngFor="let t of listaTecnicos" [value]="t.iCveTecnico">
+                        {{t.cNombre}} {{t.cPrimerApellido}} ({{t.cDescEntidadFederativa}})
+                    </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>person_add</mat-icon>
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="premium-field full-width mt-3">
+                <mat-label>Motivo de la Migración</mat-label>
+                <textarea matInput formControlName="cMotivo" rows="3" placeholder="Ej. Cambio de adscripción, baja del técnico, etc."></textarea>
+                <mat-icon matPrefix>comment</mat-icon>
+                <mat-hint>Mínimo 10 caracteres</mat-hint>
+            </mat-form-field>
+        </form>
+    </mat-dialog-content>
+
+    <mat-dialog-actions align="end" class="mat-mdc-dialog-actions">
+        <button mat-stroked-button mat-dialog-close class="btn-action-cancel" [disabled]="isLoading">Cancelar</button>
+        <button mat-raised-button class="btn-action-primary" 
+                (click)="confirmarMigracion()" 
+                [disabled]="formMigracion.invalid || isLoading">
+            <mat-icon *ngIf="!isLoading">sync_alt</mat-icon>
+            <mat-spinner class="d-inline-block" *ngIf="isLoading" diameter="20" ></mat-spinner>
+            <span *ngIf="!isLoading">Confirmar Migración</span>
+        </button>
+    </mat-dialog-actions>
+</div>

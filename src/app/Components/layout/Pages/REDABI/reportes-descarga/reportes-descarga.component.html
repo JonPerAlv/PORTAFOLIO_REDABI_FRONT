@@ -1,0 +1,59 @@
+<div class="kpi-glass-container animate-premium-slide-up mb-4">
+  <div class="kpi-grid-premium">
+
+    <button type="button" class="kpi-card-modern kpi-card-descarga" (click)="descargarReporte('TARJETAS')" [disabled]="descargando !== null"
+            aria-label="Descargar el seguimiento de tarjetas en Excel">
+      <div class="kpi-card-inner">
+        <div class="kpi-icon-square badge-soft-verde"><mat-icon>badge</mat-icon></div>
+        <div class="kpi-data flex-grow-1">
+          <span class="kpi-label-text">Comunidades milperas con requisitos para tarjetas</span>
+          <span *ngIf="conteos as c; else calculando" class="kpi-descarga-cifras">
+            Listas <strong>{{ c.iTarjetasListas | number }}</strong> · Pendientes <strong>{{ c.iTarjetasPendientes | number }}</strong>
+          </span>
+          <ng-container *ngTemplateOutlet="pieDescarga; context: { cReporte: 'TARJETAS' }"></ng-container>
+        </div>
+      </div>
+    </button>
+
+    <button type="button" class="kpi-card-modern kpi-card-descarga" (click)="descargarReporte('COMITES')" [disabled]="descargando !== null"
+            aria-label="Descargar el reporte de comités en Excel">
+      <div class="kpi-card-inner">
+        <div class="kpi-icon-square badge-soft-vino"><mat-icon>how_to_reg</mat-icon></div>
+        <div class="kpi-data flex-grow-1">
+          <span class="kpi-label-text">Comités listos</span>
+          <span *ngIf="conteos as c; else calculando" class="kpi-descarga-cifras">
+            Completos <strong>{{ c.iComitesCompletos | number }}</strong> · Incompletos <strong>{{ c.iComitesIncompletos | number }}</strong>
+            · Sin asignar <strong>{{ c.iComitesSinAsignar | number }}</strong>
+          </span>
+          <ng-container *ngTemplateOutlet="pieDescarga; context: { cReporte: 'COMITES' }"></ng-container>
+        </div>
+      </div>
+    </button>
+
+    <button type="button" class="kpi-card-modern kpi-card-descarga" (click)="descargarReporte('MENOS10')" [disabled]="descargando !== null"
+            aria-label="Descargar las comunidades con menos de 10 productores en Excel">
+      <div class="kpi-card-inner">
+        <div class="kpi-icon-square badge-soft-ambar"><mat-icon>group_remove</mat-icon></div>
+        <div class="kpi-data flex-grow-1">
+          <span class="kpi-label-text">Comunidades milperas con menos de 10 productores</span>
+          <span *ngIf="conteos as c; else calculando" class="kpi-descarga-cifras"><strong>{{ c.iMenosDe10 | number }}</strong></span>
+          <ng-container *ngTemplateOutlet="pieDescarga; context: { cReporte: 'MENOS10' }"></ng-container>
+        </div>
+      </div>
+    </button>
+
+  </div>
+</div>
+
+<ng-template #calculando>
+  <span class="kpi-descarga-cifras text-muted">{{ errorConteos ? 'Sin cifra por ahora' : 'Calculando…' }}</span>
+</ng-template>
+
+<ng-template #pieDescarga let-cReporte="cReporte">
+  <span class="kpi-descarga-pie" role="status">
+    <ng-container *ngIf="descargando === cReporte; else instruccion">
+      <mat-spinner diameter="14"></mat-spinner> Generando Excel…
+    </ng-container>
+    <ng-template #instruccion><mat-icon inline>download</mat-icon> Clic para descargar el detalle</ng-template>
+  </span>
+</ng-template>

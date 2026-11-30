@@ -1,0 +1,186 @@
+/* Estilos específicos y exclusivos de Registro Comunidad */
+mat-step-header {
+  border-radius: 8px;
+}
+
+/* Fila de Productor con 4 colores del rediseño */
+.fila-productor-completo {
+  border-left: 5px solid #1e7a46 !important;
+  background-color: #f8fdf9;
+}
+.fila-productor-completo:hover {
+  background-color: #eafaf1 !important;
+}
+
+.fila-productor-incompleto {
+  border-left: 5px solid #94a3b8 !important;
+  background-color: #f8fafc;
+}
+.fila-productor-incompleto:hover {
+  background-color: #f1f5f9 !important;
+}
+
+.fila-productor-observado {
+  border-left: 5px solid #dc2626 !important;
+  background-color: #fef2f2;
+}
+.fila-productor-observado:hover {
+  background-color: #fee2e2 !important;
+}
+
+.fila-productor-corregido {
+  border-left: 5px solid #ea8a2e !important;
+  background-color: #fffbeb;
+}
+.fila-productor-corregido:hover {
+  background-color: #fef3c7 !important;
+}
+
+.clickable-producer-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+/* Zona de Peligro */
+.danger-zone-card {
+  border: 1.5px solid #ef4444 !important;
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.danger-zone-header {
+  background: #fef2f2;
+  border-bottom: 1px solid #fee2e2;
+  padding: 12px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.danger-zone-header h4 {
+  color: #991b1b;
+  font-weight: 700;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-danger-destructive {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border-radius: 8px !important;
+  padding: 8px 18px !important;
+  border: none !important;
+  box-shadow: 0 2px 4px rgba(220, 38, 38, 0.25) !important;
+  transition: all 0.2s ease !important;
+}
+.btn-danger-destructive:hover {
+  background-color: #b91c1c !important;
+  box-shadow: 0 4px 8px rgba(220, 38, 38, 0.35) !important;
+}
+
+/* Badges de Estado */
+.badge-estado-completo {
+  background-color: #1e7a46;
+  color: #ffffff;
+  font-weight: 700;
+}
+.badge-estado-incompleto {
+  background-color: #94a3b8;
+  color: #ffffff;
+  font-weight: 700;
+}
+.badge-estado-observado {
+  background-color: #dc2626;
+  color: #ffffff;
+  font-weight: 700;
+}
+.badge-estado-corregido {
+  background-color: #ea8a2e;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Botones de Filtro KPI */
+.btn-kpi-filtro {
+  cursor: pointer;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+  outline: none;
+}
+.btn-kpi-filtro:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+}
+.btn-kpi-filtro.active-kpi-filter {
+  box-shadow: 0 0 0 2px #1e7a46, 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+  background-color: #f8fafc !important;
+}
+
+
+/* Estilos de Elegibilidad para Tarjeta Bienestar */
+.elegibilidad-tarjeta-card {
+  border-top: 4px solid #2e5a44 !important;
+}
+
+.border-left-success {
+  border-left: 4px solid #1e7a46 !important;
+}
+
+.border-left-danger {
+  border-left: 4px solid #dc2626 !important;
+}
+
+.icon-14 {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.icon-16 {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.icon-18 {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.icon-20 {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+
+.icon-36 {
+  font-size: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+}
+
+.btn-xs {
+  padding: 2px 8px !important;
+  font-size: 11px !important;
+  border-radius: 4px !important;
+}
+
+.font-size-xs {
+  font-size: 11px !important;
+}
+
+.font-size-sm {
+  font-size: 13px !important;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,681 @@
+<div class="rev-banner">
+  <div class="rev-banner-texto">
+    <h2 class="rev-titulo">Revisiones</h2>
+    <span class="rev-separador">|</span>
+    <span class="rev-subtitulo">{{ cSubtitulo }}</span>
+  </div>
+  <div class="rev-banner-acciones">
+    <!-- Reportes del día para Subgerencia Territorial (SUB) y N23 Nacional (NACIONAL) -->
+    <div class="rev-reportes-dia" *ngIf="cEtapaUsuario === 'SUB' || cEtapaUsuario === 'NACIONAL'">
+      <div class="rev-fecha-picker-wrap">
+        <label for="fechaReporte" class="rev-fecha-label"><mat-icon>event</mat-icon> Del</label>
+        <input id="fechaReporte" type="date" [(ngModel)]="dFechaReporte" (ngModelChange)="cambiarInicioReporte()" class="rev-input-fecha" [disabled]="descargandoReporteDia" />
+        <label for="fechaReporteFin" class="rev-fecha-label">al</label>
+        <input id="fechaReporteFin" type="date" [(ngModel)]="dFechaReporteFin" [min]="dFechaReporte" class="rev-input-fecha" [disabled]="descargandoReporteDia"
+               title="Para un solo día, deja la misma fecha en ambos" />
+      </div>
+      <button class="rev-btn-dia rev-btn-dia-avanza" (click)="descargarReporteDia('AVANZA')" [disabled]="descargandoReporteDia" title="Descargar Excel de comunidades que avanzaron en esas fechas">
+        <mat-icon>check_circle</mat-icon> Avanza
+      </button>
+      <button class="rev-btn-dia rev-btn-dia-no-avanza" (click)="descargarReporteDia('NO_AVANZA')" [disabled]="descargandoReporteDia" title="Descargar Excel de comunidades observadas en esas fechas">
+        <mat-icon>cancel</mat-icon> No avanza
+      </button>
+    </div>
+
+    <!-- SUB y NACIONAL solo descargan Avanza / No avanza -->
+    <button class="rev-btn-claro" *ngIf="cTipoPerfil !== 'TECNICO' && cEtapaUsuario !== 'SUB' && cEtapaUsuario !== 'NACIONAL'" (click)="descargarReporte()" [disabled]="procesando">
+      <mat-icon>download</mat-icon> Reporte general
+    </button>
+  </div>
+</div>
+
+<div class="container-fluid mt-3">
+
+  <!-- ==================== JEFE: VISTAS ==================== -->
+  <div class="rev-pestanas rev-vistas-jefe" role="tablist" aria-label="Vistas del jefe" *ngIf="bJefe">
+    <button role="tab" class="rev-pestana" [class.activa]="vistaJefe === 'REVISAR'" [attr.aria-selected]="vistaJefe === 'REVISAR'" (click)="elegirVistaJefe('REVISAR')">
+      <mat-icon>fact_check</mat-icon> Revisar
+    </button>
+    <button role="tab" class="rev-pestana" [class.activa]="vistaJefe === 'ASIGNAR'" [attr.aria-selected]="vistaJefe === 'ASIGNAR'" (click)="elegirVistaJefe('ASIGNAR')">
+      <mat-icon>assignment_ind</mat-icon> Asignar <span class="rev-pestana-num">{{ conteosBandeja.SIN_ASIGNAR }}</span>
+    </button>
+    <button role="tab" class="rev-pestana" [class.activa]="vistaJefe === 'SEGUIMIENTO'" [attr.aria-selected]="vistaJefe === 'SEGUIMIENTO'" (click)="elegirVistaJefe('SEGUIMIENTO')">
+      <mat-icon>insights</mat-icon> Seguimiento
+    </button>
+  </div>
+
+  <!-- ==================== JEFE: BANDEJA DE ASIGNACIÓN ==================== -->
+  <section class="rev-card rev-bandeja" *ngIf="bJefe && vistaJefe === 'ASIGNAR'" aria-label="Bandeja de asignación">
+    <div class="rev-bandeja-cabeza">
+      <div class="rev-pestanas" role="tablist" aria-label="Filtro de la bandeja">
+        <button *ngFor="let f of filtrosBandeja; trackBy: trackByIndice" role="tab" class="rev-pestana"
+                [class.activa]="filtroBandeja === f[0]" [attr.aria-selected]="filtroBandeja === f[0]" (click)="elegirFiltroBandeja(f[0])">
+          {{ f[1] }} <span class="rev-pestana-num">{{ conteosBandeja[f[0]] }}</span>
+        </button>
+      </div>
+      <div class="rev-bandeja-filtros">
+        <mat-form-field appearance="outline" class="dense-form-field" subscriptSizing="dynamic">
+          <mat-label>Revisor asignado</mat-label>
+          <mat-select [(ngModel)]="filtroBandejaRevisor" (selectionChange)="filtrarBandeja()">
+            <mat-option [value]="null">Cualquiera</mat-option>
+            <mat-option *ngFor="let r of revisoresAsignables; trackBy: trackByIndice" [value]="r.iCveUsuario">{{ r.cNombre }} ({{ r.iPendientes }})</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="dense-form-field rev-busqueda" subscriptSizing="dynamic">
+          <mat-label>Buscar</mat-label>
+          <input matInput [(ngModel)]="busquedaBandeja" (keyup.enter)="filtrarBandeja()" placeholder="Clave, nombre, técnico o estado">
+          <button mat-icon-button matSuffix (click)="filtrarBandeja()" aria-label="Buscar"><mat-icon>search</mat-icon></button>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <mat-progress-bar *ngIf="cargandoBandeja" mode="indeterminate"></mat-progress-bar>
+
+    <div class="rev-bandeja-acciones">
+      <button class="rev-btn-sec" (click)="alternarTodas()" [disabled]="bandejaFiltrada.length === 0">
+        <mat-icon>{{ todasSeleccionadas() ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+        {{ todasSeleccionadas() ? 'Quitar selección' : 'Seleccionar las ' + bandejaFiltrada.length }}
+      </button>
+      <button class="rev-btn-primario" (click)="asignarSeleccionadas()" [disabled]="seleccionBandeja.selected.length === 0 || procesando">
+        <mat-icon>assignment_ind</mat-icon> Asignar seleccionadas ({{ seleccionBandeja.selected.length }})
+      </button>
+      <button class="rev-btn-primario" (click)="repartirSeleccionadas()" [disabled]="seleccionBandeja.selected.length < 2 || revisoresAsignables.length < 2 || procesando">
+        <mat-icon>group</mat-icon> Repartir entre varios
+      </button>
+    </div>
+
+    <div class="rev-tabla-envoltura">
+      <table class="rev-tabla">
+        <thead>
+          <tr>
+            <th class="rev-col-check"><span class="visually-hidden">Seleccionar</span></th>
+            <th>Comunidad milpera</th>
+            <th>Estado · municipio</th>
+            <th>Técnico</th>
+            <th>Llegó</th>
+            <th>Asignada a</th>
+            <th><span class="visually-hidden">Acción</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let c of bandejaPagina; trackBy: trackByBandeja" [class.seleccionada]="seleccionBandeja.isSelected(c.iCveComunidad)">
+            <td class="rev-col-check">
+              <input type="checkbox" class="rev-check" [checked]="seleccionBandeja.isSelected(c.iCveComunidad)"
+                     (change)="seleccionBandeja.toggle(c.iCveComunidad)" [attr.aria-label]="'Seleccionar ' + c.cClaveComunidad">
+            </td>
+            <td><span class="rev-clave">{{ c.cClaveComunidad }}</span><br>{{ c.cNombreComunidad }}</td>
+            <td>{{ c.cEntidadFederativa }} · {{ c.cMunicipio }}</td>
+            <td>{{ c.cNombreTecnico }}</td>
+            <td>{{ c.dFechaLlegada | date:'dd/MM/yyyy' }} <span class="rev-chip rev-chip-ok" *ngIf="c.bLlegoHoy">Hoy</span></td>
+            <td>
+              <span *ngIf="!c.cRevisorAsignado" class="rev-fila-sub">Sin asignar</span>
+              <ng-container *ngIf="c.cRevisorAsignado">{{ c.cRevisorAsignado }}</ng-container>
+              <span class="rev-chip" *ngIf="c.bRevisorInactivo">Revisor inactivo</span>
+            </td>
+            <td><button class="rev-btn-sec" (click)="asignarUna(c)" [disabled]="procesando">{{ c.cRevisorAsignado ? 'Reasignar' : 'Asignar' }}</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="rev-vacio" *ngIf="!cargandoBandeja && bandejaFiltrada.length === 0">No hay comunidades con este filtro.</p>
+    </div>
+
+    <div class="rev-paginador" *ngIf="iTotalPaginasBandeja > 1">
+      <button mat-icon-button (click)="cambiarPaginaBandeja(-1)" [disabled]="paginaBandeja === 1" aria-label="Página anterior"><mat-icon>chevron_left</mat-icon></button>
+      <span>Página {{ paginaBandeja }} de {{ iTotalPaginasBandeja }}</span>
+      <button mat-icon-button (click)="cambiarPaginaBandeja(1)" [disabled]="paginaBandeja === iTotalPaginasBandeja" aria-label="Página siguiente"><mat-icon>chevron_right</mat-icon></button>
+    </div>
+  </section>
+
+  <!-- ==================== JEFE: SEGUIMIENTO DEL DÍA ==================== -->
+  <section class="rev-card rev-bandeja" *ngIf="bJefe && vistaJefe === 'SEGUIMIENTO'" aria-label="Seguimiento por revisor">
+    <div class="rev-bandeja-cabeza">
+      <h3 class="rev-h3">Seguimiento por revisor</h3>
+      <label class="rev-fecha">Día
+        <input type="date" [(ngModel)]="fechaSeguimiento" (change)="cargarSeguimiento()">
+      </label>
+    </div>
+    <!-- Corte del día: vale para toda la etapa (Seguimiento y Excel Avanza / No avanza) -->
+    <div class="rev-corte" *ngIf="corte" [class.cerrado]="corte.bCerrado">
+      <mat-icon>{{ corte.bCerrado ? 'lock_clock' : 'schedule' }}</mat-icon>
+      <div class="rev-corte-texto">
+        <strong *ngIf="!corte.bCerrado">Hoy cierra a las {{ corte.cHora }}.</strong>
+        <strong *ngIf="corte.bCerrado">Corte de hoy cerrado a las {{ corte.cHora }}.</strong>
+        <span> Lo que se apruebe u observe {{ corte.bCerrado ? 'desde entonces' : 'después' }} cuenta para el {{ cDiaSiguienteCorte }}.</span>
+        <span class="rev-corte-quien" *ngIf="corte.cModifico"> Hora fijada por {{ corte.cModifico }}{{ corte.dFechaModificacion ? ' a las ' + (corte.dFechaModificacion | date:'HH:mm') : '' }}.</span>
+      </div>
+      <div class="rev-corte-acciones">
+        <label class="rev-fecha">Hora
+          <input type="time" [(ngModel)]="cHoraCorte" [disabled]="guardandoCorte" aria-label="Hora del corte de hoy">
+        </label>
+        <button class="rev-btn-sec" (click)="guardarHoraCorte()" [disabled]="guardandoCorte || cHoraCorte === corte.cHora">
+          <mat-icon>save</mat-icon> Guardar hora
+        </button>
+        <button class="rev-btn-primario" (click)="cerrarCorteAhora()" [disabled]="guardandoCorte || corte.bCerrado">
+          <mat-icon>lock</mat-icon> Cerrar corte
+        </button>
+      </div>
+    </div>
+    <mat-progress-bar *ngIf="cargandoSeguimiento" mode="indeterminate"></mat-progress-bar>
+    <div class="rev-tabla-envoltura">
+      <table class="rev-tabla">
+        <thead>
+          <tr><th>Revisor</th><th class="rev-num">Pendientes hoy</th><th class="rev-num">Avanzaron ese día</th><th class="rev-num">Observadas ese día</th></tr>
+        </thead>
+        <tbody>
+          <tr class="rev-fila-total" *ngIf="seguimiento.length">
+            <td>Total</td>
+            <td class="rev-num">{{ totalSeguimiento.iPendientes }}</td>
+            <td class="rev-num">{{ totalSeguimiento.iAvanzaron }}</td>
+            <td class="rev-num">{{ totalSeguimiento.iObservadas }}</td>
+          </tr>
+          <tr *ngFor="let r of seguimiento; trackBy: trackBySeguimiento" class="rev-fila-clic" (click)="verComunidadesDe(r)"
+              tabindex="0" (keyup.enter)="verComunidadesDe(r)" [attr.aria-label]="'Ver las comunidades de ' + r.cRevisor">
+            <td>{{ r.cRevisor }}{{ r.iCveUsuario === idUsuario ? ' (tú)' : '' }} <span class="rev-chip" *ngIf="!r.bActivo">Inactivo</span></td>
+            <td class="rev-num">{{ r.iPendientes }}</td>
+            <td class="rev-num">{{ r.iAvanzaron }}</td>
+            <td class="rev-num">{{ r.iObservadas }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="rev-vacio" *ngIf="!cargandoSeguimiento && seguimiento.length === 0">Sin revisores.</p>
+    </div>
+    <p class="rev-fila-sub">Pendientes: asignadas que siguen en tu etapa. Avanzaron: aprobó ese día. Observadas: comunidades que observó ese día. El día va hasta la hora de su corte (18:00 si nadie la movió); lo de después cuenta para el siguiente. Clic en un revisor para ver su lista.</p>
+  </section>
+
+  <ng-container *ngIf="!bJefe || vistaJefe === 'REVISAR'">
+
+  <!-- ==================== FILTROS ==================== -->
+  <button class="rev-desplegar rev-filtros-boton" (click)="verFiltros = !verFiltros" [attr.aria-expanded]="verFiltros" aria-controls="rev-filtros">
+    <mat-icon>filter_list</mat-icon> Filtros
+    <span class="rev-marca rev-marca-apertura vigente" *ngIf="hayFiltros()">Con filtros</span>
+    <mat-icon class="rev-filtros-flecha">{{ verFiltros ? 'expand_less' : 'expand_more' }}</mat-icon>
+  </button>
+  <section class="rev-card rev-filtros" id="rev-filtros" [class.abierta]="verFiltros" aria-label="Filtros">
+    <mat-form-field appearance="outline" class="dense-form-field" subscriptSizing="dynamic">
+      <mat-label>Entidad federativa</mat-label>
+      <mat-select [(ngModel)]="filtroEntidad" (selectionChange)="onEntidadChange()" [disabled]="bEntidadFija">
+        <mat-option [value]="null">Todas las entidades</mat-option>
+        <mat-option *ngFor="let e of listaEntidades; trackBy: trackByIndice" [value]="e.iCveEntidadFederativa">{{ e.cDescEntidadFederativa }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="dense-form-field" subscriptSizing="dynamic">
+      <mat-label>Municipio</mat-label>
+      <mat-select [(ngModel)]="filtroMunicipio" (selectionChange)="buscar()" [disabled]="!filtroEntidad">
+        <mat-option [value]="null">Todos los municipios</mat-option>
+        <mat-option *ngFor="let m of listaMunicipios; trackBy: trackByIndice" [value]="m.iCveMunicipio">{{ m.cDescMunicipio }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="dense-form-field" subscriptSizing="dynamic" *ngIf="bFiltrosEquipo">
+      <mat-label>Zona</mat-label>
+      <mat-select [(ngModel)]="filtroZona" (selectionChange)="buscar()" [disabled]="!filtroEntidad">
+        <mat-option [value]="null">Todas las zonas</mat-option>
+        <mat-option *ngFor="let z of listaZonas; trackBy: trackByIndice" [value]="z.iCveZona">{{ z.cZona }}</mat-option>
+        <mat-option [value]="0">Sin zona</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="dense-form-field" subscriptSizing="dynamic" *ngIf="bFiltrosEquipo">
+      <mat-label>Técnico</mat-label>
+      <mat-select [(ngModel)]="filtroTecnico" (selectionChange)="buscar()" [disabled]="!filtroEntidad">
+        <mat-option [value]="null">Todos los técnicos</mat-option>
+        <mat-option *ngFor="let t of listaTecnicos; trackBy: trackByIndice" [value]="t.iCveTecnico">{{ t.cNombreTecnico }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="dense-form-field" subscriptSizing="dynamic" *ngIf="listaRevisores.length > 0">
+      <mat-label>Revisor</mat-label>
+      <mat-select [(ngModel)]="filtroRevisor" (selectionChange)="buscar()" [panelWidth]="null">
+        <mat-option [value]="null">Todos los revisores</mat-option>
+        <mat-option [value]="idUsuario">Las mías</mat-option>
+        <mat-option *ngFor="let r of listaRevisores; trackBy: trackByIndice" [value]="r.iCveUsuario">{{ r.cNombre }} ({{ r.iTotal }})</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" class="dense-form-field rev-busqueda" subscriptSizing="dynamic">
+      <mat-label>Buscar comunidad milpera</mat-label>
+      <input matInput [(ngModel)]="filtroBusqueda" (keyup.enter)="buscar()" placeholder="Clave, nombre o localidad">
+      <button mat-icon-button matSuffix (click)="buscar()" aria-label="Buscar"><mat-icon>search</mat-icon></button>
+    </mat-form-field>
+  </section>
+
+  <!-- ==================== AVANCE (REVISOR Y CONSULTA, TODO SU ALCANCE) ==================== -->
+  <section class="rev-card rev-avance" *ngIf="cTipoPerfil !== 'TECNICO'" aria-label="Avance">
+    <h3 class="rev-h3">{{ cTituloAvance }} · {{ iTotalComunidades }} comunidades</h3>
+    <div class="rev-barra" aria-hidden="true">
+      <span *ngFor="let a of avance; trackBy: trackByClave" [style.flex-grow]="a.iTotal" [style.background]="a.cColor"
+            [title]="a.cNombre + ': ' + a.iTotal + ' (' + a.cPorcentaje + ')'"></span>
+    </div>
+    <div class="rev-leyenda">
+      <span *ngFor="let a of avance; trackBy: trackByClave"><i [style.background]="a.cColor"></i>{{ a.cNombre }} <strong>{{ a.iTotal }}</strong> <small>{{ a.cPorcentaje }}</small></span>
+    </div>
+  </section>
+
+  <mat-progress-bar *ngIf="cargandoLista" mode="indeterminate" class="mb-2"></mat-progress-bar>
+
+  <div class="rev-columnas" id="rev-columnas" [ngClass]="vistaMovil === 'DETALLE' ? 'movil-detalle' : 'movil-lista'">
+
+    <!-- ==================== LISTA ==================== -->
+    <section class="rev-card rev-lista" aria-label="Comunidades">
+      <div class="rev-lista-cabeza">
+        <div class="rev-lista-titulo">
+          <span><mat-icon>nature_people</mat-icon> Comunidades milperas</span>
+          <span class="rev-contador">{{ iTotalFilas }}</span>
+        </div>
+        <div class="rev-pestanas" role="tablist" aria-label="Pestañas">
+          <button *ngFor="let p of pestanas; trackBy: trackByClave" role="tab" class="rev-pestana"
+                  [class.activa]="p.cPestana === pestanaActual" [attr.aria-selected]="p.cPestana === pestanaActual"
+                  (click)="elegirPestana(p.cPestana)">
+            {{ p.cNombre }} <span class="rev-pestana-num">{{ p.iTotal }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="rev-filas">
+        <button *ngFor="let f of filas; trackBy: trackByFila" class="rev-fila"
+                [class.seleccionada]="f.iCveComunidad === idComunidadSeleccionada"
+                [attr.aria-pressed]="f.iCveComunidad === idComunidadSeleccionada"
+                [ngClass]="'sit-' + (f.cSituacion || '').toLowerCase()"
+                (click)="seleccionar(f); mostrarEnCelular('DETALLE')">
+          <span class="rev-fila-linea">
+            <span class="rev-clave">{{ f.cClaveComunidad }}</span>
+            <!-- Sin el script 30 no llega el total: se queda el conteo de abiertas de siempre. -->
+            <span class="rev-chip" *ngIf="f.iObservacionesAbiertas > 0 && f.iObservacionesTotal === undefined">{{ f.iObservacionesAbiertas }} obs.</span>
+          </span>
+          <span class="rev-fila-nombre">{{ f.cNombreComunidad }}</span>
+          <span class="rev-fila-sub">{{ f.cMunicipio }}<ng-container *ngIf="cTipoPerfil !== 'TECNICO'"> · {{ f.cNombreTecnico }}</ng-container></span>
+          <span class="rev-fila-sub">{{ textoFecha(f) }}</span>
+          <span class="rev-fila-marcas" *ngIf="(f.iAperturasTotal || 0) > 0 || (f.iObservacionesTotal || 0) > 0">
+            <span class="rev-marca rev-marca-apertura" *ngIf="(f.iAperturasTotal || 0) > 0" [class.vigente]="(f.iAperturasVigentes || 0) > 0">
+              <mat-icon>lock_open</mat-icon>{{ textoConteo(f.iAperturasTotal || 0, f.iAperturasVigentes || 0, 'apertura', 'aperturas') }}
+            </span>
+            <span class="rev-marca rev-marca-obs" *ngIf="(f.iObservacionesTotal || 0) > 0" [class.vigente]="f.iObservacionesAbiertas > 0">
+              <mat-icon>rate_review</mat-icon>{{ textoConteo(f.iObservacionesTotal || 0, f.iObservacionesAbiertas, 'observación', 'observaciones') }}
+            </span>
+          </span>
+          <span class="rev-fila-revisor" *ngIf="f.cRevisorAsignado">
+            <mat-icon>person_search</mat-icon>{{ f.iCveRevisorAsignado === idUsuario ? 'Asignada a ti' : 'Asignada a ' + f.cRevisorAsignado }}
+          </span>
+        </button>
+        <p class="rev-vacio" *ngIf="!cargandoLista && filas.length === 0">No hay comunidades en esta pestaña.</p>
+      </div>
+
+      <div class="rev-paginador" *ngIf="iTotalPaginas > 1">
+        <button mat-icon-button (click)="cambiarPagina(-1)" [disabled]="paginaActual === 1" aria-label="Página anterior"><mat-icon>chevron_left</mat-icon></button>
+        <span>Página {{ paginaActual }} de {{ iTotalPaginas }}</span>
+        <button mat-icon-button (click)="cambiarPagina(1)" [disabled]="paginaActual === iTotalPaginas" aria-label="Página siguiente"><mat-icon>chevron_right</mat-icon></button>
+      </div>
+    </section>
+
+    <!-- ==================== EXPEDIENTE ==================== -->
+    <section class="rev-card rev-detalle" aria-label="Expediente de la comunidad">
+      <button class="rev-desplegar rev-volver" (click)="mostrarEnCelular('LISTA')">
+        <mat-icon>arrow_back</mat-icon> Comunidades
+      </button>
+      <mat-progress-bar *ngIf="cargandoDetalle" mode="indeterminate"></mat-progress-bar>
+
+      <div class="rev-sin-seleccion" *ngIf="!enc && !cargandoDetalle">
+        <mat-icon>groups</mat-icon>
+        <strong>Elige una comunidad</strong>
+        <span>Aquí verás en qué nivel va y qué sigue.</span>
+      </div>
+
+      <ng-container *ngIf="enc">
+        <header class="rev-detalle-cabeza">
+          <div>
+            <span class="rev-clave">{{ enc.cClaveComunidad }}</span>
+            <h2 class="rev-h2">{{ enc.cNombreComunidad }}</h2>
+            <span class="rev-fila-sub">{{ enc.cEntidadFederativa }} · {{ enc.cMunicipio }}<ng-container *ngIf="enc.cLocalidad"> · Loc. {{ enc.cLocalidad }}</ng-container><ng-container *ngIf="cTipoPerfil !== 'TECNICO'"> · {{ enc.cNombreTecnico }}</ng-container></span>
+          </div>
+          <div class="rev-cabeza-der">
+            <button class="rev-btn-sec" *ngIf="(cEtapaUsuario === 'SUB' || cEtapaUsuario === 'NACIONAL') && enc.iCveExpedienteRevision"
+                    (click)="descargarDocumentosRevision()" [disabled]="procesando" title="Descargar en ZIP los documentos sujetos a revisión">
+              <mat-icon>download</mat-icon> Descargar documentos
+            </button>
+            <span class="rev-etapa">{{ enc.cEtapa ? nombreEtapa[enc.cEtapa] : 'Aún no entra' }}</span>
+          </div>
+        </header>
+
+        <div class="rev-cuerpo">
+
+          <!-- Aún no entra -->
+          <div class="rev-aviso" *ngIf="!enc.iCveExpedienteRevision">
+            <mat-icon>info</mat-icon>
+            <div>
+              <strong>{{ enc.bCumpleRequisitos ? 'Cumple para entrar a revisión.' : 'Todavía no cumple para entrar a revisión.' }}</strong>
+              <p *ngIf="enc.cFaltantes">Falta: {{ enc.cFaltantes }}.</p>
+              <p *ngIf="cTipoPerfil === 'TECNICO'">La envías a revisión desde Editar Comunidad.</p>
+            </div>
+          </div>
+          <div class="rev-acciones" *ngIf="!enc.iCveExpedienteRevision && cTipoPerfil === 'TECNICO'">
+            <button class="rev-btn-primario" (click)="irAEditarComunidad()"><mat-icon>edit</mat-icon> Ir a Editar Comunidad</button>
+          </div>
+
+          <ng-container *ngIf="enc.iCveExpedienteRevision">
+
+            <!-- Revisor viendo una comunidad que está en otra etapa (p. ej. abierta desde un aviso viejo) -->
+            <div class="rev-aviso rev-aviso-otra-etapa" *ngIf="cTipoPerfil === 'REVISOR' && enc.cEtapa !== cEtapaUsuario">
+              <mat-icon>visibility</mat-icon>
+              <div>
+                <strong>Solo consulta: {{ enc.cNombreComunidad }} está en {{ enc.cEtapa ? nombreEtapa[enc.cEtapa] : 'otra etapa' }}.</strong>
+                <p>No está en tu etapa: aquí no se marca ni se observa. Lo que observaste se revisa cuando regrese a ti.</p>
+              </div>
+            </div>
+
+            <!-- Revisor asignado (Subgerencia y N23 Nacional): solo él dictamina -->
+            <div class="rev-aviso rev-aviso-revisor" *ngIf="bEtapaAsignable && (enc.cEtapa === cEtapaUsuario || enc.cRevisorAsignado)">
+              <mat-icon>person_search</mat-icon>
+              <div>
+                <strong *ngIf="!bSinAsignarme">Asignada a ti.</strong>
+                <strong *ngIf="bSinAsignarme && enc.cRevisorAsignado">Asignada a {{ enc.cRevisorAsignado }}.</strong>
+                <strong *ngIf="bSinAsignarme && !enc.cRevisorAsignado">Sin asignar.</strong>
+                <p *ngIf="bSinAsignarme">La dictamina solo el revisor que asigna el jefe de tu etapa; tú puedes consultarla.</p>
+              </div>
+            </div>
+
+            <!-- Niveles -->
+            <div class="rev-niveles-bloque">
+              <span class="rev-etiqueta">Primera revisión por nivel</span>
+              <ol class="rev-niveles">
+                <li *ngFor="let n of niveles; trackBy: trackByIndice" [ngClass]="'nivel-' + n.cEstado">
+                  <span class="rev-nivel-nombre">{{ n.cNombre }}</span>
+                  <span class="rev-nivel-estado"><mat-icon>{{ n.cIcono }}</mat-icon>{{ n.cTexto }}</span>
+                </li>
+              </ol>
+            </div>
+
+            <!-- Historial de etapas anteriores -->
+            <div class="rev-historial" *ngIf="historial.length > 0">
+              <button class="rev-desplegar" (click)="verHistorial = !verHistorial" [attr.aria-expanded]="verHistorial">
+                <mat-icon>{{ verHistorial ? 'expand_less' : 'expand_more' }}</mat-icon>
+                {{ cTipoPerfil === 'REVISOR' ? 'Historial de etapas anteriores' : 'Historial' }} ({{ historial.length }} movimientos)
+              </button>
+              <ul *ngIf="verHistorial">
+                <li *ngFor="let h of historial; trackBy: trackByIndice">
+                  <mat-icon [style.color]="h.cColor">{{ h.cIcono }}</mat-icon>
+                  <div>
+                    <span class="rev-fila-sub">{{ h.dFecha | date:'dd/MM/yyyy' }} · {{ h.cQuien }}</span>
+                    <strong>{{ h.cQue }}</strong>
+                    <span *ngIf="h.cDetalle">{{ h.cDetalle }}</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- ===== REVISOR: correcciones por dictaminar ===== -->
+            <div class="rev-grupo" *ngIf="correccionesPorDictaminar.length > 0">
+              <h3 class="rev-grupo-titulo rev-grupo-corr"><mat-icon>published_with_changes</mat-icon> Correcciones por dictaminar</h3>
+              <div class="rev-renglon" *ngFor="let o of correccionesPorDictaminar; trackBy: trackByObservacion">
+                <div class="rev-renglon-texto">
+                  <span class="rev-fila-sub">{{ o.cProductor ? o.cProductor + ' · ' : '' }}{{ o.cRenglon }}</span>
+                  <span>Observaste: "{{ o.cObservacion }}"</span>
+                  <span class="rev-fila-sub" *ngIf="o.cValorObservado">Antes: {{ o.cValorObservado }}<ng-container *ngIf="renglonDeObs[o.iCveObservacion]?.cValor"> · Ahora: {{ renglonDeObs[o.iCveObservacion]?.cValor }}</ng-container></span>
+                  <span class="rev-fila-sub" *ngIf="o.dFechaCorreccion">Corregido el {{ o.dFechaCorreccion | date:'dd/MM/yyyy' }}</span>
+                </div>
+                <div class="rev-renglon-botones" *ngIf="idDictaminando !== o.iCveObservacion">
+                  <a class="rev-btn-sec" *ngIf="renglonDeObs[o.iCveObservacion]?.cGoogleDriveFileId" [href]="urlDocumento(renglonDeObs[o.iCveObservacion]!)" target="_blank" rel="noopener" (click)="clicVer($event, renglonDeObs[o.iCveObservacion]!)" (auxclick)="clicVer($event, renglonDeObs[o.iCveObservacion]!)" title="Ctrl+clic: abrir en pestaña nueva"><mat-icon>visibility</mat-icon> Ver</a>
+                  <button class="rev-btn-ok" (click)="dictaminar(o, true)" [disabled]="procesando"><mat-icon>task_alt</mat-icon> Atendida</button>
+                  <button class="rev-btn-obs" (click)="abrirDictamenNo(o)" [disabled]="procesando"><mat-icon>error</mat-icon> No atendida</button>
+                </div>
+                <div class="rev-captura" *ngIf="idDictaminando === o.iCveObservacion">
+                  <label [for]="'dict-' + o.iCveObservacion">Por qué no quedó atendida (se abre una observación nueva)</label>
+                  <textarea [id]="'dict-' + o.iCveObservacion" [(ngModel)]="textoDictamen" maxlength="1000" rows="2"></textarea>
+                  <div class="rev-renglon-botones">
+                    <button class="rev-btn-sec" (click)="idDictaminando = null">Cancelar</button>
+                    <button class="rev-btn-obs" (click)="dictaminar(o, false)" [disabled]="procesando || !textoDictamen.trim()">Guardar</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== RENGLONES ===== -->
+            <div class="rev-grupo" *ngFor="let g of gruposObligatorios; trackBy: trackByIndice">
+              <h3 class="rev-grupo-titulo"><mat-icon>{{ g.cIcono }}</mat-icon> {{ g.cTitulo }}</h3>
+
+              <!-- Campo Personas productoras participantes (Grupo Comunidad) -->
+              <div class="rev-card-campo-productores" *ngIf="g.cTitulo === 'Comunidad'">
+                <div class="rev-campo-prod-header">
+                  <div class="rev-campo-prod-info">
+                    <label for="inputProductores" class="rev-label-productores">
+                      <mat-icon class="rev-icono-prod">groups</mat-icon>
+                      <strong>Personas productoras participantes</strong>
+                    </label>
+                    <span class="rev-sub-prod">Registrados: {{ enc?.iRegistrados ?? 0 }}</span>
+                  </div>
+                  <div class="rev-badge-monto" *ngIf="mMontoCalculado !== null">
+                    <span class="rev-badge-label">Monto calculado:</span>
+                    <strong class="rev-badge-val">{{ mMontoCalculado | currency:'USD':'symbol':'1.2-2' }}</strong>
+                  </div>
+                </div>
+
+                <div class="rev-campo-prod-body">
+                  <div class="rev-input-prod-wrap">
+                    <input id="inputProductores"
+                           type="number"
+                           min="0"
+                           max="999"
+                           class="rev-input-prod"
+                           [(ngModel)]="iPersonasProductoras"
+                           (input)="onCambioPersonasProductoras()"
+                           (blur)="guardarPersonasProductoras()"
+                           [disabled]="!enc?.bPuedeEditarPersonas || guardandoProductores"
+                           placeholder="Núm. de personas" />
+                    <span class="rev-prod-editable-hint" *ngIf="enc?.bPuedeEditarPersonas">
+                      <mat-icon>edit</mat-icon> {{ guardandoProductores ? 'Guardando...' : 'Editable por ' + (cEtapaUsuario === 'SUB' ? 'Subgerencia' : 'Nacional') }}
+                    </span>
+                    <span class="rev-prod-bloqueado-hint" *ngIf="!enc?.bPuedeEditarPersonas">
+                      <mat-icon>lock</mat-icon> Solo lectura
+                    </span>
+                  </div>
+
+                  <!-- Alerta cuando está fuera de rango (< 10 o > 50) o vacío (Issues #149, #150) -->
+                  <div class="rev-aviso-alerta" *ngIf="enc?.bPuedeEditarPersonas && (bFueraDeRango || !iPersonasProductoras)">
+                    <mat-icon>warning_amber</mat-icon>
+                    <div class="rev-aviso-alerta-texto" *ngIf="bFueraDeRango && iPersonasProductoras">
+                      <strong>Fuera de rango:</strong> el apoyo es para 10 a 50 personas. No se puede aprobar la etapa; puedes observar la comunidad si es necesario. Sin monto calculado.
+                    </div>
+                    <div class="rev-aviso-alerta-texto" *ngIf="!iPersonasProductoras">
+                      <strong>Campo obligatorio:</strong> captura entre 10 y 50 personas productoras participantes para calcular el monto y poder aprobar la etapa.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <ng-container *ngTemplateOutlet="tplRenglones; context: { $implicit: g.renglones }"></ng-container>
+            </div>
+
+            <!-- ===== TÉCNICO: Anexo VII firmado ===== -->
+            <div class="rev-aviso rev-aviso-firmado" *ngIf="bPuedeSubirFirmado && renglonFirmado">
+              <mat-icon>draw</mat-icon>
+              <div>
+                <strong>Anexo VII firmado</strong>
+                <p *ngIf="renglonFirmado.iCveDocumento">Subido: {{ renglonFirmado.cNombreArchivo }}. N23 Estatal confirma que es el que firmó.</p>
+                <p *ngIf="!renglonFirmado.iCveDocumento">Fírmalo con tus productores y entrégalo en físico al N23 Estatal. Cuando te lo regresen escaneado, súbelo aquí. No hace falta para enviar correcciones.</p>
+                <label class="rev-btn-sec rev-subir">
+                  <mat-icon>upload_file</mat-icon> {{ renglonFirmado.iCveDocumento ? 'Reemplazar firmado' : 'Subir firmado' }}
+                  <input type="file" accept="application/pdf,.pdf" (change)="subirDocumento($event, renglonFirmado)" [disabled]="procesando" hidden>
+                </label>
+              </div>
+            </div>
+
+            <!-- ===== TÉCNICO: observaciones por corregir ===== -->
+            <div class="rev-grupo rev-obs-tecnico" *ngIf="cTipoPerfil === 'TECNICO' && observacionesAbiertas.length > 0">
+              <h3 class="rev-grupo-titulo rev-grupo-obs"><mat-icon>error</mat-icon> Observaciones por corregir</h3>
+              <div class="rev-renglon" *ngFor="let o of observacionesAbiertas; trackBy: trackByObservacion">
+                <div class="rev-renglon-texto">
+                  <span class="rev-fila-sub">{{ nombreEtapa[o.cEtapa || ''] }} · {{ o.dFechaObservacion | date:'dd/MM/yyyy' }}{{ o.bObligatorio ? '' : ' · opcional' }}</span>
+                  <strong>{{ o.cProductor ? o.cProductor + ' · ' : '' }}{{ o.cRenglon }}</strong>
+                  <span>"{{ o.cObservacion }}"</span>
+                  <span class="rev-chip" [class.rev-chip-ok]="o.bCorregido">{{ o.bCorregido ? 'Corregido · falta enviar' : 'Por corregir' }}</span>
+                </div>
+                <div class="rev-renglon-botones">
+                  <label class="rev-btn-sec rev-subir" *ngIf="o.cObjeto !== 'PRODUCTOR_DATOS' && renglonDeObs[o.iCveObservacion]">
+                    <mat-icon>upload_file</mat-icon> Subir otro PDF
+                    <input type="file" accept="application/pdf,.pdf" (change)="subirDocumento($event, renglonDeObs[o.iCveObservacion]!)" [disabled]="procesando" hidden>
+                  </label>
+                  <button class="rev-btn-sec" *ngIf="o.cObjeto === 'PRODUCTOR_DATOS'" (click)="corregirDatosProductor(o)" [disabled]="procesando"><mat-icon>edit</mat-icon> Corregir datos</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===== ACCIONES ===== -->
+            <!-- Con observaciones obligatorias en borrador el botón manda a corrección en vez de aprobar.
+                 El rango de personas solo detiene aprobar. -->
+            <div class="rev-pie" *ngIf="enc.bPuedeRevisar && enc.bPuedeMandar">
+              <span class="rev-pie-mensaje listo">
+                <mat-icon>task_alt</mat-icon>
+                Lo obligatorio está revisado. El técnico ve las observaciones y la comunidad entra a "No avanza" solo cuando las mandas.
+              </span>
+              <button class="rev-btn-primario" (click)="mandarCorreccion()" [disabled]="procesando">
+                <mat-icon>send</mat-icon> Mandar a corrección
+              </button>
+            </div>
+
+            <div class="rev-pie" *ngIf="enc.bPuedeRevisar && !enc.bPuedeMandar">
+              <span class="rev-pie-mensaje" [class.listo]="enc.bPuedeAprobar && (!enc.bPuedeEditarPersonas || (!bFueraDeRango && iPersonasProductoras && iPersonasProductoras >= 10 && iPersonasProductoras <= 50))">
+                <mat-icon>{{ (enc.bPuedeAprobar && (!enc.bPuedeEditarPersonas || (!bFueraDeRango && iPersonasProductoras && iPersonasProductoras >= 10 && iPersonasProductoras <= 50))) ? 'task_alt' : 'info' }}</mat-icon>
+                {{ enc.bPuedeEditarPersonas && (!iPersonasProductoras || bFueraDeRango || iPersonasProductoras < 10 || iPersonasProductoras > 50)
+                    ? 'El número de personas productoras participantes debe estar entre 10 y 50 para aprobar. Puedes observar la comunidad si es necesario.'
+                    : (enc.bPuedeAprobar ? 'Lo obligatorio está revisado y sin observaciones abiertas.' : enc.cFaltaParaAprobar) }}
+              </span>
+              <button class="rev-btn-primario" (click)="aprobar()"
+                      [disabled]="!enc.bPuedeAprobar || procesando || (enc.bPuedeEditarPersonas && (!iPersonasProductoras || bFueraDeRango || iPersonasProductoras < 10 || iPersonasProductoras > 50))">
+                <mat-icon>verified</mat-icon> Aprobar etapa
+              </button>
+            </div>
+
+            <div class="rev-pie" *ngIf="cTipoPerfil === 'TECNICO' && (observacionesAbiertas.length > 0 || enc.bPuedeRetirar)">
+              <span class="rev-pie-mensaje" *ngIf="observacionesAbiertas.length > 0">
+                <mat-icon>info</mat-icon>
+                {{ enc.iObligatoriasSinCorregir > 0 ? 'Corrige las ' + enc.iObligatoriasSinCorregir + ' observaciones obligatorias que faltan para enviar.' : enc.iCorregidasSinEnviar + ' corregidas listas para enviar.' }}
+              </span>
+              <button class="rev-btn-sec" *ngIf="enc.bPuedeRetirar" (click)="retirar()" [disabled]="procesando"><mat-icon>undo</mat-icon> Retirar de revisión</button>
+              <button class="rev-btn-primario" *ngIf="observacionesAbiertas.length > 0" (click)="enviarCorreccion()"
+                      [disabled]="procesando || enc.iObligatoriasSinCorregir > 0 || enc.iCorregidasSinEnviar === 0">
+                <mat-icon>send</mat-icon> Enviar corrección
+              </button>
+            </div>
+
+            <!-- ===== APERTURAS PARA EDICIÓN ===== -->
+            <!-- Debajo de lo que se aprueba y plegada: quien solo revisa no la necesita abierta. -->
+            <div class="rev-grupo rev-aperturas" *ngIf="hayAperturas">
+              <button class="rev-desplegar rev-aperturas-cabeza" (click)="verAperturas = !verAperturas" [attr.aria-expanded]="verAperturas">
+                <mat-icon>{{ verAperturas ? 'expand_less' : 'expand_more' }}</mat-icon>
+                <mat-icon>lock_open</mat-icon> Abrir para edición del técnico
+                <span class="rev-marca rev-marca-apertura vigente" *ngIf="iBloquesAbiertos > 0">{{ iBloquesAbiertos }} {{ iBloquesAbiertos === 1 ? 'abierto' : 'abiertos' }}</span>
+              </button>
+              <ng-container *ngIf="verAperturas">
+              <p class="rev-fila-sub" *ngIf="aperturas?.encabezado?.bPuedeAbrir">
+                Abre un bloque para que el técnico lo corrija. Queda registro por renglón de quién, por qué y qué cambió.
+                {{ aperturas?.encabezado?.bSoloMarca
+                   ? 'La comunidad ya pasó la revisión: abrir solo deja el registro, no la regresa a ninguna etapa.'
+                   : 'Mientras esté abierto la etapa no aprueba, y lo que cambie se vuelve a revisar.' }}
+              </p>
+
+              <div class="rev-renglon rev-bloque" *ngFor="let b of bloquesVisibles; trackBy: trackByBloque" [class.rev-pieza-abierta]="b.iCveAperturaVigente">
+                <mat-icon class="rev-renglon-icono">{{ b.cBloque === 'TITULARES' ? 'groups' : 'folder_open' }}</mat-icon>
+                <div class="rev-renglon-texto">
+                  <strong>{{ b.cTitulo }}</strong>
+                  <span class="rev-fila-sub">{{ b.cDescripcion }}</span>
+                  <span class="rev-fila-sub" *ngIf="b.iCveAperturaVigente">Abierto hasta el {{ b.dFechaVence | date:'dd/MM/yyyy HH:mm' }}</span>
+                  <span class="rev-fila-sub" *ngIf="!b.iCveAperturaVigente && !b.bBloqueado">El técnico ya puede editarlo</span>
+                </div>
+                <div class="rev-renglon-botones" *ngIf="bloqueAbriendo !== b.cBloque && aperturas?.encabezado?.bPuedeAbrir">
+                  <button class="rev-btn-sec" *ngIf="b.iCveAperturaVigente" (click)="cerrarApertura(b)" [disabled]="procesando"><mat-icon>lock</mat-icon> Cerrar</button>
+                  <button class="rev-btn-obs" *ngIf="!b.iCveAperturaVigente && b.bBloqueado" (click)="abrirCapturaApertura(b)" [disabled]="procesando"><mat-icon>lock_open</mat-icon> Abrir</button>
+                </div>
+
+                <!-- Técnico: corrige ahí mismo cada pieza del bloque abierto -->
+                <div class="rev-bloque-piezas" *ngIf="b.iCveAperturaVigente && aperturas?.encabezado?.bPuedeTerminar">
+                  <div class="rev-bloque-pieza" *ngFor="let p of piezasPorBloque[b.cBloque]; trackBy: trackByPieza">
+                    <span>{{ nombreRenglon(p) }}</span>
+                    <button class="rev-btn-sec" *ngIf="p.cObjeto === 'PRODUCTOR_DATOS'" (click)="corregirDatosProductor(p)" [disabled]="procesando"><mat-icon>edit</mat-icon> Corregir datos</button>
+                    <button class="rev-btn-sec" *ngIf="p.cObjeto === 'COMUNIDAD_DATOS'" (click)="irAEditarComunidad()"><mat-icon>edit</mat-icon> Ir a Editar Comunidad</button>
+                    <button class="rev-btn-sec" *ngIf="p.cObjeto === 'COMUNIDAD_TITULARES'" (click)="irAEditarComunidad()"><mat-icon>swap_horiz</mat-icon> Cambiar titular</button>
+                    <label class="rev-btn-sec rev-subir" *ngIf="p.cObjeto.endsWith('_DOC')">
+                      <mat-icon>upload_file</mat-icon> Subir PDF
+                      <input type="file" accept="application/pdf,.pdf" (change)="subirDocumento($event, p)" [disabled]="procesando" hidden>
+                    </label>
+                  </div>
+                  <div class="rev-renglon-botones">
+                    <button class="rev-btn-ok" (click)="cerrarApertura(b)" [disabled]="procesando"><mat-icon>task_alt</mat-icon> Terminé</button>
+                  </div>
+                </div>
+
+                <div class="rev-captura" *ngIf="bloqueAbriendo === b.cBloque">
+                  <label [for]="'ap-' + b.cBloque">Por qué se abre (le llega al técnico)</label>
+                  <textarea [id]="'ap-' + b.cBloque" [(ngModel)]="motivoApertura" maxlength="500" rows="2"></textarea>
+                  <label [for]="'ap-dias-' + b.cBloque">Días abierto</label>
+                  <select [id]="'ap-dias-' + b.cBloque" [(ngModel)]="diasApertura" class="rev-select-dias">
+                    <option *ngFor="let d of opcionesDias; trackBy: trackByIndice" [ngValue]="d">{{ d }} {{ d === 1 ? 'día' : 'días' }}</option>
+                  </select>
+                  <div class="rev-renglon-botones">
+                    <button class="rev-btn-sec" (click)="bloqueAbriendo = null">Cancelar</button>
+                    <button class="rev-btn-obs" (click)="guardarApertura(b)" [disabled]="procesando || !motivoApertura.trim()">Abrir para el técnico</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rev-historial" *ngIf="(aperturas?.historial?.length || 0) > 0">
+                <button class="rev-desplegar" (click)="verHistorialAperturas = !verHistorialAperturas" [attr.aria-expanded]="verHistorialAperturas">
+                  <mat-icon>{{ verHistorialAperturas ? 'expand_less' : 'expand_more' }}</mat-icon>
+                  Registro de aperturas ({{ aperturas?.historial?.length }})
+                </button>
+                <ul *ngIf="verHistorialAperturas">
+                  <li *ngFor="let a of aperturas?.historial; trackBy: trackByApertura">
+                    <mat-icon [style.color]="a.bVigente ? '#a57f2c' : '#6b7280'">{{ a.bVigente ? 'lock_open' : 'lock' }}</mat-icon>
+                    <div>
+                      <span class="rev-fila-sub">{{ a.dFechaApertura | date:'dd/MM/yyyy HH:mm' }} · {{ a.cNombreAbre }}{{ a.cRolAbre ? ' (' + a.cRolAbre + ')' : '' }}{{ a.cEtapa ? ' · en ' + (nombreEtapa[a.cEtapa] || a.cEtapa) : '' }}</span>
+                      <strong>Abrió {{ nombreBloque[a.cBloque] || a.cBloque }}</strong>
+                      <span>"{{ a.cMotivo }}"</span>
+                      <span class="rev-fila-sub" *ngIf="a.bVigente">Abierto hasta el {{ a.dFechaVence | date:'dd/MM/yyyy HH:mm' }}</span>
+                      <span class="rev-fila-sub" *ngIf="!a.bVigente">
+                        {{ cierreApertura[a.cMotivoCierre || ''] || 'Cerrado' }}{{ a.cMotivoCierre === 'CERRADA' && a.cNombreCierra ? ' ' + a.cNombreCierra : '' }}
+                        el {{ a.dFechaCierre | date:'dd/MM/yyyy HH:mm' }} · {{ a.bCambio ? 'Hubo cambios' : 'Sin cambios' }}
+                      </span>
+                      <span class="rev-fila-sub rev-cambio" *ngFor="let r of renglonesPorApertura[a.iCveApertura]?.cambiaron; trackBy: trackByIndice">
+                        <strong>{{ nombreRenglon(r) }}:</strong> {{ r.cValorAlAbrir || 'vacío' }} → {{ r.cValorAlCerrar || 'vacío' }}
+                      </span>
+                      <span class="rev-fila-sub" *ngIf="renglonesPorApertura[a.iCveApertura]?.cSinCambio">Sin cambios: {{ renglonesPorApertura[a.iCveApertura].cSinCambio }}</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+              </ng-container>
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </section>
+  </div>
+  </ng-container>
+</div>
+
+<!-- Renglones de un grupo: estado, ver PDF y, para el revisor, sin observación / observar -->
+<ng-template #tplRenglones let-renglones>
+  <div class="rev-renglon" *ngFor="let r of renglones; trackBy: trackByRenglon" [ngClass]="'estado-' + r.cEstado.toLowerCase()">
+    <mat-icon class="rev-renglon-icono">{{ r.cObjeto === 'PRODUCTOR_DATOS' ? 'badge' : 'picture_as_pdf' }}</mat-icon>
+    <div class="rev-renglon-texto">
+      <strong>{{ r.cRenglon }}</strong>
+      <span class="rev-fila-sub">{{ r.cObjeto === 'PRODUCTOR_DATOS' ? (r.cValor || 'Sin datos') : (r.cNombreArchivo || 'Aún no se sube') }}</span>
+      <span class="rev-fila-sub rev-obs-texto" *ngIf="r.cObservacionAbierta">"{{ r.cObservacionAbierta }}"</span>
+    </div>
+    <span class="rev-chip" [ngClass]="'chip-' + r.cEstado.toLowerCase()" *ngIf="cTipoPerfil === 'REVISOR'">
+      {{ r.bObligatorio || r.cEstado !== 'PEND' ? estadoRenglon[r.cEstado] : (r.cGrupo === 'COMUNIDAD' && !esAnexoVIISinFirmas(r) ? 'Revisado en etapas anteriores' : 'Opcional') }}
+    </span>
+    <span class="rev-chip rev-chip-abierta" *ngIf="clavesAbiertas.has(claveRenglon(r))">Abierta al técnico</span>
+    <div class="rev-renglon-botones" *ngIf="claveObservando !== claveRenglon(r)">
+      <a class="rev-btn-sec" *ngIf="r.cGoogleDriveFileId" [href]="urlDocumento(r)" target="_blank" rel="noopener" (click)="clicVer($event, r)" (auxclick)="clicVer($event, r)" title="Ctrl+clic: abrir en pestaña nueva"><mat-icon>visibility</mat-icon> Ver</a>
+      <ng-container *ngIf="puedeMarcar(r)">
+        <button class="rev-btn-ok" *ngIf="r.cEstado === 'PEND' && puedeMarcarSinObservacion(r)" (click)="marcar(r, true)" [disabled]="procesando"><mat-icon>check</mat-icon> Sin observación</button>
+        <button class="rev-btn-sec" *ngIf="r.cEstado === 'OK' && puedeMarcarSinObservacion(r)" (click)="marcar(r, false)" [disabled]="procesando">Deshacer</button>
+        <button class="rev-btn-obs" (click)="abrirObservar(r)" [disabled]="procesando"><mat-icon>rate_review</mat-icon> Observar</button>
+      </ng-container>
+      <button class="rev-btn-sec" *ngIf="r.cEstado === 'BORR' && enc?.bPuedeRevisar" (click)="quitarObservacion(r)" [disabled]="procesando"><mat-icon>undo</mat-icon> Quitar observación</button>
+    </div>
+    <div class="rev-captura" *ngIf="claveObservando === claveRenglon(r)">
+      <label [for]="'obs-' + claveRenglon(r)">Qué hay que corregir (le llega al técnico {{ r.bObligatorio ? 'cuando mandes a corrección' : 'al aprobar o mandar a corrección; no detiene el avance' }})</label>
+      <textarea [id]="'obs-' + claveRenglon(r)" [(ngModel)]="textoObservacion" maxlength="1000" rows="2"></textarea>
+      <div class="rev-renglon-botones">
+        <button class="rev-btn-sec" (click)="cancelarObservar()">Cancelar</button>
+        <button class="rev-btn-obs" (click)="guardarObservacion(r)" [disabled]="procesando || !textoObservacion.trim()">Guardar observación</button>
+      </div>
+    </div>
+  </div>
+</ng-template>

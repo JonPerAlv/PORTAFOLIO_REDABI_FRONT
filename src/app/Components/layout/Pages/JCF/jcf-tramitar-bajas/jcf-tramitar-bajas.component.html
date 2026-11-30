@@ -1,0 +1,206 @@
+<div class="jcf-modulo">
+
+  <div class="jcf-banner jcf-banner--columna">
+    <h1 class="jcf-titulo">Tramitar bajas verificadas</h1>
+    <span class="jcf-subtitulo">
+      {{ solicitudes.length }} baja(s) verificadas por los enlaces, esperando captura en la
+      plataforma de la STPS
+    </span>
+  </div>
+
+  <!-- Flujo de estados -->
+  <div class="jcf-card flujo">
+    <span class="paso">Solicitada · técnico</span>
+    <mat-icon>arrow_forward</mat-icon>
+    <span class="paso">Verificada · enlace</span>
+    <mat-icon>arrow_forward</mat-icon>
+    <span class="paso paso--activo">Tramitada · usted</span>
+    <mat-icon>arrow_forward</mat-icon>
+    <span class="paso">Confirmada · reconciliación</span>
+  </div>
+
+  <div class="jcf-nota">
+    <mat-icon>info</mat-icon>
+    <span>
+      Marcar como tramitada es el acuse de que ya capturó la baja en la plataforma de la
+      Secretaría del Trabajo. La baja se confirma sola cuando el siguiente archivo ya no
+      traiga al joven.
+    </span>
+  </div>
+
+  <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <div class="jcf-card jcf-vacio" *ngIf="!cargando && !pendientes">
+    <mat-icon>done_all</mat-icon>
+    <span>No hay bajas verificadas pendientes de capturar.</span>
+  </div>
+
+  <!-- Detalle de la solicitud enfocada -->
+  <div class="jcf-card jcf-card--flotante detalle" *ngIf="solicitudEnfocada">
+    <div class="detalle-datos">
+      <span class="detalle-nombre">{{ solicitudEnfocada.cNombreAprendiz }}</span>
+      <span class="jcf-subtitulo">{{ solicitudEnfocada.cNombreTecnico || '—' }}</span>
+
+      <div class="dato">
+        <span class="jcf-etiqueta">Folio del aprendiz</span>
+        <span class="jcf-fuerte">{{ solicitudEnfocada.cFolioAprendiz || '—' }}</span>
+      </div>
+      <div class="dato">
+        <span class="jcf-etiqueta">Folio del tutor</span>
+        <span class="jcf-fuerte">{{ solicitudEnfocada.cFolioTutor || '—' }}</span>
+      </div>
+      <div class="dato">
+        <span class="jcf-etiqueta">Motivo del catálogo</span>
+        <span class="jcf-fuerte">{{ solicitudEnfocada.cMotivoBaja || '—' }}</span>
+      </div>
+      <div class="dato">
+        <span class="jcf-etiqueta">Fecha del hecho</span>
+        <span>{{ (solicitudEnfocada.dFechaEvento | date:'dd/MM/yyyy') || '—' }}</span>
+      </div>
+      <div class="dato">
+        <span class="jcf-etiqueta">Descripción del técnico</span>
+        <span class="dato-descripcion">
+          {{ solicitudEnfocada.cDescripcion || 'Sin descripción capturada.' }}
+        </span>
+      </div>
+      <div class="dato" *ngIf="solicitudEnfocada.cFileIdEvidencia">
+        <span class="jcf-etiqueta">Evidencia</span>
+        <button type="button" class="jcf-enlace enlace-evidencia" (click)="verEvidencia(solicitudEnfocada)">
+          <mat-icon>picture_as_pdf</mat-icon>Ver evidencia
+        </button>
+      </div>
+    </div>
+
+    <div class="detalle-acciones">
+      <button type="button" class="jcf-btn jcf-btn--confirmar jcf-btn--bloque"
+              [disabled]="cargando" (click)="marcarUnaTramitada(solicitudEnfocada)">
+        <mat-icon>task_alt</mat-icon>Ya la capturé en la STPS
+      </button>
+
+      <span class="jcf-etiqueta">Nota (obligatoria si devuelve)</span>
+      <textarea class="jcf-textarea" rows="3" [(ngModel)]="notaDevolucion"
+                placeholder="Ej. El joven aparece con otro tutor en la plataforma…"></textarea>
+      <button type="button" class="jcf-btn jcf-btn--bloque"
+              [disabled]="cargando" (click)="devolver(solicitudEnfocada)">
+        <mat-icon>undo</mat-icon>Devolver al técnico
+      </button>
+
+      <span class="jcf-subtitulo">Toda transición queda registrada con autor y fecha.</span>
+    </div>
+  </div>
+
+  <!-- Cola nacional -->
+  <div class="jcf-card" *ngIf="solicitudes.length">
+    <div class="jcf-card-encabezado">
+      <span class="jcf-seccion-titulo">Cola nacional</span>
+      <span class="jcf-subtitulo" *ngIf="solicitudes.length > pendientes">
+        {{ pendientes }} por capturar · {{ solicitudes.length - pendientes }} tramitadas en espera del próximo corte
+      </span>
+      <span class="jcf-espacio"></span>
+      <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+              [disabled]="!totalSeleccionadas || cargando" (click)="marcarTramitadas()">
+        <mat-icon>checklist</mat-icon>Marcar capturadas ({{ totalSeleccionadas }})
+      </button>
+    </div>
+
+    <div class="jcf-tabla-wrap">
+      <table class="jcf-tabla">
+        <thead>
+          <tr>
+            <th class="col-check"></th>
+            <th>Joven</th>
+            <th>Técnico</th>
+            <th>Entidad</th>
+            <th>Motivo</th>
+            <th>Solicitada</th>
+            <th>Espera</th>
+            <th class="jcf-num">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of solicitudes; trackBy: trackPorSolicitud"
+              [class.jcf-fila--alerta]="solicitudEnfocada?.iCveSolicitudBaja === s.iCveSolicitudBaja"
+              [class.fila--tramitada]="esTramitada(s)">
+            <td class="col-check">
+              <input type="checkbox" *ngIf="!esTramitada(s)" [checked]="seleccionadas[s.iCveSolicitudBaja]"
+                     (change)="alternarSeleccion(s)">
+            </td>
+            <td>{{ s.cNombreAprendiz }}</td>
+            <td>{{ s.cNombreTecnico || '—' }}</td>
+            <td>{{ s.cEntidad || '—' }}</td>
+            <td>{{ s.cMotivoBaja || '—' }}</td>
+            <td>{{ s.dFechaSolicitud | date:'dd/MM/yy' }}</td>
+            <td>
+              <span class="jcf-chip jcf-chip--warning" *ngIf="antiguedad(s) >= 7">
+                {{ antiguedad(s) }} días
+              </span>
+              <span *ngIf="antiguedad(s) < 7">{{ antiguedad(s) }} día(s)</span>
+            </td>
+            <td class="jcf-num">
+              <button type="button" class="jcf-enlace" *ngIf="!esTramitada(s)" (click)="enfocar(s)">Revisar</button>
+              <span class="jcf-chip jcf-chip--success" *ngIf="esTramitada(s)"
+                    title="Capturada en la plataforma de la STPS; se confirma cuando el próximo corte ya no la traiga">
+                <mat-icon>task_alt</mat-icon>Tramitada
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Catálogo de motivos de baja -->
+  <div class="jcf-card">
+    <div class="jcf-card-encabezado encabezado-motivos">
+      <span class="jcf-seccion-titulo">Motivos de baja</span>
+      <span class="jcf-subtitulo">Lo que el técnico puede elegir y cuáles exigen evidencia en PDF</span>
+      <span class="jcf-espacio"></span>
+      <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm" (click)="alternarCatalogo()">
+        <mat-icon>{{ catalogoAbierto ? 'expand_less' : 'tune' }}</mat-icon>{{ catalogoAbierto ? 'Ocultar' : 'Administrar' }}
+      </button>
+    </div>
+
+    <ng-container *ngIf="catalogoAbierto">
+      <div class="jcf-cargando" *ngIf="cargandoCatalogo"><mat-spinner diameter="32"></mat-spinner></div>
+
+      <div class="jcf-tabla-wrap" *ngIf="!cargandoCatalogo">
+        <table class="jcf-tabla">
+          <thead>
+            <tr>
+              <th>Motivo</th>
+              <th class="col-bandera">Requiere evidencia</th>
+              <th class="col-bandera">Activo</th>
+              <th class="col-accion">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let m of motivos; trackBy: trackPorMotivo" [class.fila--inactiva]="!m.bActivo">
+              <td><input type="text" class="jcf-input campo-motivo" maxlength="300" [(ngModel)]="m.cDescMotivoBaja"></td>
+              <td class="col-bandera"><input type="checkbox" [(ngModel)]="m.bRequiereEvidencia"></td>
+              <td class="col-bandera"><input type="checkbox" [(ngModel)]="m.bActivo"></td>
+              <td class="col-accion">
+                <button type="button" class="jcf-enlace" [disabled]="guardandoMotivo" (click)="guardarMotivo(m)">Guardar</button>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <input type="text" class="jcf-input campo-motivo" maxlength="300" placeholder="Motivo nuevo…"
+                       [(ngModel)]="nuevoMotivo.cDescMotivoBaja">
+              </td>
+              <td class="col-bandera"><input type="checkbox" [(ngModel)]="nuevoMotivo.bRequiereEvidencia"></td>
+              <td class="col-bandera jcf-tenue">sí</td>
+              <td class="col-accion">
+                <button type="button" class="jcf-enlace" [disabled]="guardandoMotivo" (click)="agregarMotivo()">Agregar</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <span class="jcf-subtitulo">
+        Desactivar un motivo lo quita del modal del técnico; las solicitudes que ya lo usaron lo siguen mostrando.
+      </span>
+    </ng-container>
+  </div>
+
+</div>

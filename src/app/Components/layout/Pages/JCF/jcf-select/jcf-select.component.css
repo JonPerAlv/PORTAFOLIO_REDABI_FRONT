@@ -1,0 +1,31 @@
+/* Que se vea como el .jcf-select nativo al que reemplaza: misma altura, borde y fuente. */
+:host { display: block; }
+
+.jcf-select-campo { width: 100%; }
+
+:host ::ng-deep .jcf-select-campo .mat-mdc-text-field-wrapper {
+  height: var(--jcf-field-h);
+  background: var(--color-white);
+  border-radius: 14px;
+}
+
+:host ::ng-deep .jcf-select-campo .mat-mdc-form-field-flex { height: var(--jcf-field-h); align-items: center; }
+
+:host ::ng-deep .jcf-select-campo .mat-mdc-form-field-infix {
+  padding: 0 !important;
+  min-height: 0;
+  font-family: 'NotoSans-Regular', var(--font-family-primary);
+  font-size: 0.9375rem;
+}
+
+:host ::ng-deep .jcf-select-campo .mdc-notched-outline__leading,
+:host ::ng-deep .jcf-select-campo .mdc-notched-outline__notch,
+:host ::ng-deep .jcf-select-campo .mdc-notched-outline__trailing {
+  border-color: var(--color-gray-200) !important;
+}
+
+:host ::ng-deep .jcf-select-campo.mat-focused .mdc-notched-outline__leading,
+:host ::ng-deep .jcf-select-campo.mat-focused .mdc-notched-outline__notch,
+:host ::ng-deep .jcf-select-campo.mat-focused .mdc-notched-outline__trailing {
+  border-color: var(--color-primary-400) !important;
+}

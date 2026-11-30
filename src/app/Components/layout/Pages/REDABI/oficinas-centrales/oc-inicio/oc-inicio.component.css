@@ -1,0 +1,159 @@
+/* Inicio de Oficinas Centrales. Paleta de Dirección: guinda #611323, dorado #a57f2c, arena #ebd9b4. */
+
+:host { display: block; }
+
+.oc-inicio {
+  font-family: 'Noto Sans', sans-serif; color: #212121;
+  display: flex; flex-direction: column; gap: 20px; padding: 0 0 24px;
+}
+
+.mat-icon { font-size: 18px; width: 18px; height: 18px; line-height: 18px; }
+
+/* ---------- Bienvenida ---------- */
+
+.oc-bienvenida {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding: 24px 28px;
+  border-radius: 16px; border: 1px solid #ebd9b4; background-size: cover; background-position: center;
+}
+.oc-bienvenida-texto { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.oc-insignia {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px;
+  border-radius: 20px; background: #ffffff; border: 1px solid #ebd9b4; color: #611323;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.oc-insignia .mat-icon { color: #a57f2c; }
+.oc-titulo {
+  margin: 0; font-family: 'Patria_Bold', 'Noto Sans', sans-serif; font-size: 36px; font-weight: 700;
+  color: #611323; line-height: 1.15;
+}
+.oc-sesion { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.oc-sesion div { display: flex; flex-direction: column; gap: 2px; }
+.oc-sesion-etiqueta { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #7c5d1e; }
+.oc-sesion-valor { font-size: 15px; font-weight: 700; }
+.oc-botones { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.oc-mascota { flex: 0 0 auto; width: 170px; max-width: 30%; height: auto; }
+
+.oc-atajos { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.oc-atajos-etiqueta { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: #5f5a52; }
+.oc-atajo {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
+  border: 1px solid #ebd9b4; border-radius: 999px; background: #ffffff; color: #611323;
+  font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.oc-atajo:hover { background: #fbf3e4; color: #611323; }
+
+/* ---------- Botones ---------- */
+
+.oc-boton-principal, .oc-boton-secundario {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.oc-boton-principal { border: 0; background: #611323; color: #ffffff; }
+.oc-boton-principal:hover { background: #4d0f1c; }
+.oc-boton-secundario { border: 1px solid #611323; background: #ffffff; color: #611323; }
+.oc-boton-secundario:hover { background: #fbf3e4; }
+
+.oc-aviso { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px; border-radius: 12px; background: #f8e4e7; color: #9b2247; font-weight: 600; }
+
+/* ---------- Cifras ---------- */
+
+.oc-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+
+/* ---------- Tarjetas ---------- */
+
+.oc-tarjeta {
+  background: #ffffff; border: 1px solid #ebd9b4; border-radius: 16px; padding: 20px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.oc-h2 { margin: 0; font-size: 20px; font-weight: 700; color: #611323; }
+.oc-texto { margin: 4px 0 0; font-size: 13.5px; color: #5f5a52; }
+.oc-gris { color: #5f5a52; font-size: 12.5px; }
+.oc-fila-titulo { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+
+.oc-tabla-caja { overflow-x: auto; border: 1px solid #f1e8d6; border-radius: 10px; }
+.oc-tabla { width: 100%; border-collapse: collapse; min-width: 860px; }
+.oc-tabla th[scope="col"] {
+  text-align: left; font-size: 12px; font-weight: 700; color: #5f5a52; padding: 10px 12px;
+  border-bottom: 2px solid #ebd9b4; white-space: nowrap;
+}
+.oc-tabla th[scope="row"] { text-align: left; font-weight: 700; color: #611323; }
+.oc-tabla th[scope="row"], .oc-tabla td {
+  padding: 10px 12px; border-bottom: 1px solid #f1e8d6; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.oc-fila-elegida { background: #fbf3e4; }
+
+.oc-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 12.5px; color: #5f5a52; }
+
+/* ---------- Mapa ---------- */
+
+.oc-indicadores { display: flex; flex-wrap: wrap; gap: 8px; }
+.oc-pastilla {
+  min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid #ebd9b4; background: #ffffff;
+  color: #611323; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.oc-pastilla-activa { background: #611323; border-color: #611323; color: #ffffff; }
+
+.oc-mapa { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.oc-mapa-lienzo { flex: 3 1 480px; min-width: 0; }
+.oc-mapa-leyenda { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.oc-rango { display: flex; align-items: center; gap: 8px; }
+
+/* ---------- Ficha ---------- */
+
+.oc-ficha-seccion { display: flex; flex-direction: column; gap: 10px; }
+.oc-ficha { background: #ffffff; border: 1px solid #ebd9b4; border-radius: 16px; overflow: hidden; }
+/* Mismo fondo que los títulos de pantalla (.page-header global); el h3 global pinta oscuro, por eso el color explícito. */
+.oc-ficha-cabeza {
+  background: #611323 url('/assets/images/header-banner.png') center / cover no-repeat; color: #ffffff; padding: 14px 20px;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.oc-ficha-cabeza h3 { margin: 0; font-size: 20px; font-weight: 700; color: #ffffff; }
+.oc-ficha-cabeza span { font-size: 13px; color: rgba(255, 255, 255, 0.88); }
+.oc-ficha-descarga {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.6); background: rgba(255, 255, 255, 0.12); color: #ffffff;
+  font: inherit; font-size: 13px; font-weight: 700;
+}
+.oc-ficha-descarga[disabled] { cursor: not-allowed; }
+
+.oc-ficha-bloques { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 28px; padding: 8px 20px 16px; }
+.oc-ficha-bloques h4 {
+  margin: 12px 0 2px; padding-bottom: 6px; border-bottom: 2px solid #a57f2c;
+  font-size: 14px; font-weight: 700; color: #7c5d1e;
+}
+.oc-ficha-fila {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 9px 0;
+  border-bottom: 1px solid #f1e8d6; align-items: baseline; font-size: 14px;
+}
+.oc-ficha-fila:last-child { border-bottom: 0; }
+.oc-ficha-fila strong { font-size: 18px; font-weight: 800; color: #611323; font-variant-numeric: tabular-nums; text-align: right; }
+.oc-ficha-nota { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: #5f5a52; }
+.oc-ficha-nota:empty { display: none; }
+
+.oc-ficha-pie {
+  display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; padding: 14px 20px;
+  background: #fdfbf7; border-top: 1px solid #f1e8d6;
+}
+.oc-ficha-ritmo { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.oc-ficha-rotulo { font-size: 12px; font-weight: 700; color: #7c5d1e; text-transform: uppercase; letter-spacing: 0.05em; }
+.oc-serie { flex: 0 1 300px; height: 60px; min-width: 200px; }
+
+/* ---------- Descargas ---------- */
+
+.oc-descargas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.oc-descarga {
+  display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 14px 16px; text-align: left;
+  background: #ffffff; border: 1px dashed #ebd9b4; border-radius: 12px; color: #212121; font: inherit; cursor: not-allowed;
+}
+.oc-descarga strong { display: block; font-size: 14px; }
+.oc-descarga small { font-size: 12.5px; color: #5f5a52; }
+.oc-descarga-icono {
+  width: 44px; height: 44px; flex-shrink: 0; border-radius: 10px; background: #e5c3c9; color: #611323;
+  display: flex; align-items: center; justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .oc-bienvenida { padding: 18px 16px; }
+  .oc-titulo { font-size: 28px; }
+  .oc-mascota { display: none; }
+}

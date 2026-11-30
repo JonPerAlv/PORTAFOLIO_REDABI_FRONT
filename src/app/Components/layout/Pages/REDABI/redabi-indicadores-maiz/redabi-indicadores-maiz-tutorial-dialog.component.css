@@ -1,0 +1,186 @@
+.im-dlg-enc {
+  padding: 14px 16px;
+  border-bottom: 1px solid #eeeeee;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+}
+
+.im-dlg-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #dcfce7;
+  color: #15803d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.im-dlg-enc h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #611323;
+  flex: 1;
+}
+
+.im-dlg-enc h3 small {
+  display: block;
+  font-size: 12px;
+  color: #616161;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.im-dlg-cuerpo {
+  padding: 16px;
+  max-height: 65vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #212121;
+}
+
+.im-dlg-pie {
+  padding: 12px 16px;
+  border-top: 1px solid #eeeeee;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  background: #ffffff;
+}
+
+.tuto-svg-wrap ::ng-deep svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  background: #f4efe2;
+}
+
+.tuto-paso h4 {
+  margin: 14px 0 4px;
+  color: #611323;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tuto-paso p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #212121;
+}
+
+.tuto-puntos {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.tuto-puntos i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e0e0e0;
+  display: inline-block;
+}
+
+.tuto-puntos i.on {
+  background: #611323;
+}
+
+.im-btn {
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 0;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.im-btn-chico {
+  height: 36px;
+  padding: 0 10px;
+}
+
+.im-btn-primario {
+  background: #611323;
+  color: #ffffff;
+}
+
+.im-btn-primario:hover:not(:disabled) {
+  background: #4d0f1c;
+}
+
+.im-btn-borde {
+  background: #ffffff;
+  color: #611323;
+  border: 1px solid #611323;
+}
+
+.im-btn:disabled {
+  background: #e0e0e0;
+  color: #616161;
+  border-color: transparent;
+  cursor: not-allowed;
+}
+
+.im-btn-sig {
+  position: relative;
+  overflow: hidden;
+  min-width: 140px;
+}
+
+.im-btn-sig .texto-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.im-btn-sig .llenado {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: rgba(97, 19, 35, 0.25);
+}
+
+.im-btn-sig.esperando .llenado {
+  animation: llenar 2.5s linear forwards;
+}
+
+@keyframes llenar {
+  to { width: 100%; }
+}
+
+.tuto-svg-wrap ::ng-deep .ent {
+  opacity: 0;
+  transform-box: fill-box;
+  animation: entra 0.5s ease forwards;
+}
+
+@keyframes entra {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.tuto-svg-wrap ::ng-deep .late {
+  animation: late 1.6s ease-in-out infinite;
+}
+
+@keyframes late {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tuto-svg-wrap ::ng-deep .ent { animation: none; opacity: 1; }
+  .tuto-svg-wrap ::ng-deep .late { animation: none; }
+  .im-btn-sig.esperando .llenado { animation: none; width: 100%; }
+}

@@ -1,0 +1,91 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.premium-content-wrapper {
+  padding: 0 4% 120px 4%;
+  margin-top: -15px;
+}
+
+.premium-form {
+  display: block;
+}
+
+/* Indicadores de Validación */
+.text-green { color: #2E7D32 !important; }
+.text-red { color: #C62828 !important; }
+
+/* Columna de productores */
+.productores-column {
+  color: #611323 !important;
+  font-weight: 600;
+}
+
+/* Tabla interna premium */
+.no-data-premium {
+  padding: 40px;
+  text-align: center;
+  color: var(--color-gray-400);
+}
+
+.no-data-premium mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 10px;
+  opacity: 0.5;
+}
+
+.btn-table-delete {
+  color: var(--color-gray-400);
+  transition: all 0.2s ease;
+}
+
+.btn-table-delete:hover {
+  color: #C62828;
+  background: rgba(198, 40, 40, 0.05);
+}
+
+.coord-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-gray-50);
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-family: var(--font-family-mono);
+  font-size: 0.85rem;
+  color: var(--color-gray-700);
+}
+
+.coord-pill mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--color-primary-500);
+}
+
+/* Responsive fixes */
+@media (max-width: 991px) {
+  .premium-content-wrapper {
+    padding: 0 15px 140px 15px;
+    margin-top: -15px;
+  }
+}
+
+/* Fondos ligeros para distinción de tarjetas */
+.card-light-1 { background-color: #f9fbf7 !important; border: 1px solid rgba(122, 147, 99, 0.1) !important; }
+.card-light-2 { background-color: #f5f8f1 !important; border: 1px solid rgba(122, 147, 99, 0.1) !important; }
+.card-light-3 { background-color: #f1f5eb !important; border: 1px solid rgba(122, 147, 99, 0.1) !important; }
+.card-light-4 { background-color: #eff3e6 !important; border: 1px solid rgba(122, 147, 99, 0.1) !important; }
+
+.premium-card-header {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* Eliminar espacio extra debajo de las tarjetas */
+mat-card-content {
+  padding-bottom: 0 !important;
+}
+

@@ -1,0 +1,612 @@
+/* ====================================================
+   Validación Documental - Style Split View (WhatsApp Style)
+   ==================================================== */
+
+.dense-form-field .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+/* Semáforo Dots */
+.semaforo-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+/* ====================================================
+   Card de Comunidad en Panel Izquierdo (Micro-Card UI)
+   ==================================================== */
+.comunidad-item {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  margin: 6px 12px;
+  padding: 10px 12px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  position: relative;
+}
+
+.comunidad-item:hover:not(.comunidad-activa) {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06) !important;
+}
+
+.comunidad-activa {
+  background: #ffffff !important;
+  border-color: #611323 !important;
+  border-left: 8px solid #611323 !important;
+  box-shadow: 0 4px 16px rgba(97, 19, 35, 0.2), 0 0 0 2px rgba(97, 19, 35, 0.25) !important;
+  transform: translateX(4px);
+  position: relative;
+  z-index: 3;
+}
+
+.comunidad-activa .community-title {
+  color: #611323 !important;
+  font-weight: 800 !important;
+}
+
+.badge-comunidad-seleccionada {
+  background: #611323 !important;
+  color: #ffffff !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.65rem !important;
+  font-weight: 700 !important;
+  padding: 2px 7px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  letter-spacing: 0.04em;
+  box-shadow: 0 1px 4px rgba(97, 19, 35, 0.3);
+}
+
+.community-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+
+/* Helper Utilitarios */
+.fs-7 {
+  font-size: 0.75rem !important;
+}
+
+.btn-xs {
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+  padding: 0 !important;
+}
+
+.btn-xs .mat-icon {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.xx-small {
+  font-size: 0.65rem !important;
+  padding: 2px 6px !important;
+  font-weight: 600 !important;
+}
+
+.style-icon-inline {
+  vertical-align: middle;
+  line-height: 1 !important;
+}
+
+.hover-row:hover {
+  background-color: #f8fafc;
+}
+
+.estatus-tecnico-badge {
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* Modal de Documentos */
+.table-header-dorada,
+.table-header-dorada th {
+  background-color: #e2d3ae !important;
+  color: #43331a !important;
+  font-weight: 700 !important;
+}
+
+.td-texto-documento {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+}
+
+.td-texto-archivo {
+  color: #1e293b !important;
+  font-weight: 600 !important;
+}
+
+.obs-motivo-box {
+  background-color: #fff5f5;
+  border: 1px solid #fca5a5;
+  border-left: 3px solid #b91c1c;
+  border-radius: 4px;
+  padding: 4px 7px;
+  margin-top: 4px;
+  max-width: 240px;
+  word-break: break-word;
+}
+
+.obs-motivo-texto {
+  font-size: 11px !important;
+  color: #7f1d1d !important;
+  font-weight: 600 !important;
+  line-height: 1.4;
+}
+
+.obs-usuario-texto {
+  font-size: 10.5px !important;
+  color: #374151 !important;
+  font-weight: 500 !important;
+}
+
+::ng-deep .mat-mdc-dialog-content {
+  max-height: unset !important;
+}
+
+/* ====================================================
+   Mesa de Validación Modal - UI/UX Moderno al 100% de Ancho
+   ==================================================== */
+.modal-table-container {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.table-modal-modern {
+  width: 100% !important;
+  margin-bottom: 0 !important;
+  border-collapse: collapse;
+}
+
+.table-modal-modern thead th {
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 10px 14px !important;
+  border-bottom: 2px solid #cbd5e1 !important;
+  vertical-align: middle;
+}
+
+.table-modal-modern thead th.th-estatal {
+  background-color: #f0fdf4 !important;
+  color: #166534 !important;
+  border-left: 2px solid #1e5b4f !important;
+}
+
+.table-modal-modern thead th.th-nc {
+  background-color: #fdf2f4 !important;
+  color: #611323 !important;
+  border-left: 2px solid #611323 !important;
+}
+
+.table-modal-modern tbody td {
+  padding: 10px 14px !important;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.table-modal-modern tbody td.td-estatal {
+  background-color: #fafdfb !important;
+  border-left: 2px solid #e2e8f0 !important;
+}
+
+.table-modal-modern tbody td.td-nc {
+  background-color: #fdfafb !important;
+  border-left: 2px solid #e2e8f0 !important;
+}
+
+/* ==================== DIÁLOGO DE VALIDACIÓN DOCUMENTAL ==================== */
+/* Asegurar altura máxima y scroll interno para que el footer de acciones nunca se oculte */
+:host ::ng-deep .modal-validacion-dialog .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+  max-height: 92vh !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  border-radius: 12px !important;
+  padding: 0 !important;
+}
+
+:host ::ng-deep .modal-validacion-dialog .mat-mdc-dialog-content {
+  max-height: calc(92vh - 125px) !important;
+  overflow-y: auto !important;
+  margin: 0 !important;
+  padding: 16px 20px !important;
+}
+
+:host ::ng-deep .modal-validacion-dialog .mat-mdc-dialog-actions {
+  min-height: 56px !important;
+  padding: 10px 24px !important;
+  margin: 0 !important;
+  border-top: 1px solid #e2e8f0 !important;
+  background-color: #f8fafc !important;
+  flex-shrink: 0 !important;
+}
+
+.modal-dialog-wrapper {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+  max-height: 92vh !important;
+  overflow: hidden !important;
+}
+
+.modal-dialog-body {
+  flex: 1 1 auto !important;
+  max-height: calc(92vh - 125px) !important;
+  overflow-y: auto !important;
+  padding: 16px 20px !important;
+  background-color: #ffffff !important;
+}
+
+.modal-dialog-actions-bar {
+  flex-shrink: 0 !important;
+  padding: 10px 24px !important;
+  border-top: 1px solid #e2e8f0 !important;
+  background-color: #f8fafc !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  min-height: 56px !important;
+}
+
+/* Badges de documento cargado / faltante */
+.badge-status-cargado {
+  background-color: #e6f4ec !important;
+  color: #136b47 !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  padding: 3px 8px !important;
+  border-radius: 12px !important;
+  display: inline-block !important;
+  letter-spacing: 0.03em !important;
+}
+
+.badge-status-faltante {
+  background-color: #fef2f2 !important;
+  color: #b91c1c !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  padding: 3px 8px !important;
+  border-radius: 12px !important;
+  display: inline-block !important;
+  letter-spacing: 0.03em !important;
+}
+
+/* Botón Ver PDF - Píldora moderna sin wrap */
+.btn-pill-pdf {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 6px !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  color: #0284c7 !important;
+  background-color: #f0f9ff !important;
+  border: 1px solid #bae6fd !important;
+  cursor: pointer !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  transition: all 0.2s ease !important;
+}
+
+.btn-pill-pdf:hover {
+  background-color: #0284c7 !important;
+  color: #ffffff !important;
+  border-color: #0284c7 !important;
+  box-shadow: 0 2px 5px rgba(2, 132, 199, 0.3) !important;
+}
+
+/* Contenedor de Celda de Validación */
+.val-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  text-align: center;
+}
+
+/* Badges de Estado Semántico */
+.badge-status-validado {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border: 1px solid #a7f3d0 !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  padding: 4px 14px !important;
+  border-radius: 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  box-shadow: 0 1px 2px rgba(4, 120, 87, 0.08) !important;
+}
+
+.badge-status-validado mat-icon {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: #059669 !important;
+}
+
+.badge-status-novalidado {
+  background-color: #fef2f2 !important;
+  color: #b91c1c !important;
+  border: 1px solid #fecaca !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  padding: 4px 14px !important;
+  border-radius: 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  box-shadow: 0 1px 2px rgba(185, 28, 28, 0.08) !important;
+}
+
+.badge-status-novalidado mat-icon {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: #dc2626 !important;
+}
+
+.badge-status-pendiente {
+  background-color: #fffbeb !important;
+  color: #92400e !important;
+  border: 1px solid #fde68a !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  padding: 4px 14px !important;
+  border-radius: 20px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+}
+
+.badge-status-pendiente mat-icon {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  color: #d97706 !important;
+}
+
+/* Grupo de botones Validar / No Validar */
+.val-action-group {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+.btn-action-val {
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.7rem !important;
+  font-weight: 700 !important;
+  padding: 3px 10px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  transition: all 0.15s ease-in-out !important;
+  line-height: 1.3 !important;
+  white-space: nowrap !important;
+}
+
+.btn-action-val mat-icon {
+  font-size: 13px !important;
+  width: 13px !important;
+  height: 13px !important;
+}
+
+.btn-val-green {
+  background-color: #ffffff !important;
+  color: #15803d !important;
+  border: 1px solid #86efac !important;
+}
+
+.btn-val-green:hover {
+  background-color: #15803d !important;
+  color: #ffffff !important;
+  border-color: #15803d !important;
+  box-shadow: 0 1px 4px rgba(21, 128, 61, 0.3) !important;
+}
+
+.btn-val-red {
+  background-color: #ffffff !important;
+  color: #dc2626 !important;
+  border: 1px solid #fca5a5 !important;
+}
+
+.btn-val-red:hover {
+  background-color: #dc2626 !important;
+  color: #ffffff !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 1px 4px rgba(220, 38, 38, 0.3) !important;
+}
+
+/* Enlaces sutiles para cambiar de decisión */
+.btn-val-link-danger {
+  background: none !important;
+  border: none !important;
+  color: #dc2626 !important;
+  font-size: 0.68rem !important;
+  font-family: 'NotoSans-Regular', sans-serif !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  text-decoration: underline !important;
+}
+
+.btn-val-link-danger mat-icon {
+  font-size: 12px !important;
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.btn-val-link-danger:hover {
+  background-color: #fee2e2 !important;
+}
+
+.btn-val-link-success {
+  background: none !important;
+  border: none !important;
+  color: #15803d !important;
+  font-size: 0.68rem !important;
+  font-family: 'NotoSans-Regular', sans-serif !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  text-decoration: underline !important;
+}
+
+.btn-val-link-success mat-icon {
+  font-size: 12px !important;
+  width: 12px !important;
+  height: 12px !important;
+}
+
+.btn-val-link-success:hover {
+  background-color: #dcfce7 !important;
+}
+
+/* Caja de Motivo */
+.val-reason-alert {
+  width: 100% !important;
+  background-color: #fef2f2 !important;
+  border: 1px solid #fecaca !important;
+  border-left: 3px solid #ef4444 !important;
+  border-radius: 4px !important;
+  padding: 4px 8px !important;
+  font-size: 0.68rem !important;
+  color: #7f1d1d !important;
+  line-height: 1.3 !important;
+  text-align: left !important;
+}
+
+/* Auditoría */
+.val-audit-info {
+  font-size: 0.63rem !important;
+  color: #64748b !important;
+  text-align: center !important;
+}
+
+/* Botones del Footer */
+.btn-footer-nav {
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  padding: 5px 12px !important;
+  border-radius: 6px !important;
+  border: 1px solid #cbd5e1 !important;
+  background-color: #ffffff !important;
+  color: #334155 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  transition: all 0.15s ease !important;
+}
+
+.btn-footer-nav mat-icon {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+.btn-footer-nav:hover:not(:disabled) {
+  background-color: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+.btn-footer-nav:disabled {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+}
+
+.btn-footer-close {
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  padding: 6px 16px !important;
+  border-radius: 6px !important;
+  border: 1px solid #cbd5e1 !important;
+  background-color: #ffffff !important;
+  color: #475569 !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  transition: all 0.15s ease !important;
+}
+
+.btn-footer-close mat-icon {
+  font-size: 15px !important;
+  width: 15px !important;
+  height: 15px !important;
+}
+
+.btn-footer-close:hover {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+/* Ajuste de anchos de columnas específico para la tabla de productores en este componente */
+:host ::ng-deep .mat-column-idProductor { min-width: 130px; }
+:host ::ng-deep .mat-column-cNombreProductor { min-width: 180px; }
+:host ::ng-deep .mat-column-cCURP { min-width: 170px; }
+:host ::ng-deep .mat-column-cSexo { min-width: 70px; }
+:host ::ng-deep .mat-column-iTotalCargados { min-width: 90px; }
+:host ::ng-deep .mat-column-valEstatal { min-width: 130px; }
+:host ::ng-deep .mat-column-valNC { min-width: 130px; }
+:host ::ng-deep .mat-column-acciones { min-width: 150px; }
+
+/* Responsividad para pantallas chicas y móviles */
+@media (max-width: 768px) {
+  .row.flex-grow-1 {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .col-md-4, .col-md-8 {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+

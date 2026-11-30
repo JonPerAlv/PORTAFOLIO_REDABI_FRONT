@@ -1,0 +1,299 @@
+/* Específico de la carga de padrones. Lo compartido vive en assets/styles/jcf.css */
+
+.jcf-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.encabezado-acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Zonas de arrastre */
+.zonas {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: var(--space-4);
+}
+
+.zona {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-5);
+  background: var(--color-white);
+  border: 1px dashed var(--color-primary-600);
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.zona:hover {
+  background: var(--color-primary-50);
+}
+
+.zona--cargada {
+  border-style: solid;
+  border-color: var(--color-success);
+  background: var(--color-success-light);
+}
+
+.zona--inactiva {
+  border-color: var(--color-gray-300);
+  background: var(--color-gray-100);
+  cursor: not-allowed;
+}
+
+.zona--planes {
+  cursor: default;
+}
+
+.zona--planes:hover {
+  background: var(--color-white);
+}
+
+.zona-icono {
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+  color: var(--color-primary-600);
+}
+
+.zona-icono--sm {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+.zona-icono--ok {
+  color: var(--color-success);
+}
+
+.zona-texto {
+  font-size: var(--text-sm);
+  color: var(--color-gray-800);
+}
+
+.zona-pie {
+  font-size: var(--text-sm);
+  color: var(--color-gray-500);
+}
+
+.zona-chips {
+  justify-content: center;
+  margin-top: var(--space-1);
+}
+
+/* Barra de corte */
+.barra-corte {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.barra-snapshot {
+  flex: 1;
+}
+
+.barra-valor {
+  font-size: 0.9375rem;
+  line-height: var(--leading-normal);
+  color: var(--color-gray-800);
+}
+
+.barra-acciones {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* Planes por estado */
+.planes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.planes-encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.planes-encabezado > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.plan-fila {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 2fr auto;
+  gap: var(--space-4);
+  align-items: center;
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.plan-fila:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.plan-select {
+  width: 100%;
+}
+
+.zona--plan {
+  padding: var(--space-4);
+  flex-direction: row;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.plan-eliminar {
+  padding: 0 var(--space-2);
+}
+
+/* Historial por lote */
+.lote {
+  border-top: 1px solid var(--color-gray-200);
+}
+
+.lote-encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-gray-50);
+}
+
+.lote-encabezado mat-icon {
+  color: var(--color-gray-600);
+}
+
+.acciones-snapshot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+/* Modal de layout */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(28, 28, 28, .45);
+}
+
+.modal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-encabezado {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.modal-encabezado mat-icon {
+  color: var(--color-primary-600);
+}
+
+.modal-encabezado > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.comparativa {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+}
+
+.comparativa-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 1100px) {
+  .zonas {
+    grid-template-columns: 1fr;
+  }
+
+  .plan-fila {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Selector de fecha de corte: se ve como el resto de los valores de la barra, no
+   como un formulario aparte. */
+.barra-fecha {
+  font: inherit;
+  font-weight: 600;
+  color: #1E293B;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  max-width: 190px;
+}
+
+.barra-fecha:focus {
+  outline: none;
+  border-color: var(--color-primary-800);
+  box-shadow: 0 0 0 3px rgba(97, 19, 35, 0.12);
+}
+
+/* Detalle de cargas colapsado */
+.detalle-cargas > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 12px 0;
+  list-style: none;
+}
+.detalle-cargas > summary::-webkit-details-marker { display: none; }
+.detalle-cargas > summary::before {
+  content: '▸';
+  transition: transform 0.15s;
+}
+.detalle-cargas[open] > summary::before { transform: rotate(90deg); }

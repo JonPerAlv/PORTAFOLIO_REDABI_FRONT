@@ -1,0 +1,57 @@
+<div class="page-header premium-header animate-premium-fade-in">
+    <div class="header-overlay"></div>
+    <div class="header-content-wrapper">
+        <div class="header-text-group">
+            <h2 class="premium-title text-noto-sans-bold">Reportes Administrativos</h2>
+            <span class="title-separator">|</span>
+            <div class="premium-subtitle text-noto-sans-regular">
+                Generación y descarga de reportes del sistema en Excel / CSV en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper p-4 animate-premium-slide-up">
+    <!-- Filtros y Selección -->
+    <mat-card class="p-4 mb-4 shadow-sm border-0 rounded-card-lg">
+        <div class="row align-items-center">
+            <div class="col-12 col-md-5 mb-3 mb-md-0">
+                <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                    <mat-label class="text-noto-sans-regular">Seleccione un Reporte</mat-label>
+                    <mat-select [(ngModel)]="reporteSeleccionado" class="text-noto-sans-bold">
+                        <mat-option *ngFor="let reporte of listaReportes" [value]="reporte">
+                            {{reporte.cDescripcion}}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+            <div class="col-12 col-md-4 mb-3 mb-md-0">
+                <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                    <mat-label class="text-noto-sans-regular">Entidad Federativa (Opcional)</mat-label>
+                    <mat-select [(ngModel)]="entidadSeleccionada" class="text-noto-sans-bold">
+                        <mat-option [value]="null">Todas las Entidades</mat-option>
+                        <mat-option *ngFor="let ent of listaEntidades" [value]="ent.iCveEntidadFederativa">
+                            {{ent.cDescEntidadFederativa}}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+            <div class="col-12 col-md-3 d-flex">
+                <button type="button" class="btn-action-primary w-100 h-48px" (click)="exportarCSV()" [disabled]="descargando || !reporteSeleccionado">
+                    <mat-icon *ngIf="!descargando">download</mat-icon>
+                    <mat-spinner diameter="20" *ngIf="descargando"></mat-spinner>
+                    <span>{{descargando ? 'Generando CSV...' : 'Descargar Reporte (CSV)'}}</span>
+                </button>
+            </div>
+        </div>
+    </mat-card>
+
+    <!-- Indicador de Descarga o Información -->
+    <mat-card class="p-5 text-center shadow-sm">
+        <mat-icon class="text-primary mb-2 icon-56" >file_download</mat-icon>
+        <h3 class="mt-2 text-dark font-weight-bold">Descarga Directa en Formato CSV / Excel</h3>
+        <p class="text-muted max-w-600 mx-auto">
+            Seleccione el reporte deseado y presione <strong>"Descargar Reporte (CSV)"</strong> para obtener los datos completos optimizados de manera rápida y directa.
+        </p>
+    </mat-card>
+</div>

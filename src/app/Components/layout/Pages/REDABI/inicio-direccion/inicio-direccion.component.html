@@ -1,0 +1,70 @@
+<div class="inicio-direccion">
+
+  <!-- Bienvenida + La Maíztra -->
+  <section class="id-bienvenida" style="background-image: linear-gradient(135deg, rgba(253, 251, 247, 0.95) 0%, rgba(247, 242, 234, 0.93) 50%, rgba(238, 229, 217, 0.90) 100%), url('assets/images/fondoBienvenida.jpg');">
+    <div class="id-bienvenida-fila">
+      <div class="id-bienvenida-texto">
+        <span class="id-insignia"><mat-icon aria-hidden="true">grain</mat-icon>{{ fecha }}</span>
+        <h1 class="id-titulo">{{ saludo }}<ng-container *ngIf="nombre">, {{ nombre }}</ng-container></h1>
+      </div>
+      <img src="assets/images/LogoMascotaBienvenida.png" alt="El Maíz es la Raíz" class="id-mascota">
+    </div>
+    <app-maiztra-chat [conPreguntaLibre]="conPreguntaLibre"></app-maiztra-chat>
+  </section>
+
+  <div class="id-cuerpo">
+
+    <div *ngIf="cargando" class="id-aviso" role="status">Cargando cifras del padrón…</div>
+    <div *ngIf="error" class="id-aviso id-aviso-error" role="alert">
+      No se pudieron cargar las cifras del padrón.
+      <button type="button" class="id-btn-reintentar" (click)="cargar()">Reintentar</button>
+    </div>
+
+    <ng-container *ngIf="nacional as n">
+      <div class="id-tarjetas">
+
+        <!-- Productores y sexo -->
+        <section class="id-tarjeta id-tarjeta-productores" aria-label="Productores registrados">
+          <svg viewBox="0 0 140 140" role="img" class="id-anillo"
+               [attr.aria-label]="'Mujeres ' + pctMujeres + ' de los productores'">
+            <circle cx="70" cy="70" r="54" fill="none" stroke="#a57f2c" stroke-width="18"></circle>
+            <circle cx="70" cy="70" r="54" fill="none" stroke="#611323" stroke-width="18"
+                    [attr.stroke-dasharray]="arcoMujeres" transform="rotate(-90 70 70)"></circle>
+            <text x="70" y="66" text-anchor="middle" font-size="12" fill="#6b6458">Mujeres</text>
+            <text x="70" y="84" text-anchor="middle" font-size="18" font-weight="800" fill="#611323">{{ pctMujeres }}</text>
+          </svg>
+          <div class="id-tarjeta-datos">
+            <span class="id-etiqueta">Productores registrados</span>
+            <span class="id-cifra">{{ numero(n.iProductores) }}</span>
+            <span class="id-leyenda"><span class="id-muestra id-muestra-vino"></span><strong>{{ numero(n.iMujeres) }}</strong> mujeres</span>
+            <span class="id-leyenda"><span class="id-muestra id-muestra-oro"></span><strong>{{ numero(n.iHombres) }}</strong> hombres</span>
+          </div>
+        </section>
+
+        <!-- Lenguas indígenas -->
+        <section class="id-tarjeta id-tarjeta-lenguas" aria-label="Lenguas indígenas">
+          <div class="id-lenguas-encabezado">
+            <span class="id-cifra id-cifra-oro">{{ n.lenguas.length }}</span>
+            <span class="id-lenguas-texto">lenguas indígenas se hablan</span>
+          </div>
+          <p class="id-nota">Se cuentan solo las lenguas con 3 o más hablantes.</p>
+          <p class="id-nota">{{ numero(n.iHablantes) }} productores hablan una lengua indígena ({{ pctHablantes }}). Las más habladas:</p>
+          <div *ngFor="let l of lenguasTop; trackBy: trackPorLengua" class="id-barra">
+            <div class="id-barra-texto"><strong>{{ l.cLengua }}</strong><span>{{ numero(l.iHablantes) }}</span></div>
+            <div class="id-barra-fondo"><div class="id-barra-relleno" [style.width]="l.ancho"></div></div>
+          </div>
+        </section>
+
+        <!-- Cobertura -->
+        <section class="id-tarjeta id-tarjeta-cobertura" aria-label="Cobertura">
+          <div><span class="id-cobertura-cifra">{{ numero(n.desglose.length) }}</span><span class="id-cobertura-texto">estados</span></div>
+          <div><span class="id-cobertura-cifra">{{ numero(n.iMunicipios) }}</span><span class="id-cobertura-texto">municipios</span></div>
+          <div><span class="id-cobertura-cifra">{{ numero(n.iComunidades) }}</span><span class="id-cobertura-texto">comunidades</span></div>
+          <div><span class="id-cobertura-cifra">{{ numero(n.iTecnicos) }}</span><span class="id-cobertura-texto">técnicos</span></div>
+        </section>
+      </div>
+
+      <app-mapa-estados-direccion [nacional]="n"></app-mapa-estados-direccion>
+    </ng-container>
+  </div>
+</div>

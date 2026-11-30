@@ -1,0 +1,12 @@
+<app-page-header [title]="titulo" [subtitle]="subtitulo">
+  <div class="oc-acciones">
+    <label class="oc-estado">
+      <span>Estado</span>
+      <select [ngModel]="estado" (ngModelChange)="elegir($event)" [disabled]="fijo" aria-label="Estado que se consulta">
+        <option *ngFor="let o of opciones; trackBy: trackPorCve" [ngValue]="o.iCve">{{ o.cNombre }}</option>
+      </select>
+    </label>
+    <ng-content></ng-content>
+    <app-oc-actualizar [iCveEntidadFederativa]="estado" (actualizado)="alActualizar()"></app-oc-actualizar>
+  </div>
+</app-page-header>

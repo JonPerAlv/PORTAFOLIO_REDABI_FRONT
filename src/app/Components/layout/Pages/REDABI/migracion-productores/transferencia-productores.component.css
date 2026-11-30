@@ -1,0 +1,140 @@
+/* ====================================================
+   Transferencia de Productores - Premium Split View
+   ==================================================== */
+
+.dense-form-field .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+/* Helper Utilitarios */
+.fs-7 {
+  font-size: 0.75rem !important;
+}
+
+.shadow-xs {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.xx-small {
+  font-size: 0.65rem !important;
+  padding: 2px 6px !important;
+  font-weight: 600 !important;
+}
+
+.style-icon-inline {
+  vertical-align: middle;
+  line-height: 1 !important;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+/* ====================================================
+   Card de Comunidad en Panel Izquierdo (Micro-Card UI)
+   ==================================================== */
+.comunidad-item {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-left: 5px solid #a57f2c;
+  border-radius: 10px;
+  margin: 6px 12px;
+  padding: 10px 12px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  position: relative;
+  cursor: pointer;
+}
+
+.comunidad-item:hover:not(.comunidad-activa) {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06) !important;
+}
+
+.comunidad-item.comunidad-inactiva {
+  border-left-color: #d32f2f !important;
+  background-color: #fffaf9;
+}
+
+.comunidad-activa {
+  background: #ffffff !important;
+  border-color: #611323 !important;
+  border-left: 8px solid #611323 !important;
+  box-shadow: 0 4px 16px rgba(97, 19, 35, 0.2), 0 0 0 2px rgba(97, 19, 35, 0.25) !important;
+  transform: translateX(4px);
+  position: relative;
+  z-index: 3;
+}
+
+.comunidad-activa .community-title {
+  color: #611323 !important;
+  font-weight: 800 !important;
+}
+
+.badge-comunidad-seleccionada {
+  background: #611323 !important;
+  color: #ffffff !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.65rem !important;
+  font-weight: 700 !important;
+  padding: 2px 7px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  letter-spacing: 0.04em;
+  box-shadow: 0 1px 4px rgba(97, 19, 35, 0.3);
+}
+
+.community-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+.badge-conteo-productores {
+  background-color: #f1f5f9;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #e2e8f0;
+}
+
+.comunidad-activa .badge-conteo-productores {
+  background-color: #611323;
+  color: #ffffff;
+  border-color: #611323;
+}
+
+.badge-status-inactiva {
+  background-color: #ffebee;
+  color: #c62828;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+
+/* ====================================================
+   Responsividad (Mobile Split View)
+   ==================================================== */
+@media (max-width: 768px) {
+  .row.flex-grow-1 {
+    display: block !important;
+  }
+  
+  .panel-mobile-hidden {
+    display: none !important;
+  }
+  
+  .col-md-4, .col-md-8 {
+    width: 100% !important;
+    flex: none !important;
+  }
+}

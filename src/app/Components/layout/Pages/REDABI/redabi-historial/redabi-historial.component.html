@@ -1,0 +1,117 @@
+<div class="container-fluid p-4">
+  <!-- Encabezado -->
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h3 class="text-noto-sans-bold mb-1 text-vino" >
+        <mat-icon class="align-middle me-2">bug_report</mat-icon> Log de Errores y Rastreo de Sistema
+      </h3>
+      <p class="text-muted mb-0">Administración de errores, usuarios, respuestas y payloads del sistema (Rol 0)</p>
+    </div>
+    <div>
+      <button class="text-vino bg-white" mat-raised-button (click)="cargarLogs()" [disabled]="cargando">
+        <mat-icon>refresh</mat-icon> Actualizar Logs
+      </button>
+    </div>
+  </div>
+
+  <!-- Tarjeta de Contenido -->
+  <mat-card class="p-3 shadow-sm rounded-10" >
+    <!-- Buscador -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Buscar en logs (Usuario, Endpoint, Error, Payload...)</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Ej. EDER, Comunidades, Error 500..." #input>
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Spinner de Carga -->
+    <div *ngIf="cargando" class="text-center p-4">
+      <mat-spinner diameter="40" class="mx-auto mb-2"></mat-spinner>
+      <p class="text-muted">Cargando registros de errores...</p>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-responsive" [hidden]="cargando">
+      <table mat-table [dataSource]="dataSource" matSort class="w-100 table-striped">
+
+        <!-- Fecha Column -->
+        <ng-container matColumnDef="dFecha">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold">Fecha / Hora</th>
+          <td mat-cell *matCellDef="let element">
+            <small class="font-weight-bold text-dark">{{ (element.dFecha || element.dFechaRegistro) | date:'yyyy-MM-dd HH:mm:ss' }}</small>
+          </td>
+        </ng-container>
+
+        <!-- Origen Column -->
+        <ng-container matColumnDef="cOrigen">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold">Origen / Endpoint</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="badge badge-code-dark" >{{ element.cOrigen || 'N/A' }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Usuario Column -->
+        <ng-container matColumnDef="cUsuario">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold">Usuario</th>
+          <td mat-cell *matCellDef="let element">
+            <strong class="text-vino" >{{ element.cUsuario || 'Anónimo' }}</strong>
+          </td>
+        </ng-container>
+
+        <!-- Password Column -->
+        <ng-container matColumnDef="cPassword">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold">Contraseña</th>
+          <td mat-cell *matCellDef="let element">
+            <code class="badge-chip-pink" >{{ element.cPassword || element.cContrasena || 'N/A' }}</code>
+          </td>
+        </ng-container>
+
+        <!-- Request Column -->
+        <ng-container matColumnDef="cRequestPayload">
+          <th mat-header-cell *matHeaderCellDef class="text-noto-sans-bold">Request Payload</th>
+          <td mat-cell *matCellDef="let element" class="text-truncate max-w-220">
+            <small class="font-weight-medium text-dark">{{ element.cRequestPayload || 'Sin datos' }}</small>
+          </td>
+        </ng-container>
+
+        <!-- Response Column -->
+        <ng-container matColumnDef="cResponseData">
+          <th mat-header-cell *matHeaderCellDef class="text-noto-sans-bold">Error / Response</th>
+          <td mat-cell *matCellDef="let element" class="text-truncate w-250px">
+            <span class="small font-weight-bold" [style.color]="(element.cResponseData && element.cResponseData.includes('false')) || element.cStackTrace ? '#dc3545' : '#198754'">
+              {{ element.cResponseData || element.cMensajeError || 'Error' }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Acciones Column -->
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="text-center text-noto-sans-bold">Detalle</th>
+          <td mat-cell *matCellDef="let element" class="text-center">
+            <button mat-icon-button color="warn" matTooltip="Ver detalle de payload y stacktrace" (click)="verDetalleError(element)">
+              <mat-icon>visibility</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <!-- Row shown when there is no matching data -->
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell text-center p-4" colspan="7">
+            <mat-icon class="text-muted-light icon-36">info</mat-icon>
+            <p class="mb-0 mt-1 text-muted">No se encontraron registros de errores o peticiones.</p>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Paginador -->
+      <mat-paginator [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons></mat-paginator>
+    </div>
+  </mat-card>
+</div>
+

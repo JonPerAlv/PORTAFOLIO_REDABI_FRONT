@@ -1,0 +1,133 @@
+<div class="page-header premium-header animate-premium-fade-in">
+    <div class="header-overlay"></div>
+    <div class="header-content-wrapper">
+        <div class="header-text-group">
+            <h2 class="premium-title text-noto-sans-bold">Catálogo: Grados Académicos</h2>
+            <span class="title-separator">|</span>
+            <div class="premium-subtitle text-noto-sans-regular">
+                Clasificación de niveles educativos profesionales en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+            </div>
+        </div>
+        <div class="header-actions d-flex align-items-center gap-2">
+            <button type="button" class="btn-action-cancel" 
+                    *ngIf="selection.selected.length > 0" 
+                    (click)="desactivarSeleccionados()">
+                <mat-icon>delete_sweep</mat-icon>
+                <span>Desactivar ({{selection.selected.length}})</span>
+            </button>
+            <button type="button" class="btn-action-new" (click)="nuevoGrado()">
+                <mat-icon>add</mat-icon>
+                <span>Nuevo Grado</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper animate-premium-slide-up">
+    <mat-card class="premium-card">
+        <div class="premium-card-header">
+            <div class="premium-card-title">
+                <div class="premium-icon-box">
+                    <mat-icon>military_tech</mat-icon>
+                </div>
+                <h3>Lista de Grados Académicos</h3>
+            </div>
+            
+            <mat-form-field appearance="outline" class="premium-search-field">
+                <mat-label>Buscar grado...</mat-label>
+                <input matInput (keyup)="aplicarFiltroTabla($event)" #input placeholder="Ej. Licenciatura">
+                <mat-icon matSuffix>search</mat-icon>
+            </mat-form-field>
+        </div>
+
+        <mat-card-content class="p-0">
+            <div class="premium-table-container">
+                <table mat-table [dataSource]="dataListaGrados" class="w-100">
+
+                    <!-- Checkbox Column -->
+                    <ng-container matColumnDef="select">
+                        <th mat-header-cell *matHeaderCellDef class="col-w-60">
+                            <mat-checkbox (change)="$event ? toggleAllRows() : null"
+                                          [checked]="selection.hasValue() && isAllSelected()"
+                                          [indeterminate]="selection.hasValue() && !isAllSelected()"
+                                          [aria-label]="checkboxLabel()"
+                                          color="primary">
+                            </mat-checkbox>
+                        </th>
+                        <td mat-cell *matCellDef="let row">
+                            <mat-checkbox (click)="$event.stopPropagation()"
+                                          (change)="$event ? selection.toggle(row) : null"
+                                          [checked]="selection.isSelected(row)"
+                                          [aria-label]="checkboxLabel(row)"
+                                          color="primary">
+                            </mat-checkbox>
+                        </td>
+                    </ng-container>
+
+                    <!-- Orden Column -->
+                    <ng-container matColumnDef="iOrden">
+                        <th mat-header-cell *matHeaderCellDef class="col-w-80"> Orden </th>
+                        <td mat-cell *matCellDef="let element">
+                            <span class="premium-pill pill-info">
+                                <mat-icon>sort</mat-icon>
+                                {{element.iOrden}}
+                            </span>
+                        </td>
+                    </ng-container>
+
+                    <!-- Descripción Column -->
+                    <ng-container matColumnDef="cDescGradoAcademico">
+                        <th mat-header-cell *matHeaderCellDef> Grado Académico </th>
+                        <td mat-cell *matCellDef="let element"> {{element.cDescGradoAcademico}} </td>
+                    </ng-container>
+
+                    <!-- Estatus Column -->
+                    <ng-container matColumnDef="bActivo">
+                        <th mat-header-cell *matHeaderCellDef> Estatus </th>
+                        <td mat-cell *matCellDef="let element">
+                            <span class="premium-pill" [ngClass]="element.bActivo ? 'pill-success' : 'pill-danger'">
+                                <mat-icon>{{element.bActivo ? 'check_circle' : 'cancel'}}</mat-icon>
+                                {{element.bActivo ? 'Activo' : 'Inactivo'}}
+                            </span>
+                        </td>
+                    </ng-container>
+
+                    <!-- Acciones Column -->
+                    <ng-container matColumnDef="acciones">
+                        <th mat-header-cell *matHeaderCellDef class="col-w-120"> Acciones </th>
+                        <td mat-cell *matCellDef="let element">
+                            <div class="d-flex gap-2">
+                                <button mat-icon-button class="btn-action-edit" (click)="editarGrado(element)" matTooltip="Editar">
+                                    <mat-icon>edit</mat-icon>
+                                </button>
+                                <button mat-icon-button class="btn-action-delete" (click)="eliminarGrado(element)" matTooltip="Desactivar">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+                        </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="premium-row"></tr>
+
+                    <tr class="mat-row" *matNoDataRow>
+                        <td class="mat-cell catalog-empty-state" colspan="5">
+                            <mat-icon>search_off</mat-icon>
+                            <p>No se encontraron grados con el filtro "{{input.value}}"</p>
+                        </td>
+                    </tr>
+                </table>
+
+                <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" 
+                               showFirstLastButtons 
+                               class="premium-paginator">
+                </mat-paginator>
+            </div>
+        </mat-card-content>
+    </mat-card>
+</div>
+
+<div *ngIf="loading" class="premium-loading-overlay">
+    <mat-spinner diameter="60"></mat-spinner>
+</div>
+

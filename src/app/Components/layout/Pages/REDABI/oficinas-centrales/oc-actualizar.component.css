@@ -1,0 +1,17 @@
+.oc-actualizar { display: flex; flex-direction: column; gap: 4px; max-width: 320px; }
+
+.oc-boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1px solid #611323; border-radius: 8px; background: #ffffff; color: #611323;
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.oc-boton:hover:not([disabled]) { background: #fbf3e4; }
+.oc-boton[disabled] { cursor: progress; opacity: 0.75; }
+
+/* Hereda el color de donde se ponga: oscuro en la bienvenida, claro en el encabezado guinda. */
+.oc-nota { font-size: 12.5px; color: inherit; opacity: 0.9; }
+.oc-nota:empty { display: none; }
+
+.oc-girando { animation: oc-girar 1s linear infinite; }
+@keyframes oc-girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .oc-girando { animation: none; } }

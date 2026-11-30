@@ -1,0 +1,10 @@
+/* Estilos para Bitácora Semanal de Técnico */
+.modal-backdrop {
+  z-index: 1040;
+}
+.modal {
+  z-index: 1050;
+}
+#mapaSelectorBitacora {
+  z-index: 1;
+}

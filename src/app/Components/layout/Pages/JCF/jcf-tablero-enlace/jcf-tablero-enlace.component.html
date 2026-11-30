@@ -1,0 +1,155 @@
+<div class="jcf-modulo">
+
+  <div class="jcf-banner">
+    <mat-icon>terrain</mat-icon>
+    <div>
+      <h1 class="jcf-titulo">
+        <ng-container *ngIf="entidad">Coordinación {{ entidad }}</ng-container>
+        <ng-container *ngIf="!entidad">Tablero de coordinación</ng-container>
+      </h1>
+      <span class="jcf-subtitulo" *ngIf="entidad">
+        {{ kpisEntidad.tecnicosTotales }} técnicos<span *ngIf="fechaCorte"> · corte {{ fechaCorte }}</span>
+      </span>
+      <span class="jcf-subtitulo" *ngIf="!entidad && puedeElegirEntidad">
+        Su cuenta no tiene una entidad asignada. Elija cuál quiere revisar.
+      </span>
+    </div>
+  </div>
+
+  <!-- Sólo para roles sin entidad propia. El enlace ve la suya y no elige. -->
+  <div class="jcf-card jcf-card--pad" *ngIf="puedeElegirEntidad">
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="fEntidadEnlace">Entidad Federativa</label>
+      <app-jcf-select id="fEntidadEnlace" [opciones]="estados" campoValor="iCveEstado" campoTexto="cNombreEstado"
+                      vacio="Elija una entidad" [(ngModel)]="entidadSeleccionada" (cambio)="onEntidadChange()"></app-jcf-select>
+    </div>
+  </div>
+
+  <div class="jcf-vacio" *ngIf="puedeElegirEntidad && !entidadSeleccionada">
+    <mat-icon>touch_app</mat-icon>
+    <span>Elija una entidad para ver su coordinación.</span>
+  </div>
+
+  <ng-container *ngIf="entidadSeleccionada">
+  <div class="jcf-kpis">
+    <div class="jcf-kpi">
+      <div class="jcf-kpi__texto">
+        <span class="jcf-etiqueta">Jóvenes en {{ entidad }}</span>
+        <span class="jcf-metrica">{{ kpisEntidad.jovenes | number }}</span>
+        <span class="jcf-kpi__pie">
+          Cupo usado {{ kpisEntidad.cupoUsadoPct }}%
+          ({{ kpisEntidad.jovenes | number }} / {{ kpisEntidad.cupo | number }})
+        </span>
+      </div>
+      <div class="jcf-kpi__glifo"><mat-icon>groups</mat-icon></div>
+    </div>
+
+    <div class="jcf-kpi jcf-kpi--naranja">
+      <div class="jcf-kpi__texto">
+        <span class="jcf-etiqueta">Perfiles por llenar</span>
+        <span class="jcf-metrica">{{ kpisEntidad.perfilesPorLlenar | number }}</span>
+        <span class="jcf-kpi__pie">Técnicos con perfil del joven menor a 50%</span>
+      </div>
+      <div class="jcf-kpi__glifo"><mat-icon>assignment_late</mat-icon></div>
+    </div>
+
+    <div class="jcf-kpi jcf-kpi--verde">
+      <div class="jcf-kpi__texto">
+        <span class="jcf-etiqueta">Bajas pendientes de validar</span>
+        <span class="jcf-metrica">{{ kpisEntidad.bajasPendientes | number }}</span>
+        <span class="jcf-kpi__pie">Esperan su verificación</span>
+      </div>
+      <div class="jcf-kpi__glifo"><mat-icon>fact_check</mat-icon></div>
+    </div>
+  </div>
+
+  <div class="enlace-duo">
+    <!-- Técnicos de la entidad -->
+    <div class="jcf-card">
+      <div class="tecnicos-encabezado">
+        <span class="jcf-seccion-titulo">Técnicos de {{ entidad }}</span>
+        <div class="jcf-chips">
+          <button type="button" class="jcf-chip jcf-chip--guinda"
+                  [class.jcf-chip--activo]="filtroTecnicos === 'TODOS'"
+                  (click)="aplicarFiltro('TODOS')">
+            Todos · {{ conteosFiltro.todos }}
+          </button>
+          <button type="button" class="jcf-chip jcf-chip--neutral"
+                  [class.jcf-chip--activo]="filtroTecnicos === 'CUPO_LLENO'"
+                  (click)="aplicarFiltro('CUPO_LLENO')">
+            Cupo lleno · {{ conteosFiltro.cupoLleno }}
+          </button>
+          <button type="button" class="jcf-chip jcf-chip--neutral"
+                  [class.jcf-chip--activo]="filtroTecnicos === 'SIN_VALIDAR'"
+                  (click)="aplicarFiltro('SIN_VALIDAR')">
+            Sin validar su padrón · {{ conteosFiltro.sinValidar }}
+          </button>
+          <button type="button" class="jcf-chip jcf-chip--warning"
+                  [class.jcf-chip--activo]="filtroTecnicos === 'PERFIL_BAJO'"
+                  (click)="aplicarFiltro('PERFIL_BAJO')">
+            Perfil menor a 50% · {{ conteosFiltro.perfilBajo }}
+          </button>
+        </div>
+      </div>
+
+      <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+
+      <div class="jcf-vacio" *ngIf="!cargando && !tecnicosFiltrados.length">
+        <mat-icon>engineering</mat-icon>
+        <span>El tablero todavía no devuelve el detalle de técnicos de esta entidad.</span>
+      </div>
+
+      <div class="jcf-tabla-wrap" *ngIf="!cargando && tecnicosFiltrados.length">
+        <table class="jcf-tabla">
+          <thead>
+            <tr>
+              <th>Técnico</th>
+              <th>Municipio</th>
+              <th class="jcf-num">Jóvenes</th>
+              <th class="jcf-num">Validados</th>
+              <th class="jcf-num">Perfil del joven</th>
+              <th class="jcf-num">Bajas en curso</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let t of tecnicosFiltrados; trackBy: trackPorTecnico">
+              <td class="jcf-fuerte">{{ t.nombre }}</td>
+              <td class="jcf-tenue">{{ t.municipio }}</td>
+              <td class="jcf-num">{{ t.jovenes }} / {{ t.cupo }}</td>
+              <td class="jcf-num">{{ t.validados }} / {{ t.jovenes }}</td>
+              <td class="jcf-num">
+                <span class="jcf-chip"
+                      [class.jcf-chip--success]="t.perfilPct >= 70"
+                      [class.jcf-chip--warning]="t.perfilPct >= 50 && t.perfilPct < 70"
+                      [class.jcf-chip--guinda]="t.perfilPct < 50">{{ t.perfilPct }}%</span>
+              </td>
+              <td class="jcf-num">{{ t.bajasEnCurso }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Motivos de baja de la entidad -->
+    <div class="jcf-card jcf-card--pad motivos">
+      <span class="jcf-seccion-titulo">Motivos en {{ entidad }}</span>
+      <div class="motivo" *ngFor="let m of motivosEntidad; trackBy: trackPorMotivo">
+        <span>{{ m.cMotivo }}</span><b>{{ m.iValor }}</b>
+      </div>
+      <div class="jcf-vacio" *ngIf="!motivosEntidad.length">
+        <mat-icon>inbox</mat-icon>
+        <span>Sin solicitudes de baja registradas.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="jcf-nota jcf-nota--info">
+    <mat-icon>shield_person</mat-icon>
+    <span>
+      Cada enlace ve solo su entidad. Las bajas externas, sin solicitud del técnico, se listan
+      aparte como externas sin motivo.
+    </span>
+  </div>
+  </ng-container>
+
+</div>

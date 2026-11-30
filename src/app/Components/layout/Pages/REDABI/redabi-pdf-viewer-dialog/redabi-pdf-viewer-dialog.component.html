@@ -1,0 +1,123 @@
+<div class="pdf-viewer-wrapper d-flex flex-column h-100">
+
+  <!-- 1. Header principal del modal -->
+  <div class="pdf-header d-flex justify-content-between align-items-center px-3 py-2 bg-white border-bottom">
+    <div class="d-flex align-items-center gap-2">
+      <mat-icon class="text-danger icon-24">picture_as_pdf</mat-icon>
+      <h6 class="mb-0 font-weight-bold text-truncate text-14 text-dark max-w-50vw">
+        {{ data.titulo }}
+      </h6>
+      <span class="badge bg-secondary ml-2" *ngIf="(data.modoValidacion || data.permiteNavegacion) && data.totalDocs">
+        Documento {{ data.docIndex }} de {{ data.totalDocs }}
+      </span>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <span class="text-muted small font-size-xxs pdf-atajos" *ngIf="data.modoValidacion">
+        <mat-icon class="text-14 vertical-align-middle">zoom_in</mat-icon>
+        Ctrl+Scroll para Zoom | Teclas <b>[A]</b> Aprobar, <b>[R]</b> Rechazar
+      </span>
+      <span class="text-muted small font-size-xxs pdf-atajos" *ngIf="data.modoRevision">
+        Flechas <b>[←]</b> / <b>[→]</b> para navegar | Teclas <b>[A]</b> Sin observación, <b>[R]</b> Observar
+      </span>
+      <span class="text-muted small font-size-xxs pdf-atajos" *ngIf="!data.modoValidacion && !data.modoRevision && (data.hasAnterior || data.hasSiguiente || data.permiteNavegacion)">
+        <mat-icon class="text-14 vertical-align-middle">swap_horiz</mat-icon>
+        Flechas <b>[←]</b> / <b>[→]</b> para navegar expediente
+      </span>
+      <a mat-icon-button *ngIf="data.urlExterna" [href]="data.urlExterna" target="_blank" rel="noopener" (click)="data.onAccion?.('PESTANA')" (auxclick)="$event.button === 1 && data.onAccion?.('PESTANA')" matTooltip="Abrir en pestaña nueva" aria-label="Abrir en pestaña nueva" class="text-muted">
+        <mat-icon>open_in_new</mat-icon>
+      </a>
+      <button mat-icon-button (click)="cerrar()" matTooltip="Cerrar visor" class="text-muted">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- 2. Banner de Contexto (Comunidad / Técnico / Productor) si viene de Validación Documental o Rastreo -->
+  <div class="pdf-contexto bg-dark text-white px-3 py-2 d-flex justify-content-between align-items-center flex-wrap gap-2 text-12 bg-slate-900" *ngIf="data.modoValidacion || data.productor">
+    <div class="d-flex align-items-center flex-wrap gap-3">
+      <span *ngIf="data.comunidad"><b class="text-warning">Comunidad:</b> {{ data.comunidad }}</span>
+      <span *ngIf="data.tecnico"><b class="text-info">Técnico:</b> {{ data.tecnico }}</span>
+      <span *ngIf="data.titulares"><b class="text-info">Titulares:</b> {{ data.titulares }}</span>
+      <span *ngIf="data.productor"><b class="text-white">Productor:</b> {{ data.productor }} <span *ngIf="data.curp">({{ data.curp }})</span></span>
+    </div>
+  </div>
+
+  <!-- 3. Barra de Acciones de Dictaminación y Navegación Continuo -->
+  <div class="pdf-acciones px-3 py-2 bg-light border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2" *ngIf="data.modoValidacion || data.permiteNavegacion">
+    <!-- Navegación Continuo -->
+    <div class="pdf-nav d-flex align-items-center gap-2">
+      <button mat-stroked-button color="primary" class="pdf-anterior" [disabled]="!data.hasAnterior" (click)="anterior()" aria-label="Documento anterior">
+        <mat-icon>arrow_back</mat-icon> <span class="pdf-nav-texto">Anterior</span>
+      </button>
+      <button mat-raised-button color="primary" class="pdf-siguiente" [disabled]="!data.hasSiguiente" (click)="siguiente()" aria-label="Documento siguiente">
+        <span class="pdf-nav-texto">Siguiente</span> <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </div>
+
+    <!-- Controles de la primera revisión -->
+    <div class="pdf-revision d-flex align-items-center gap-2" *ngIf="data.modoRevision">
+      <span class="pdf-estado small font-weight-bold" *ngIf="data.estadoRevision">{{ data.estadoRevision }}</span>
+      <button mat-flat-button class="pdf-sin-obs bg-success text-white" (click)="sinObservacionRevision()" *ngIf="data.onSinObservacion">
+        <mat-icon>check_circle</mat-icon> Sin observación <span class="pdf-atajo">(A)</span>
+      </button>
+      <button mat-flat-button color="warn" class="pdf-observar" (click)="observarRevision()" *ngIf="data.onObservar">
+        <mat-icon>rate_review</mat-icon> Observar <span class="pdf-atajo">(R)</span>
+      </button>
+    </div>
+
+    <!-- Controles de Dictamen Estatal / NC -->
+    <div class="pdf-dictamen d-flex align-items-center gap-3" *ngIf="!data.modoRevision">
+      <!-- Dictamen Estatal -->
+      <div class="d-flex align-items-center gap-2" *ngIf="data.idRol === 0 || data.idRol === 3 || data.idRol === 6 || data.idRol === 14 || data.idRol === 2 || data.idRol === 12 || data.idRol === 13">
+        <span class="small font-weight-bold">Val. Estatal:</span>
+        <span *ngIf="data.documentoActual?.bValidadoEstatal === true" class="badge bg-success">🟢 Validado</span>
+        <span *ngIf="data.documentoActual?.bValidadoEstatal === false" class="badge bg-danger">🔴 Rechazado</span>
+        <span *ngIf="data.documentoActual?.bValidadoEstatal === null || data.documentoActual?.bValidadoEstatal === undefined" class="badge bg-warning text-dark">🟡 Pendiente</span>
+        <button mat-flat-button class="bg-success text-white" (click)="aprobarEstatal()">
+          <mat-icon>check_circle</mat-icon> Validar (A)
+        </button>
+        <button mat-flat-button color="warn" (click)="rechazarEstatal()">
+          <mat-icon>cancel</mat-icon> Rechazar (R)
+        </button>
+      </div>
+
+      <!-- Dictamen NC -->
+      <div class="d-flex align-items-center gap-2" *ngIf="data.idRol === 0 || data.idRol === 3 || data.idRol === 6 || data.idRol === 14">
+        <span class="small font-weight-bold">Val. NC:</span>
+        <span *ngIf="data.documentoActual?.bValidadoNC === true" class="badge bg-success">🟢 Validado NC</span>
+        <span *ngIf="data.documentoActual?.bValidadoNC === false" class="badge bg-danger">🔴 Rechazado NC</span>
+        <span *ngIf="data.documentoActual?.bValidadoNC === null || data.documentoActual?.bValidadoNC === undefined" class="badge bg-warning text-dark">🟡 Pendiente NC</span>
+        <button mat-flat-button class="bg-success text-white" (click)="aprobarNC()">
+          <mat-icon>check_circle</mat-icon> Validar NC
+        </button>
+        <button mat-flat-button color="warn" (click)="rechazarNC()">
+          <mat-icon>cancel</mat-icon> Rechazar NC
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. iframe del PDF -->
+  <!-- En celular el iframe no es confiable (Android no pinta PDFs ahí; iPhone solo la primera página): se abre con el visor del sistema. -->
+  <a class="pdf-abrir" *ngIf="downloadUrl" [href]="downloadUrl" (click)="data.onAccion?.('DESCARGA')" [attr.download]="(data.titulo || 'documento') + '.pdf'">
+    <mat-icon>open_in_new</mat-icon> Abrir PDF completo
+  </a>
+  <div class="pdf-iframe-container flex-grow-1">
+    <!-- Mostrar un loader mientras el PDF carga -->
+    <div *ngIf="!iframeSrc" class="d-flex align-items-center justify-content-center h-100">
+      <mat-spinner diameter="50"></mat-spinner>
+    </div>
+    <iframe *ngIf="iframeSrc"
+      [src]="iframeSrc"
+      class="pdf-iframe w-100 h-100 border-0"
+      type="application/pdf"
+      title="Visor de PDF"
+      allowfullscreen>
+      <p class="p-4 text-muted text-center">
+        Tu navegador no puede mostrar el PDF directamente.
+        <a [href]="downloadUrl" target="_blank" class="text-primary" (click)="data.onAccion?.('DESCARGA')">Haz clic aquí para descargarlo.</a>
+      </p>
+    </iframe>
+  </div>
+
+</div>

@@ -1,0 +1,7 @@
+
+
+<!-- Dirección General (NC Admin, 6) y administrador (0): inicio con La Maíztra y mapa -->
+<app-inicio-direccion *ngIf="esDireccion; else general"></app-inicio-direccion>
+<ng-template #general>
+  <app-redabi-dashboard-general></app-redabi-dashboard-general>
+</ng-template>

@@ -1,0 +1,132 @@
+.container {
+    padding: 12px 18px;
+    width: 100%;
+    box-sizing: border-box;
+    max-width: 100%; /* permitir usar 100% del ancho */
+  }
+  
+  .toolbar {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  
+  .search-field {
+    flex: 1;
+    min-width: 300px;
+  }
+  
+  .export-button {
+    margin-left: auto;
+  }
+  
+  .table-container {
+    overflow-x: auto;
+    position: relative;
+    min-height: 300px;
+    width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Overlay de carga mejorado */
+  .loading-spinner {
+    position: absolute;
+    inset: 0; /* cubrir todo el contenedor */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.32);
+    z-index: 350;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+    animation: overlayFadeIn 180ms ease-in-out;
+  }
+
+  .loading-spinner .overlay-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(180deg, #ffffff, #fafafa);
+    padding: 14px 18px;
+    border-radius: 10px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25);
+    color: #222;
+    min-width: 220px;
+    max-width: 90%;
+    justify-content: center;
+  }
+
+  .loading-spinner .overlay-text {
+    font-size: 0.95rem;
+    color: #222;
+    font-weight: 600;
+  }
+
+  @keyframes overlayFadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  mat-chip.activo {
+    background-color: #4caf50;
+    color: white;
+  }
+  
+  mat-chip.inactivo {
+    background-color: #f44336;
+    color: white;
+  }
+  
+  .mat-column-acciones {
+    width: 80px;
+    text-align: center;
+  }
+
+  /* Asegurar que la tabla ocupe todo el ancho y permita scroll horizontal en pantallas pequeñas */
+  table[mat-table] {
+    width: 100%;
+    min-width: 820px; /* si la pantalla es más pequeña, aparecerá scroll */
+    table-layout: auto;
+  }
+
+  /* Icon buttons en acciones más compactos */
+  .mat-column-acciones button.mat-icon-button {
+    width: 36px;
+    height: 36px;
+  }
+  
+  .nombre-completo {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .curp {
+    font-size: 0.8em;
+    color: #666;
+    margin-top: 2px;
+  }
+  
+  mat-paginator {
+    margin-top: 10px;
+    background-color: transparent;
+  }
+  
+  @media (max-width: 768px) {
+    .toolbar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    
+    .export-button {
+      margin-left: 0;
+      margin-top: 10px;
+      align-self: flex-end;
+    }
+
+    /* Reducir min-width de la tabla en móviles para evitar scroll innecesario si es posible */
+    table[mat-table] {
+      min-width: 700px;
+    }
+  }

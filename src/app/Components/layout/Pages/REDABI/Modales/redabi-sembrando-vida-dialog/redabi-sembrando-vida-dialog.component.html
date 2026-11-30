@@ -1,0 +1,152 @@
+<div class="sv-encabezado">
+  <mat-icon class="sv-encabezado-icono">forest</mat-icon>
+  <div class="flex-grow-1">
+    <h3 class="sv-titulo text-noto-sans-bold">Productores Sembrando Vida (lista PSV)</h3>
+    <span class="sv-subtitulo">{{ data.cNombreComunidad }} · {{ data.cClaveComunidad }}</span>
+  </div>
+  <button mat-icon-button type="button" class="text-white" (click)="cerrar()" aria-label="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="sv-contenido">
+  <div class="d-flex justify-content-center my-4" *ngIf="cargando">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <div *ngIf="!cargando && errorCarga" class="text-center text-muted my-4">
+    No se pudo cargar la lista de productores PSV.
+    <button mat-button color="primary" type="button" (click)="cargarProductores()">Reintentar</button>
+  </div>
+
+  <ng-container *ngIf="!cargando && !errorCarga">
+    <p class="sv-indicacion" *ngIf="esTecnico">
+      Para cada productor declara que <strong>SÍ</strong> es de Sembrando Vida o sube su <strong>carta de no pertenencia</strong> (PDF).
+    </p>
+
+    <div class="sv-cifras" [class.sv-cifras-5]="formatosDisponibles">
+      <div class="sv-cifra">
+        <span class="sv-cifra-valor">{{ totalPSV }}</span>
+        <span class="sv-cifra-etiqueta">Productores PSV</span>
+      </div>
+      <div class="sv-cifra sv-cifra-dentro">
+        <span class="sv-cifra-valor">{{ totalPendientes }}</span>
+        <span class="sv-cifra-etiqueta">Pendientes</span>
+      </div>
+      <div class="sv-cifra">
+        <span class="sv-cifra-valor">{{ totalSi }}</span>
+        <span class="sv-cifra-etiqueta">Sí es de Sembrando Vida</span>
+      </div>
+      <div class="sv-cifra sv-cifra-fuera">
+        <span class="sv-cifra-valor">{{ totalCarta }}</span>
+        <span class="sv-cifra-etiqueta">Con carta</span>
+      </div>
+      <div class="sv-cifra sv-cifra-dentro" *ngIf="formatosDisponibles">
+        <span class="sv-cifra-valor">{{ totalSinCedula }}</span>
+        <span class="sv-cifra-etiqueta">Sin cédula</span>
+      </div>
+    </div>
+
+    <div class="alert alert-warning py-2 px-3 d-flex align-items-center justify-content-between mb-2 mt-3 font-size-12" *ngIf="formatosDisponibles && errorCargaFormatos">
+      <span><mat-icon class="align-middle me-1">warning</mat-icon> No se pudieron actualizar los formatos de suspensión por un error de conexión.</span>
+      <button mat-stroked-button type="button" class="btn-sm" (click)="cargarFormatos()">Reintentar</button>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-100 mt-3 mb-0">
+      <mat-label>Buscar productor por nombre o CURP</mat-label>
+      <input matInput [(ngModel)]="filtroBusqueda" (ngModelChange)="aplicarFiltro()">
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <div class="sv-tabla">
+      <div class="sv-fila sv-fila-encabezado" [class.sv-fila-lectura]="!esTecnico">
+        <div class="text-center">#</div>
+        <div>Productor</div>
+        <div>CURP</div>
+        <div>Estado</div>
+        <div class="text-center" *ngIf="esTecnico">Acción</div>
+      </div>
+      <div class="sv-filas">
+        <ng-container *ngFor="let p of productoresFiltrados; let i = index; trackBy: trackByProductor">
+        <div class="sv-fila"
+             [class.sv-fila-lectura]="!esTecnico"
+             [class.sv-fila-si]="p.bDeclaradoSi"
+             [class.sv-fila-carta]="!p.bDeclaradoSi && tieneCarta(p)">
+          <div class="text-center sv-num">{{ i + 1 }}</div>
+          <div class="fw-semibold">{{ p.cNombreCompleto }}</div>
+          <div class="sv-curp">{{ p.cCURP }}</div>
+          <div class="sv-estado">
+            <ng-container *ngIf="p.bDeclaradoSi">
+              <span class="sv-chip sv-chip-si">Sí</span>
+              <small *ngIf="p.dFechaDeclaracionSi">{{ p.dFechaDeclaracionSi | date:'dd/MM/yyyy' }}</small>
+            </ng-container>
+            <ng-container *ngIf="!p.bDeclaradoSi && tieneCarta(p)">
+              <span class="sv-chip sv-chip-carta">Carta subida</span>
+              <small *ngIf="p.dFechaCarta">{{ p.dFechaCarta | date:'dd/MM/yyyy' }}</small>
+            </ng-container>
+            <span class="sv-chip sv-chip-pend" *ngIf="!p.bDeclaradoSi && !tieneCarta(p)">Pendiente</span>
+            <ng-container *ngIf="formatosDisponibles">
+              <span class="sv-chip sv-chip-cedula-ok" *ngIf="formato(p, 1)">Con cédula</span>
+              <span class="sv-chip sv-chip-cedula-falta" *ngIf="!formato(p, 1)">Falta cédula</span>
+              <button mat-stroked-button type="button" class="sv-btn-accion sv-btn-formatos"
+                      [attr.aria-expanded]="expandidos.has(p.iCveProductor)" (click)="alternarFormatos(p)">
+                Formatos ({{ totalFormatos(p) }}/4)
+              </button>
+            </ng-container>
+          </div>
+          <div class="sv-celda-acciones" *ngIf="esTecnico">
+            <button mat-stroked-button type="button" class="sv-btn-accion"
+                    [disabled]="procesando.has(p.iCveProductor)" (click)="declararSi(p)">
+              Sí es de Sembrando Vida
+            </button>
+            <button mat-stroked-button type="button" class="sv-btn-accion"
+                    [disabled]="procesando.has(p.iCveProductor)" (click)="seleccionarCarta(p, archivo)">
+              <mat-icon>upload_file</mat-icon> Subir carta
+            </button>
+            <input #archivo type="file" accept="application/pdf,.pdf" class="d-none" (change)="alElegirArchivo(p, $event)">
+          </div>
+        </div>
+        <div class="sv-formatos" *ngIf="formatosDisponibles && expandidos.has(p.iCveProductor)">
+          <div class="sv-formato" *ngFor="let f of formatos">
+            <div class="sv-formato-info">
+              <span class="sv-formato-nombre">{{ f.nombre }}</span>
+              <small class="sv-formato-leyenda">{{ f.leyenda }}</small>
+              <ng-container *ngIf="formato(p, f.tipo) as d; else sinArchivo">
+                <small class="sv-formato-archivo">{{ d.cNombreArchivo }}</small>
+                <small>{{ d.dFechaRegistro | date:'dd/MM/yyyy HH:mm' }} · {{ d.cUsuarioRegistro }}</small>
+              </ng-container>
+              <ng-template #sinArchivo><small class="text-muted">Sin archivo</small></ng-template>
+              <mat-progress-bar *ngIf="ocupado(p, f.tipo)" mode="determinate" [value]="avance(p, f.tipo)"></mat-progress-bar>
+            </div>
+            <div class="sv-formato-acciones">
+              <button mat-stroked-button type="button" class="sv-btn-formato" *ngIf="formato(p, f.tipo) as d"
+                      (click)="descargarFormato(p, f, d)">
+                <mat-icon>download</mat-icon> Descargar
+              </button>
+              <ng-container *ngIf="esTecnico">
+                <button mat-stroked-button type="button" class="sv-btn-formato"
+                        [disabled]="ocupado(p, f.tipo)" (click)="seleccionarFormato(p, f.tipo, archivoFormato)">
+                  <mat-icon>upload_file</mat-icon> {{ formato(p, f.tipo) ? 'Reemplazar' : 'Subir' }}
+                </button>
+                <button mat-stroked-button type="button" class="sv-btn-formato" *ngIf="formato(p, f.tipo) as d"
+                        [disabled]="ocupado(p, f.tipo)" (click)="eliminarFormato(p, f, d)">
+                  <mat-icon>delete</mat-icon> Eliminar
+                </button>
+                <input #archivoFormato type="file" [accept]="f.accept" class="d-none" (change)="alElegirFormato(p, f, $event)">
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        </ng-container>
+        <div *ngIf="productoresFiltrados.length === 0" class="text-center text-muted p-4">
+          {{ productores.length === 0 ? 'Esta comunidad no tiene productores en la lista PSV.' : 'Ningún productor coincide con la búsqueda.' }}
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</mat-dialog-content>
+
+<mat-dialog-actions class="sv-acciones">
+  <span class="text-muted font-size-11">Cada acción se guarda al momento.</span>
+  <button mat-stroked-button type="button" (click)="cerrar()">Cerrar</button>
+</mat-dialog-actions>

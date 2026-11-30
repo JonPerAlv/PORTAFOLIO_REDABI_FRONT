@@ -1,0 +1,85 @@
+<div class="oc-pagina">
+
+  <app-oc-encabezado titulo="Desempeño de técnicos"
+                     [estado]="estado" (estadoChange)="alCambiarEstado($event)" (actualizado)="alActualizar()">
+    <a *ngIf="conRastreo" routerLink="/pages/REDABI_RastreoDocumental" class="oc-boton-rastreo">
+      <mat-icon aria-hidden="true">find_in_page</mat-icon>Abrir Rastreo Documental
+    </a>
+  </app-oc-encabezado>
+
+  <!-- Barras que filtran -->
+  <section class="oc-tarjeta">
+    <div class="oc-fila-titulo">
+      <h2 class="oc-h2">{{ totalFiltrado }} técnicos</h2>
+      <span class="oc-texto">Toque un tramo para filtrar la tabla. Puede combinar uno de Avance con uno de Actividad.</span>
+    </div>
+    <div class="oc-barra">
+      <span class="oc-barra-titulo">Avance</span>
+      <div class="oc-tramos" role="group" aria-label="Filtrar por avance">
+        <button *ngFor="let t of barraAvance; trackBy: trackPorValor" type="button" class="oc-tramo"
+                [style.flex-grow]="t.peso || 0.01" [style.background]="colorTramo(t)" [style.color]="textoTramo(t)"
+                [class.oc-tramo-activo]="t.activo" [attr.aria-pressed]="t.activo" (click)="elegirAvance(t.valor)">
+          <strong>{{ t.cuenta }}</strong><span>{{ t.etiqueta }}</span>
+        </button>
+      </div>
+    </div>
+    <div class="oc-barra">
+      <span class="oc-barra-titulo">Actividad</span>
+      <div class="oc-tramos" role="group" aria-label="Filtrar por actividad">
+        <button *ngFor="let t of barraActividad; trackBy: trackPorValor" type="button" class="oc-tramo"
+                [style.flex-grow]="t.peso || 0.01" [style.background]="colorTramo(t)" [style.color]="textoTramo(t)"
+                [class.oc-tramo-activo]="t.activo" [attr.aria-pressed]="t.activo" (click)="elegirActividad(t.valor)">
+          <strong>{{ t.cuenta }}</strong><span>{{ t.etiqueta }}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabla -->
+  <section class="oc-tarjeta">
+    <div class="oc-fila-titulo">
+      <label class="oc-busqueda">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input type="search" [(ngModel)]="busqueda" (ngModelChange)="buscar($event)" placeholder="Buscar técnico"
+               aria-label="Buscar técnico por nombre" autocomplete="off">
+      </label>
+      <!-- Espacio para la descarga: los reportes se definen aparte. -->
+      <button type="button" class="oc-enlace-descarga" disabled title="Próximamente">
+        <mat-icon aria-hidden="true">download</mat-icon>Descargar esta lista (próximamente)
+      </button>
+    </div>
+
+    <div class="oc-tabla-caja" [attr.aria-busy]="cargandoTabla">
+      <table class="oc-tabla">
+        <thead><tr>
+          <th scope="col">Técnico</th>
+          <th scope="col" *ngIf="!estado">Estado</th>
+          <th scope="col">Comunidades</th>
+          <th scope="col">Listas para tarjeta</th>
+          <th scope="col">Padrón SADER</th>
+          <th scope="col">Qué le falta más</th>
+          <th scope="col">Última actividad</th>
+        </tr></thead>
+        <tbody>
+          <tr *ngFor="let f of filas; trackBy: trackPorTecnico">
+            <th scope="row">{{ f.cTecnico }}</th>
+            <td *ngIf="!estado">{{ f.cEstado }}</td>
+            <td>{{ f.comunidades }}</td>
+            <td><app-oc-chip [nivel]="f.nListas" [texto]="f.listas"></app-oc-chip></td>
+            <td>{{ f.padron }}</td>
+            <td>{{ f.falta }}</td>
+            <td><app-oc-chip [nivel]="f.nActividad" [texto]="f.actividad"></app-oc-chip></td>
+          </tr>
+          <tr *ngIf="!cargandoTabla && !filas.length">
+            <td [attr.colspan]="estado ? 6 : 7" class="oc-vacio">Ningún técnico coincide con los filtros.</td>
+          </tr>
+        </tbody>
+      </table>
+      <app-loading-spinner *ngIf="cargandoTabla" size="small" message="Cargando técnicos…"></app-loading-spinner>
+    </div>
+
+    <mat-paginator [length]="iTotal" [pageIndex]="pagina - 1" [pageSize]="tamPagina" [pageSizeOptions]="[25, 50, 100]"
+                   (page)="cambiarPagina($event)" aria-label="Páginas de técnicos"></mat-paginator>
+    <p class="oc-texto">Última actividad: alta de productor o parcela, documento de productor o comunidad, o corrección de una observación.</p>
+  </section>
+</div>

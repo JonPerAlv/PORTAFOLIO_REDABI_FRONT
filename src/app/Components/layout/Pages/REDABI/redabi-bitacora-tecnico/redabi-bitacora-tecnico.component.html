@@ -1,0 +1,185 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Bitácoras Semanales de Supervisión</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Registro de eventos, asistencia y evidencia oficial en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper p-3 animate-premium-slide-up">
+
+  <div class="row">
+    <!-- Formulario de Registro -->
+    <div class="col-md-5">
+      <mat-card class="p-3 mb-3 shadow-sm border-0 rounded-card-lg">
+        <h5 class="font-weight-bold text-dark mb-3 border-bottom pb-2 text-noto-sans-bold">Registrar Nueva Actividad</h5>
+
+        <!-- Alerta de Incoincidencia de Entidad -->
+        <div class="alert alert-danger d-flex align-items-center mb-3 p-3" *ngIf="errorEntidadNoCoincide">
+          <mat-icon class="mr-2 text-danger">warning</mat-icon>
+          <div class="font-size-sm">
+            <b>Conflicto de Entidad Federativa:</b>
+            <div>{{ errorEntidadNoCoincide }}</div>
+          </div>
+        </div>
+
+        <!-- Comunidad Milpera Select -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Comunidad Milpera <span class="text-danger">*</span></label>
+          <select class="form-select" [ngClass]="{'is-invalid': intentandoGuardar && !iCveComunidad}" [(ngModel)]="iCveComunidad" (change)="onComunidadSelectedChange()">
+            <option [ngValue]="null">-- Seleccionar Comunidad --</option>
+            <option *ngFor="let com of comunidades" [ngValue]="com.iCveComunidad">{{ com.cNombreComunidad }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="intentandoGuardar && !iCveComunidad">
+            Debes seleccionar una Comunidad Milpera.
+          </div>
+        </div>
+
+        <!-- Tipo de Actividad Select -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Tipo de Actividad <span class="text-danger">*</span></label>
+          <select class="form-select" [ngClass]="{'is-invalid': intentandoGuardar && !iCveTipoActividad}" [(ngModel)]="iCveTipoActividad">
+            <option [ngValue]="null">-- Seleccionar Tipo de Actividad --</option>
+            <option *ngFor="let act of tiposActividad" [ngValue]="act.iCveTipoActividad">{{ act.cDescTipoActividad }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="intentandoGuardar && !iCveTipoActividad">
+            Debes seleccionar el tipo de actividad realizada.
+          </div>
+        </div>
+
+        <!-- Fecha de Actividad -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Fecha de la Actividad <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" [ngClass]="{'is-invalid': intentandoGuardar && !dFechaActividad}" [(ngModel)]="dFechaActividad">
+        </div>
+
+        <!-- Conteo de Asistentes: Hombres / Mujeres -->
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label font-weight-bold">Hombres</label>
+            <input type="number" min="0" class="form-control" [(ngModel)]="iConteoHombres" placeholder="0">
+          </div>
+          <div class="col-6">
+            <label class="form-label font-weight-bold">Mujeres</label>
+            <input type="number" min="0" class="form-control" [(ngModel)]="iConteoMujeres" placeholder="0">
+          </div>
+        </div>
+
+        <div class="alert alert-success py-2 mb-3 d-flex justify-content-between align-items-center">
+          <span class="font-weight-bold text-success">Total Asistentes (H+M):</span>
+          <span class="badge bg-success fs-6 text-white px-3 py-2 font-weight-bold">{{ conteoTotal }}</span>
+        </div>
+
+        <!-- Descripción -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Descripción de la Actividad <span class="text-danger">*</span></label>
+          <textarea class="form-control" [ngClass]="{'is-invalid': intentandoGuardar && !cDescripcionActividad}" rows="3" [(ngModel)]="cDescripcionActividad" placeholder="Detalles de la reunión, temas tratados o acuerdos..."></textarea>
+          <div class="invalid-feedback" *ngIf="intentandoGuardar && !cDescripcionActividad">
+            Ingresa una descripción detallada de la actividad.
+          </div>
+        </div>
+
+        <!-- Evidencia Fotográfica -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Evidencia Fotográfica</label>
+          <input type="file" class="form-control" (change)="onFileSelected($event)" accept="image/*">
+        </div>
+
+        <!-- Ubicación GPS Interactiva -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Ubicación GPS (Latitud, Longitud) <span class="text-danger">*</span></label>
+          <div class="input-group mb-2">
+            <input type="text" class="form-control" [ngClass]="{'is-invalid': intentandoGuardar && !cCoordenadasGPS}" [(ngModel)]="cCoordenadasGPS" placeholder="Ej: 16.753700, -93.115800">
+            <button class="btn btn-outline-secondary" type="button" (click)="obtenerUbicacionGPS()" matTooltip="Detectar GPS automático del navegador">
+              <mat-icon class="align-middle">my_location</mat-icon> Auto
+            </button>
+            <button class="btn btn-outline-primary" type="button" (click)="toggleMapaModal()" matTooltip="Elegir ubicación en mapa interactivo">
+              <mat-icon class="align-middle">map</mat-icon> Mapa
+            </button>
+          </div>
+          <div class="text-danger small" *ngIf="intentandoGuardar && !cCoordenadasGPS">
+            Las coordenadas GPS son obligatorias. Escríbelas o elígelas con el botón de Mapa.
+          </div>
+        </div>
+
+        <button type="button" class="btn-action-primary w-100 py-2 mt-2" (click)="guardarBitacora()" [disabled]="loading || errorEntidadNoCoincide != null">
+          <mat-icon>save</mat-icon> <span>{{ loading ? 'Guardando...' : 'Guardar y Generar Ficha PDF' }}</span>
+        </button>
+      </mat-card>
+    </div>
+
+    <!-- Historial de Bitácoras -->
+    <div class="col-md-7">
+      <mat-card class="p-3 mb-3 shadow-sm border-0 rounded-card-lg">
+        <h5 class="font-weight-bold text-dark mb-3 border-bottom pb-2 text-noto-sans-bold">Mis Bitácoras Registradas</h5>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 compact-table">
+            <thead class="bg-light">
+              <tr>
+                <th>Fecha</th>
+                <th>Comunidad</th>
+                <th>Actividad</th>
+                <th>Asistencia</th>
+                <th>Evidencia</th>
+                <th>Ficha PDF</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="historialBitacoras.length === 0">
+                <td colspan="6" class="text-center text-muted p-4">No has registrado bitácoras aún.</td>
+              </tr>
+              <tr *ngFor="let b of historialBitacoras">
+                <td>{{ b.dFechaActividad | date:'dd/MM/yyyy' }}</td>
+                <td><b>{{ b.cNombreComunidad }}</b></td>
+                <td>{{ b.cDescTipoActividad }}</td>
+                <td><span class="badge bg-info text-dark">{{ b.iConteoTotal }} pers.</span></td>
+                <td>
+                  <a *ngIf="b.cEvidenciaFotograficaUrl" [href]="getImagenUrl(b.cEvidenciaFotograficaUrl)" target="_blank">
+                    <img [src]="getImagenUrl(b.cEvidenciaFotograficaUrl)" class="rounded border shadow-sm img-thumbnail-45" alt="Evidencia" />
+                  </a>
+                  <span *ngIf="!b.cEvidenciaFotograficaUrl" class="text-muted small">Sin foto</span>
+                </td>
+                <td>
+                  <button type="button" class="btn-action-pdf btn-pill" (click)="descargarFichaPdf(b)">
+                    <mat-icon>picture_as_pdf</mat-icon> <span>Ficha PDF</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Mapa Interactivo Leaflet -->
+<div class="modal fade show d-block bg-modal-backdrop-soft" *ngIf="mostrarMapaModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white py-2">
+        <h5 class="modal-title font-weight-bold mb-0">
+          <mat-icon class="align-middle mr-1">place</mat-icon> Seleccionar Ubicación de la Bitácora en Mapa
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="toggleMapaModal()"></button>
+      </div>
+      <div class="modal-body p-2">
+        <p class="text-muted small mb-2 px-2">Haz clic sobre el mapa o arrastra el marcador rojo para colocar el pin de la actividad de campo.</p>
+        <div class="map-container-380" id="mapaSelectorBitacora" ></div>
+        <div class="p-2 bg-light rounded mt-2 d-flex justify-content-between align-items-center">
+          <span><b>Coordenadas seleccionadas:</b> {{ cCoordenadasGPS || 'Haga clic en el mapa' }}</span>
+        </div>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary" (click)="toggleMapaModal()">Cancelar</button>
+        <button type="button" class="btn btn-success" (click)="confirmarUbicacionMapa()">Confirmar Ubicación</button>
+      </div>
+    </div>
+  </div>
+</div>

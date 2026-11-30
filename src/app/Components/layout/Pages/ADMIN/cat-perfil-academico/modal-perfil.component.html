@@ -1,0 +1,42 @@
+<h2 mat-dialog-title class="premium-dialog-header">
+    <div class="d-flex align-items-center gap-3">
+        <div class="premium-icon-box-small">
+            <mat-icon>school</mat-icon>
+        </div>
+        <span>{{tituloAccion}} Perfil Académico</span>
+    </div>
+</h2>
+
+<mat-dialog-content class="premium-dialog-content">
+    <form [formGroup]="formularioPerfil" class="py-3">
+        <div class="row">
+            <div class="col-12">
+                <mat-form-field appearance="fill" class="premium-field w-100">
+                    <mat-label>Descripción del Perfil / Carrera</mat-label>
+                    <input matInput formControlName="cDescPerfilAcademico" placeholder="Ej. INGENIERO AGRÓNOMO" required>
+                    <mat-icon matPrefix>history_edu</mat-icon>
+                    <mat-error *ngIf="formularioPerfil.get('cDescPerfilAcademico')?.hasError('required')">
+                        La descripción es obligatoria
+                    </mat-error>
+                </mat-form-field>
+            </div>
+            <div class="col-12 mt-2" *ngIf="datosPerfil">
+                <mat-slide-toggle formControlName="bActivo" color="primary">
+                    Perfil Activo
+                </mat-slide-toggle>
+            </div>
+        </div>
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="premium-dialog-actions p-4">
+    <button mat-stroked-button mat-dialog-close class="btn-premium-cancel">Cancelar</button>
+    <button mat-raised-button 
+            class="btn-premium-save" 
+            (click)="guardarEditar_Perfil()" 
+            [disabled]="formularioPerfil.invalid || loading">
+        <mat-icon *ngIf="!loading">{{datosPerfil ? 'update' : 'save'}}</mat-icon>
+        <mat-spinner diameter="20" *ngIf="loading" class="me-2 d-inline-block"></mat-spinner>
+        {{botonAccion}}
+    </button>
+</mat-dialog-actions>

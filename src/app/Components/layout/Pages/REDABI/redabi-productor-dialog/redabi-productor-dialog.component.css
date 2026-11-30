@@ -1,0 +1,52 @@
+/* Estilos específicos y exclusivos del diálogo de productor */
+.premium-form-grid-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    padding-top: 10px;
+}
+
+::ng-deep .premium-field .mat-mdc-text-field-wrapper {
+    background: #f8f9fa !important;
+    border-radius: 12px !important;
+}
+
+::ng-deep .mat-expansion-panel-header:hover { background-color: #eef2f5 !important; }
+/* Indicadores de Validacion */
+.text-green {
+  color: #2E7D32 !important;
+}
+.text-red {
+  color: #C62828 !important;
+}
+
+/* Banner de Estatus Productor con Regla de 4 Colores */
+.status-banner-productor {
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-left: 5px solid;
+  transition: all 0.2s ease;
+}
+
+.status-chip-link {
+  cursor: pointer;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s ease;
+}
+
+.status-chip-link:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+  transform: translateY(-1px);
+}

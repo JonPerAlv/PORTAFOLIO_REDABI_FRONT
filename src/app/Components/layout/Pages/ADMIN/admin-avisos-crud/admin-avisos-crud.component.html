@@ -1,0 +1,102 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Administración de Avisos</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Gestión de alertas y avisos en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions d-flex align-items-center gap-2" *ngIf="puedeModificar">
+      <button type="button" class="btn-action-new" (click)="nuevoAviso()" matTooltip="Crear nuevo aviso">
+        <mat-icon>add</mat-icon> Nuevo Aviso
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="kpi-glass-container animate-premium-slide-up">
+  <mat-card class="premium-card">
+    <div class="premium-card-header">
+      <div class="premium-card-title">
+        <div class="premium-icon-box">
+          <mat-icon>campaign</mat-icon>
+        </div>
+        <h3 class="text-noto-sans-bold">Listado de Avisos</h3>
+      </div>
+    </div>
+
+    <mat-progress-bar mode="query" *ngIf="isLoading"></mat-progress-bar>
+
+    <div class="table-container" *ngIf="!isLoading">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z0 premium-table">
+        <ng-container matColumnDef="cTitulo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Título </th>
+          <td mat-cell *matCellDef="let element" class="font-medium"> {{element.cTitulo}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cTipo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Tipo </th>
+          <td mat-cell *matCellDef="let element"> 
+            <span [class]="'badge-tipo ' + element.cTipo.toLowerCase()">{{element.cTipo}}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="bRequiereConfirmacion">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center"> Acuse / Confirmación </th>
+          <td mat-cell *matCellDef="let element" class="text-center">
+            <button *ngIf="element.bRequiereConfirmacion"
+                    type="button"
+                    (click)="verConfirmaciones(element)"
+                    matTooltip="Clic para ver quiénes han confirmado"
+                    style="background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+              <mat-icon style="font-size: 15px; width: 15px; height: 15px; line-height: 15px;">checklist</mat-icon>
+              <span>Requiere acuse ({{element.iTotalConfirmaciones || 0}})</span>
+            </button>
+            <span *ngIf="!element.bRequiereConfirmacion" style="color: #94a3b8; font-size: 0.8rem;">
+              Informativo
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="dFechaVigencia">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Vigencia </th>
+          <td mat-cell *matCellDef="let element"> {{element.dFechaVigencia ? (element.dFechaVigencia | date:'dd/MM/yyyy') : 'Sin Límite'}} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="bActivo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Estado </th>
+          <td mat-cell *matCellDef="let element"> 
+            <mat-icon [color]="element.bActivo ? 'primary' : 'warn'">
+              {{element.bActivo ? 'check_circle' : 'cancel'}}
+            </mat-icon>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="text-center col-w-120" > Acciones </th>
+          <td mat-cell *matCellDef="let element" class="text-center">
+            <div class="d-flex align-items-center justify-content-center gap-2">
+              <button mat-icon-button class="btn-action-edit" matTooltip="Editar" (click)="editarAviso(element)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button class="btn-action-delete" matTooltip="Eliminar" (click)="eliminarAviso(element)" *ngIf="element.bActivo">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+      
+      <div *ngIf="dataSource.data.length === 0" class="no-records-msg p-4 text-center text-muted" >
+        No se encontraron avisos registrados.
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons class="premium-paginator"></mat-paginator>
+    </div>
+  </mat-card>
+</div>

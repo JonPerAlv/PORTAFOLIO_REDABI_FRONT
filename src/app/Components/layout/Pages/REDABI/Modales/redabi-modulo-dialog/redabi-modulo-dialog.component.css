@@ -1,0 +1,13 @@
+/*
+mat-dialog-content {
+  max-height: 80vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+::ng-deep .cdk-overlay-pane {
+  max-height: 90vh !important;
+  overflow: hidden !important;
+}
+
+*/

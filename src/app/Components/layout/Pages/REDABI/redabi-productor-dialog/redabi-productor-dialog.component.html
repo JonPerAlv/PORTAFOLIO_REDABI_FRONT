@@ -1,0 +1,1207 @@
+<h2 mat-dialog-title>
+  <div class="d-flex align-items-center gap-2">
+    <mat-icon>person_add</mat-icon>
+    <span>Registro de Productor Milpero</span>
+  </div>
+  <button mat-icon-button mat-dialog-close class="dialog-header-btn-close">
+    <mat-icon class="d-flex" >close</mat-icon>
+  </button>
+</h2>
+
+<mat-dialog-content class="premium-dialog-content dialog-scroll-body">
+
+  <div class="w-100 mt-1">
+
+    <!-- Banner Superior de Estatus con Regla de 4 Colores -->
+    <div class="status-banner-productor shadow-sm"
+      [style.border-left-color]="evaluarEstadoProductorActual().color"
+      [style.background-color]="evaluarEstadoProductorActual().bg">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <mat-icon [style.color]="evaluarEstadoProductorActual().color">
+            {{ evaluarEstadoProductorActual().estado === 'Completo' ? 'check_circle' : (evaluarEstadoProductorActual().estado === 'Con observación' ? 'error' : (evaluarEstadoProductorActual().estado === 'Corregido' ? 'published_with_changes' : 'help_outline')) }}
+          </mat-icon>
+          <div>
+            <strong class="font-size-sm" [style.color]="evaluarEstadoProductorActual().color">
+              Estatus del Productor: {{ evaluarEstadoProductorActual().estado }}
+            </strong>
+            <small class="text-muted d-block" *ngIf="evaluarEstadoProductorActual().pendientes.length === 0">
+              Todos los requisitos mínimos y georreferenciación de parcelas están completos.
+            </small>
+            <small class="text-muted d-block" *ngIf="evaluarEstadoProductorActual().pendientes.length > 0">
+              Requisitos pendientes para quedar listo para entrega de tarjeta:
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chips interactivos que enfocan campos al hacer clic -->
+      <div class="d-flex flex-wrap gap-2 mt-2" *ngIf="evaluarEstadoProductorActual().pendientes.length > 0">
+        <button type="button" class="status-chip-link" *ngFor="let p of evaluarEstadoProductorActual().pendientes"
+          (click)="enfocarCampo(p.campo)" matTooltip="Haga clic para ir al campo y completarlo">
+          <mat-icon class="icon-14 text-secondary">arrow_forward</mat-icon>
+          <span>{{ p.label }}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Fila Superior: Columna Izquierda (Sección 1) y Columna Derecha (Sección 2 + Sección 3) -->
+    <div class="row mb-3">
+      <!-- SECCIÓN 1: Identificación y Datos Personales -->
+      <div class="col-lg-6 mb-3 mb-lg-0">
+        <div class="card h-100 shadow-sm border-0 rounded-card overflow-hidden" >
+          <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center border-left-primary"
+            >
+            <h5 class="mb-0 font-weight-bold text-primary" >
+              <mat-icon class="align-middle mr-2 text-primary" >assignment_ind</mat-icon> 1. Identificación y Datos Personales
+            </h5>
+            <span class="badge badge-light border text-muted px-3 py-2 font-size-xs">
+              {{ formIdentificacion.get('cCURP')?.value || 'Sin CURP' }}
+            </span>
+          </div>
+          <div class="card-body p-4 bg-white">
+            <form [formGroup]="formIdentificacion">
+              <div class="row">
+                <!-- CURP -->
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100" [color]="curpValida ? 'primary' : 'warn'">
+                    <mat-label>CURP</mat-label>
+                    <input matInput formControlName="cCURP" placeholder="18 caracteres" maxlength="18"
+                      class="text-uppercase">
+                    <mat-icon matSuffix [ngClass]="curpValida ? 'text-green' : 'text-red'">
+                      {{ curpValida ? 'check_circle' : 'report_problem' }}
+                    </mat-icon>
+                    <mat-icon class="cursor-help ml-2" matSuffix matTooltip="Validación de edad: Se obtiene la fecha de nacimiento de la CURP. No se permiten menores de 18 años. Si la persona es mayor de 100 años, se muestra una advertencia pero se permite continuar." color="accent" >help_outline</mat-icon>
+                    <mat-error *ngIf="formIdentificacion.get('cCURP')?.hasError('required')">CURP
+                      obligatoria</mat-error>
+                    <mat-error *ngIf="!curpValida && !formIdentificacion.get('cCURP')?.hasError('required')">CURP no
+                      válida
+                      o menor de edad</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Genero (Auto-calculado) -->
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Género (Desde CURP)</mat-label>
+                    <input matInput [value]="generoCalculado" disabled class="font-weight-bold text-primary">
+                    <mat-icon matSuffix
+                      [style.color]="generoCalculado === 'Hombre' ? '#0d6efd' : (generoCalculado === 'Mujer' ? '#e83e8c' : '#6c757d')">
+                      {{ generoCalculado === 'Hombre' ? 'man' : (generoCalculado === 'Mujer' ? 'woman' : 'wc') }}
+                    </mat-icon>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <!-- Nombre -->
+                <div class="col-md-4 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Nombre(s)</mat-label>
+                    <input matInput formControlName="cNombre" placeholder="Nombre(s)"
+                      class="text-uppercase">
+                    <mat-error *ngIf="formIdentificacion.get('cNombre')?.invalid">Requerido</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Primer Apellido -->
+                <div class="col-md-4 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Primer Apellido</mat-label>
+                    <input matInput formControlName="cPrimerApellido" placeholder="Primer Apellido"
+                      class="text-uppercase">
+                    <mat-error *ngIf="formIdentificacion.get('cPrimerApellido')?.invalid">Requerido</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Segundo Apellido -->
+                <div class="col-md-4 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Segundo Apellido</mat-label>
+                    <input matInput formControlName="cSegundoApellido" placeholder="Segundo Apellido"
+                      class="text-uppercase">
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <!-- Fecha de Ingreso -->
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Fecha de Ingreso al Programa</mat-label>
+                    <input matInput [matDatepicker]="picker" formControlName="dFechaIngreso">
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                    <mat-error *ngIf="formIdentificacion.get('dFechaIngreso')?.hasError('required')">Ingrese una fecha
+                      válida</mat-error>
+                    <mat-error *ngIf="formIdentificacion.get('dFechaIngreso')?.hasError('fechaInvalidaComunidad')">La
+                      fecha
+                      de ingreso al programa no puede ser mayor a la fecha de constitución de la comunidad.</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Comunidad Milpera -->
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Comunidad Milpera</mat-label>
+                    <input *ngIf="comunidadBloqueada" matInput name="comunidadReadOnly"
+                      [value]="getNombreComunidadSeleccionada()" disabled class="font-weight-bold text-primary">
+                    <mat-icon *ngIf="comunidadBloqueada" matSuffix color="primary">lock</mat-icon>
+
+                    <mat-select *ngIf="!comunidadBloqueada" formControlName="iCveComunidad">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlComunidad" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option *ngFor="let com of filteredComunidades | async" [value]="com.iCveComunidad">
+                        {{com.cNombreComunidad}}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formIdentificacion.get('iCveComunidad')?.invalid">Seleccione una
+                      comunidad</mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Número de identificación oficial</mat-label>
+                    <input matInput formControlName="cNumIdentificacion" placeholder="ej. 0747116375842" type="text"
+                      maxlength="13">
+                    <mat-icon matSuffix>badge</mat-icon>
+
+                    <mat-error
+                      *ngIf="formIdentificacion.get('cNumIdentificacion')?.hasError('minlength') || formIdentificacion.get('cNumIdentificacion')?.hasError('maxlength')">El
+                      identificador debe tener 13 dígitos</mat-error>
+                    <mat-error *ngIf="formIdentificacion.get('cNumIdentificacion')?.hasError('pattern')">El
+                      identificador debe contener solo dígitos</mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <hr class="my-2">
+
+              <!-- Identidad Cultural -->
+              <h6 class="mb-3 text-secondary font-weight-bold font-size-sm">
+                <mat-icon class="align-middle mr-1">public</mat-icon> Identidad Cultural y Etnicidad
+              </h6>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <div class="d-flex align-items-center mb-2">
+                    <mat-slide-toggle formControlName="bPuebloIndigena" color="primary">¿Pertenece a Pueblo
+                      Indígena/Afromexicano?</mat-slide-toggle>
+                  </div>
+                  <mat-form-field appearance="outline" class="w-100" *ngIf="formIdentificacion.value.bPuebloIndigena">
+                    <mat-label>Pueblo Indígena</mat-label>
+                    <mat-select formControlName="iCvePuebloIndigena">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlPueblo" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option *ngFor="let pueblo of filteredPueblos | async" [value]="pueblo.iCveGrupoIndigena">
+                        {{pueblo.cDescGrupoIndigena}}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                  <div class="d-flex align-items-center mb-2">
+                    <mat-slide-toggle formControlName="bHablaLengua" color="primary">¿Habla alguna Lengua
+                      Indígena?</mat-slide-toggle>
+                  </div>
+                  <mat-form-field appearance="outline" class="w-100" *ngIf="formIdentificacion.value.bHablaLengua">
+                    <mat-label>Lengua Indígena</mat-label>
+                    <mat-select formControlName="iCveLenguaIndigena">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlLengua" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option *ngFor="let len of filteredLenguas | async" [value]="len.iCveLenguaIndigena">
+                        {{len.cDescLenguaIndigena}}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Derecha: SECCIÓN 2 y SECCIÓN 3 -->
+      <div class="col-lg-6 d-flex flex-column gap-3">
+        <!-- SECCIÓN 2: Domicilio y Contacto -->
+        <div class="card shadow-sm border-0 mb-3 rounded-card overflow-hidden" >
+          <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center border-left-primary"
+            >
+            <h5 class="mb-0 font-weight-bold text-primary" >
+              <mat-icon class="align-middle mr-2">home</mat-icon> 2. Domicilio y Contacto
+            </h5>
+          </div>
+          <div class="card-body p-4 bg-white">
+            <form [formGroup]="formDomicilio">
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Entidad Federativa</mat-label>
+                    <mat-select formControlName="iCveEntidadFederativa">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlEntidad" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option *ngFor="let ent of filteredEntidades | async" [value]="ent.iCveEntidadFederativa">
+                        {{ent.cDescEntidadFederativa}}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formDomicilio.get('iCveEntidadFederativa')?.invalid">Requerido</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Municipio</mat-label>
+                    <mat-select formControlName="iCveMunicipio">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlMunicipio" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option *ngFor="let mun of filteredMunicipios | async" [value]="mun.iCveMunicipio">
+                        {{mun.cDescMunicipio}}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formDomicilio.get('iCveMunicipio')?.invalid">Requerido</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Localidad</mat-label>
+                    <mat-select formControlName="cLocalidad">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlLocalidad" placeholderLabel="Buscar..."
+                          noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option *ngFor="let loc of filteredLocalidades | async" [value]="loc.CVE_LOC">
+                        {{loc.NOM_LOC}}
+                      </mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="formDomicilio.get('cLocalidad')?.invalid">Requerido</mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-4 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Clave GEO</mat-label>
+                    <input class="font-weight-bold font-monospace" matInput formControlName="cClaveGeo" >
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Teléfono Móvil (10 dígitos)</mat-label>
+                    <input matInput formControlName="cTelefonoMovil" placeholder="Ej. 5512345678" maxlength="10">
+                    <mat-icon matSuffix>phone_iphone</mat-icon>
+                    <mat-error *ngIf="formDomicilio.get('cTelefonoMovil')?.invalid">Ingrese 10 dígitos
+                      numéricos</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Correo Electrónico</mat-label>
+                    <input matInput formControlName="cEmail" placeholder="correo@ejemplo.com">
+                    <mat-icon matSuffix>alternate_email</mat-icon>
+                    <mat-error *ngIf="formDomicilio.get('cEmail')?.invalid">Correo inválido</mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Calle</mat-label>
+                    <input matInput formControlName="cDomicilio" placeholder="Insurgentes Sur" type="text"
+                      maxlength="100">
+                  </mat-form-field>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Número</mat-label>
+                    <input matInput formControlName="cNumero" placeholder="50 int 201" type="text" maxlength="40">
+                  </mat-form-field>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Código Postal</mat-label>
+                    <input matInput formControlName="iCP" placeholder="06720" type="text" maxlength="5">
+                    <mat-error *ngIf="formDomicilio.get('iCP')?.invalid">Ingrese 5 dígitos
+                      numéricos</mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+            </form>
+          </div>
+        </div>
+
+        <!-- SECCIÓN 3: Programas de Apoyo (Ubicado justo debajo del Domicilio) -->
+        <div class="card shadow-sm border-0 rounded-card overflow-hidden" >
+          <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center border-left-primary"
+            >
+            <h5 class="mb-0 font-weight-bold text-primary" >
+              <mat-icon class="align-middle mr-2">assignment</mat-icon> 3. Programas de Apoyo
+            </h5>
+            <span class="text-muted font-size-xs">Apoyos vinculados</span>
+          </div>
+          <div class="card-body p-4 bg-white">
+            <form [formGroup]="formProgramas">
+              <p class="text-muted mb-3 font-size-sm">Marque los programas de apoyo vigentes en los que
+                participa el productor:</p>
+              <div class="row pt-1">
+                <div class="col-12 col-sm-6 mb-3">
+                  <mat-checkbox formControlName="bFertilizantes" color="primary">Fertilizantes para el
+                    Bienestar</mat-checkbox>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                  <mat-checkbox formControlName="bProduccion" color="primary">Producción para el
+                    Bienestar</mat-checkbox>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                  <mat-checkbox formControlName="bEstatal" color="primary">Programa Estatal de Apoyos</mat-checkbox>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                  <mat-checkbox formControlName="bCredito" color="primary">Crédito Cosechando Soberanía</mat-checkbox>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                  <mat-checkbox formControlName="bSemilla" color="primary">Semilla Certificada</mat-checkbox>
+                </div>
+                <div class="col-12 col-sm-6 mb-3">
+                  <mat-checkbox formControlName="bOtros" color="primary">Otros</mat-checkbox>
+                </div>
+                <div class="col-12 mt-2" *ngIf="formProgramas.get('bOtros')?.value">
+                  <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Especifique otro programa</mat-label>
+                    <input matInput formControlName="cDescripcionOtro">
+                  </mat-form-field>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 4: Unidades de Producción -->
+    <div class="card mb-3 shadow-sm border-0 rounded-card overflow-hidden" id="seccionParcelas" *ngIf="mostrarcultivos">
+      <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center border-left-primary"
+        >
+        <h5 class="mb-0 font-weight-bold text-primary" >
+          <mat-icon class="align-middle mr-2">landscape</mat-icon> 4. Unidades de Producción (Parcelas)
+        </h5>
+        <span class="badge badge-success px-3 py-2 font-size-xs">
+          {{ listaParcelas.length }} Unidad(es)
+        </span>
+      </div>
+      <div class="card-body p-4 bg-white">
+        <div class="mt-1">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="text-muted font-size-sm">Debe agregar al menos una parcela con sus variedades de
+              maíz y cultivos asociados correspondientes.</span>
+            <button mat-raised-button class="btn-action-primary" (click)="agregarParcela()">
+              <mat-icon>add</mat-icon> Agregar Parcela
+            </button>
+          </div>
+
+          <div *ngIf="listaParcelas.length === 0" class="alert alert-info text-center py-4 my-2 rounded-card">
+            <mat-icon class="icon-36 mb-2" >landscape</mat-icon>
+            <p class="mb-0 font-weight-bold">No hay parcelas registradas en este productor.</p>
+            <p class="mb-0 text-muted font-size-xs">Presione el botón "Agregar Parcela" para capturar los
+              datos.</p>
+          </div>
+
+          <!-- Parcel Accordions Loop -->
+          <mat-accordion multi="true" *ngIf="listaParcelas.length > 0">
+            <mat-expansion-panel *ngFor="let parc of listaParcelas; let idx = index" class="border mb-3 rounded-10 bg-white">
+              <mat-expansion-panel-header>
+                <mat-panel-title class="text-vino font-weight-bold d-flex align-items-center gap-1">
+                  <mat-icon class="text-success">eco</mat-icon>
+                  {{parc.cNombrePredio || 'Nueva Parcela'}} ({{parc.dSuperficie}} ha)
+                </mat-panel-title>
+                <mat-panel-description class="justify-content-end pr-3 align-items-center gap-2">
+                  <span class="badge badge-light border text-muted px-2 py-1 font-size-xs">
+                    {{ parc.cLocalidad || 'Sin localidad' }}
+                  </span>
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+
+              <div class="pt-3">
+                <!-- Fila de 2 Cards (50% / 50%): Datos Generales & Coordenadas Geográficas -->
+                <div class="row">
+                  <!-- CARD IZQUIERDA: Datos Generales y Ubicación -->
+                  <div class="col-lg-6 mb-3">
+                    <mat-card class="bg-light border h-100 p-3 surface-card-flat">
+                      <h5 class="font-weight-bold text-dark mb-3 font-size-sm">
+                        <mat-icon class="align-middle mr-1 text-success">place</mat-icon> Datos Generales y Ubicación
+                      </h5>
+                      <div class="row">
+                        <div class="col-md-6 mb-3">
+                          <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Nombre del Predio/Parcela</mat-label>
+                            <input matInput [(ngModel)]="parc.cNombrePredio" name="nombrePredio_{{idx}}">
+                          </mat-form-field>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Superficie (Hectáreas)</mat-label>
+                            <input matInput type="number" [(ngModel)]="parc.dSuperficie" name="superficie_{{idx}}"
+                              step="any" max="5">
+                            <mat-error *ngIf="parc.dSuperficie > 5">La superficie máxima es 5</mat-error>
+                          </mat-form-field>
+                        </div>
+                      </div>
+
+                      <div class="row">
+                        <div class="col-md-6 mb-3">
+                          <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Fecha de visita de validación en campo</mat-label>
+                            <input matInput [matDatepicker]="pickerFechaVisita" [(ngModel)]="parc.dFechaVisita"
+                              name="fechaVisita_{{idx}}">
+                            <mat-datepicker-toggle matSuffix [for]="pickerFechaVisita"></mat-datepicker-toggle>
+                            <mat-datepicker #pickerFechaVisita></mat-datepicker>
+                          </mat-form-field>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                          <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Fecha de validación de presencia en campo</mat-label>
+                            <input matInput [matDatepicker]="pickerFechaPresencia" [(ngModel)]="parc.dFechaPresencia"
+                              name="fechaPresencia_{{idx}}">
+                            <mat-datepicker-toggle matSuffix [for]="pickerFechaPresencia"></mat-datepicker-toggle>
+                            <mat-datepicker #pickerFechaPresencia></mat-datepicker>
+                          </mat-form-field>
+                        </div>
+                      </div>
+
+                      <div class="row pt-2 border-top">
+                        <div class="col-md-4 mb-3">
+                          <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Entidad Federativa</mat-label>
+                            <mat-select [(ngModel)]="parc.iCveEntidadFederativa" name="entidadFederativa_{{idx}}"
+                              (selectionChange)="cargarMunicipiosParcela(parc)" disabled>
+                              <mat-option>
+                                <ngx-mat-select-search [formControl]="filterCtrlEntidad" placeholderLabel="Buscar..."
+                                  noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                              </mat-option>
+                              <mat-option *ngFor="let est of filteredEntidades | async"
+                                [value]="est.iCveEntidadFederativa">
+                                {{ est.cDescEntidadFederativa }}
+                              </mat-option>
+                            </mat-select>
+                          </mat-form-field>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                          <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Municipio</mat-label>
+                            <mat-select [(ngModel)]="parc.iCveMunicipio" name="municipio_{{idx}}"
+                              (selectionChange)="onMunicipioParcelaChange(parc)">
+                              <mat-option>
+                                <ngx-mat-select-search [formControl]="parc.filterCtrlMunicipio" placeholderLabel="Buscar..."
+                                  noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                              </mat-option>
+                              <mat-option *ngFor="let mun of parc.filteredMunicipios | async" [value]="mun.iCveMunicipio">
+                                {{ mun.cDescMunicipio }}
+                              </mat-option>
+                            </mat-select>
+                          </mat-form-field>
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                          <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Localidad</mat-label>
+                            <mat-select [(ngModel)]="parc.cLocalidad" name="localidad_{{idx}}">
+                              <mat-option>
+                                <ngx-mat-select-search [formControl]="parc.filterCtrlLocalidad" placeholderLabel="Buscar..."
+                                  noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                              </mat-option>
+                              <mat-option *ngFor="let loc of parc.filteredLocalidades | async" [value]="loc.NOM_LOC">
+                                {{ loc.NOM_LOC }}
+                              </mat-option>
+                            </mat-select>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </mat-card>
+                  </div>
+
+                  <!-- CARD DERECHA: Coordenadas Geográficas y Mapa -->
+                  <div class="col-lg-6 mb-3">
+                    <mat-card class="bg-light p-3 border h-100 rounded-10 shadow-none">
+                      <h5 class="font-weight-bold text-dark mb-3">
+                        <mat-icon class="align-middle mr-1 text-success">pin_drop</mat-icon> Coordenadas Geográficas
+                      </h5>
+                      <div class="row">
+                        <div class="col-md-5">
+                          <mat-form-field appearance="outline" class="w-100 mb-2">
+                            <mat-label>Latitud</mat-label>
+                            <input matInput type="number" step="any" [(ngModel)]="parc.dLatitud" name="latitud_{{parc._uid}}"
+                              (ngModelChange)="onCoordenadasChange(parc)">
+                          </mat-form-field>
+                          <mat-form-field appearance="outline" class="w-100 mb-2">
+                            <mat-label>Longitud</mat-label>
+                            <input matInput type="number" step="any" [(ngModel)]="parc.dLongitud"
+                              name="longitud_{{parc._uid}}" (ngModelChange)="onCoordenadasChange(parc)">
+                          </mat-form-field>
+                          <mat-form-field appearance="outline" class="w-100 mb-2">
+                            <mat-label>Altitud (msnm)</mat-label>
+                            <input matInput type="number" step="any" [(ngModel)]="parc.dAltitud" name="altitud_{{parc._uid}}"
+                              min="1" max="4000" required>
+                            <mat-error *ngIf="!parc.dAltitud || parc.dAltitud <= 0">La altitud es
+                              obligatoria</mat-error>
+                            <mat-error *ngIf="parc.dAltitud > 4000">Máximo 4000</mat-error>
+                          </mat-form-field>
+                          <div class="mb-2 text-13 badge-coord-preview" >
+                            <strong class="text-muted">Estado detectado: </strong>
+                            <strong [ngClass]="{
+                              'text-success': parc.estadoDetectado && parc.estadoDetectado !== 'No detectado / Fuera de rango' && !parc.buscandoEstado && parc.estadoDetectado !== 'Error de conexión' && parc.estadoDetectado !== 'Coordenadas fuera del territorio mexicano',
+                              'text-warning': parc.estadoDetectado === 'No detectado / Fuera de rango' || parc.estadoDetectado === 'Coordenadas fuera del territorio mexicano',
+                              'text-danger': parc.estadoDetectado === 'Error de conexión',
+                              'text-info': parc.buscandoEstado
+                            }">
+                              {{ parc.estadoDetectado || 'Esperando...' }}
+                            </strong>
+                          </div>
+                          <button type="button" mat-raised-button class="btn-action-primary w-100 py-2 mb-2"
+                            (click)="abrirMapaModal(parc)">
+                            <mat-icon>map</mat-icon> Seleccionar en Mapa
+                          </button>
+                        </div>
+                        <div class="col-md-7">
+                          <div id="mapaMiniaturaContainer_{{parc._uid}}" class="border rounded shadow-sm w-100 bg-white position-relative map-container-250">
+                          </div>
+                        </div>
+                      </div>
+                    </mat-card>
+                  </div>
+                </div>
+
+                <!-- CARD: Datos Agronómicos y Régimen de la Parcela -->
+                <mat-card class="bg-light border mb-3 p-3 mt-3 surface-card-flat">
+                  <h5 class="font-weight-bold text-dark mb-3 font-size-sm">
+                    <mat-icon class="align-middle mr-1 text-success">tune</mat-icon> Régimen, Suelo y Características
+                    Agronómicas
+                  </h5>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Régimen de Posesión</mat-label>
+                        <mat-select [(ngModel)]="parc.iCvePosesion" name="posesion_{{idx}}"
+                          (selectionChange)="onPosesionChange(parc)">
+                          <mat-option>
+                            <ngx-mat-select-search [formControl]="filterCtrlPosesion" placeholderLabel="Buscar..."
+                              noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                          </mat-option>
+                          <mat-option [value]="null">-- Sin especificar --</mat-option>
+                          <mat-option *ngFor="let pos of filteredPosesion | async" [value]="pos.iCvePosesion">
+                            {{pos.cDescPosesion}}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Instrumento jurídico</mat-label>
+                        <mat-select [(ngModel)]="parc.iCveInstrumentoAcreditaPosesion" name="instrumento_{{idx}}"
+                          [disabled]="parc.iCvePosesion === 1 || parc.iCvePosesion === 2 || parc.iCvePosesion === 3">
+                          <mat-option>
+                            <ngx-mat-select-search [formControl]="filterCtrlInstrumentosAcreditaPosesion"
+                              placeholderLabel="Buscar..."
+                              noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                          </mat-option>
+                          <mat-option [value]="null">-- Sin especificar --</mat-option>
+                          <mat-option *ngFor="let pos of filteredInstrumentosAcreditaPosesion | async"
+                            [value]="pos.iCveInstrumentoAcreditaPosesion">
+                            {{pos.cDescInstrumentoAcreditaPosesion}}
+                          </mat-option>
+                        </mat-select>
+                        <mat-hint class="font-weight-medium text-vino" *ngIf="parc.iCvePosesion === 1 || parc.iCvePosesion === 2 || parc.iCvePosesion === 3" >Esta sección solo se llenará cuando el productor no
+                          sea dueño de la tierra</mat-hint>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Topoforma</mat-label>
+                        <mat-select [(ngModel)]="parc.iCveTopoforma" name="topoforma_{{idx}}">
+                          <mat-option>
+                            <ngx-mat-select-search [formControl]="filterCtrlTopoforma" placeholderLabel="Buscar..."
+                              noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                          </mat-option>
+                          <mat-option [value]="null">-- Sin especificar --</mat-option>
+                          <mat-option *ngFor="let topo of filteredTopoforma | async" [value]="topo.iCveTopoforma">
+                            {{topo.cDescTopoforma}}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Tipo de Suelo</mat-label>
+                        <mat-select [(ngModel)]="parc.iCveTipoSuelo" name="tipoSuelo_{{idx}}">
+                          <mat-option>
+                            <ngx-mat-select-search [formControl]="filterCtrlTipoSuelo" placeholderLabel="Buscar..."
+                              noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                          </mat-option>
+                          <mat-option [value]="null">-- Sin especificar --</mat-option>
+                          <mat-option *ngFor="let suelo of filteredTiposSuelo | async" [value]="suelo.iCveTipoSuelo">
+                            {{suelo.cDescTipoSuelo}}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                      <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Régimen Hídrico</mat-label>
+                        <mat-select [(ngModel)]="parc.iCveRegimenHidrico" name="regimenHidrico_{{idx}}">
+                          <mat-option>
+                            <ngx-mat-select-search [formControl]="filterCtrlRegimenHidrico" placeholderLabel="Buscar..."
+                              noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                          </mat-option>
+                          <mat-option [value]="null">-- Sin especificar --</mat-option>
+                          <mat-option *ngFor="let reg of filteredRegimenes | async" [value]="reg.iCveRegimenHidrico">
+                            {{reg.cDescRegimenHidrico}}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                      <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Ciclo Agrícola</mat-label>
+                        <mat-select [(ngModel)]="parc.iCveCicloAgricola" name="cicloAgricola_{{idx}}">
+                          <mat-option>
+                            <ngx-mat-select-search [formControl]="filterCtrlCiclo" placeholderLabel="Buscar..."
+                              noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                          </mat-option>
+                          <mat-option [value]="null">-- Sin especificar --</mat-option>
+                          <mat-option *ngFor="let ciclo of filteredCiclos | async" [value]="ciclo.iCveCicloProductivo">
+                            {{ciclo.cDescCicloProductivo}}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                      <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Estado del terreno</mat-label>
+                        <mat-select [(ngModel)]="parc.iCveEstadoTerreno" name="estadoTerreno_{{idx}}">
+                          <mat-option>
+                            <ngx-mat-select-search [formControl]="filterCtrlEstadoTerreno" placeholderLabel="Buscar..."
+                              noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                          </mat-option>
+                          <mat-option [value]="null">-- Sin especificar --</mat-option>
+                          <mat-option *ngFor="let estado of filteredEstadosTerreno | async"
+                            [value]="estado.iCveEstadoTerreno">
+                            {{estado.cDescEstadoTerreno}}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <mat-form-field appearance="outline" class="w-100"
+                        [class.mat-form-field-invalid]="parc.iPorcentajeMaizNativo > 100">
+                        <mat-label>Porcentaje Maíz Nativo (%)</mat-label>
+                        <input matInput type="number" [(ngModel)]="parc.iPorcentajeMaizNativo"
+                          name="porcentajeMaiz_{{idx}}" max="100" min="0"
+                          (input)="parc.iPorcentajeMaizNativo > 100 ? parc.iPorcentajeMaizNativo = 100 : (parc.iPorcentajeMaizNativo < 0 ? parc.iPorcentajeMaizNativo = 0 : null)">
+                        <mat-hint *ngIf="parc.iPorcentajeMaizNativo > 100" class="text-danger font-weight-semibold text-12">
+                          El porcentaje de maíz nativo no puede ser mayor a 100%
+                        </mat-hint>
+                        <mat-error *ngIf="parc.iPorcentajeMaizNativo > 100">El porcentaje no puede ser mayor a
+                          100%</mat-error>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                      <mat-form-field appearance="outline" class="w-100">
+                        <mat-label>Razas de Maíz</mat-label>
+                        <mat-select [(ngModel)]="parc.listaRazasMaiz" name="razasMaiz_{{idx}}" multiple>
+                          <mat-select-trigger>
+                            <mat-chip-set>
+                              <mat-chip *ngFor="let raza of parc.listaRazasMaiz" [removable]="true"
+                                (removed)="removerRazaMaiz(parc, raza)">
+                                {{ obtenerNombreRaza(raza) }}
+                                <mat-icon matChipRemove>cancel</mat-icon>
+                              </mat-chip>
+                            </mat-chip-set>
+                          </mat-select-trigger>
+                          <mat-option>
+                            <ngx-mat-select-search [formControl]="filterCtrlRazaMaiz" placeholderLabel="Buscar..."
+                              noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                          </mat-option>
+                          <mat-option *ngFor="let rz of filteredRazasMaiz | async" [value]="rz.iCveRazaMaiz">
+                            {{rz.cDescRazaMaiz}}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                  </div>
+                </mat-card>
+
+                <!-- GRUPO 1: Variedades de Maíz (50%) y Cultivos Asociados (50%) -->
+                <div class="row mt-3">
+                  <div class="col-lg-6 mb-3">
+                    <mat-card class="bg-light border h-100 p-3 surface-card-flat">
+                      <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="font-weight-bold text-dark mb-0 font-size-sm">
+                          <mat-icon class="align-middle mr-1 text-success">grain</mat-icon> Variedades de Maíz
+                        </h5>
+                        <button mat-raised-button class="btn-action-primary text-12 h-32px" (click)="agregarVariedad(parc)" >
+                          <mat-icon class="icon-sm">add</mat-icon> Añadir Variedad
+                        </button>
+                      </div>
+
+                      <div *ngIf="obtenerVariedadesActivas(parc).length === 0" class="text-muted text-center py-4 text-13 border-dashed-8" >
+                        No hay variedades registradas para esta parcela.
+                      </div>
+
+                      <div class="mb-3 position-relative bg-white border rounded p-3 shadow-sm transition-base" *ngFor="let varObj of obtenerVariedadesActivas(parc); let vIdx = index" >
+
+                        <button mat-icon-button color="warn" class="position-absolute font-weight-bold z-index-10 badge-corner-top-right" (click)="eliminarVariedad(parc, vIdx)" matTooltip="Eliminar variedad">
+                          <mat-icon class="font-weight-bold">close</mat-icon>
+                        </button>
+
+                        <div class="row align-items-center mt-3">
+
+                          <div class="col-12 col-md-6 mb-2">
+                            <mat-form-field appearance="outline" class="w-100 mb-0">
+                              <mat-label>Cultivo Presente</mat-label>
+                              <mat-select [(ngModel)]="varObj.iCveTipoCultivo" name="tipoCultivo_{{idx}}_{{vIdx}}"
+                                (selectionChange)="varObj.iCveTipoCultivo !== 4 ? varObj.cOtroCultivo = '' : null">
+                                <mat-option *ngFor="let tipoCultivo of filteredTiposCultivo | async"
+                                  [value]="tipoCultivo.iCveTipoCultivo">
+                                  {{tipoCultivo.cDescTipoCultivo}}
+                                </mat-option>
+                              </mat-select>
+                            </mat-form-field>
+                          </div>
+
+                          <div class="col-12 col-md-6 mb-2">
+                            <mat-form-field appearance="outline" class="w-100 mb-0">
+                              <mat-label>Otro Cultivo</mat-label>
+                              <input [disabled]="varObj.iCveTipoCultivo !== 4" matInput
+                                name="otroCultivo_{{idx}}_{{vIdx}}" [(ngModel)]="varObj.cOtroCultivo"
+                                class="text-uppercase">
+                            </mat-form-field>
+                          </div>
+
+                          <div class="col-12 col-md-6 mb-2">
+                            <mat-form-field appearance="outline" class="w-100 mb-0">
+                              <mat-label>Nombre Local</mat-label>
+                              <input matInput [(ngModel)]="varObj.cNombreLocal" name="nombreLocal_{{idx}}_{{vIdx}}"
+                                placeholder="ej. Criollo Blanco" class="text-uppercase">
+                            </mat-form-field>
+                          </div>
+
+                          <div class="col-12 col-md-6 mb-2">
+                            <mat-form-field appearance="outline" class="w-100 mb-0">
+                              <mat-label>Color del Grano</mat-label>
+                              <input matInput [(ngModel)]="varObj.cColorGrano" name="colorGrano_{{idx}}_{{vIdx}}"
+                                placeholder="ej. Blanco" class="text-uppercase">
+                            </mat-form-field>
+                          </div>
+
+                          <div class="col-12 col-md-4 mb-2">
+                            <mat-form-field appearance="outline" class="w-100 mb-0">
+                              <mat-label>Kg Siembra</mat-label>
+                              <input matInput type="number" [(ngModel)]="varObj.dKgSiembra"
+                                name="kgSiembra_{{idx}}_{{vIdx}}" placeholder="Kg" max="500">
+                              <mat-error *ngIf="varObj.dKgSiembra > 500">Máximo 500 Kg</mat-error>
+                            </mat-form-field>
+                          </div>
+
+                          <div class="col-12 col-md-4 mb-2">
+                            <mat-form-field appearance="outline" class="w-100 mb-0">
+                              <mat-label>Autoconsumo (%)</mat-label>
+                              <input matInput type="number" [(ngModel)]="varObj.iPorcentajeAutoconsumo"
+                                name="autoconsumo_{{idx}}_{{vIdx}}" (ngModelChange)="onAutoconsumoChange(varObj)"
+                                placeholder="%">
+                            </mat-form-field>
+                          </div>
+
+                          <div class="col-12 col-md-4 mb-2">
+                            <mat-form-field appearance="outline" class="w-100 mb-0">
+                              <mat-label>Venta (%)</mat-label>
+                              <input matInput type="number" [(ngModel)]="varObj.iPorcentajeVenta"
+                                name="venta_{{idx}}_{{vIdx}}" placeholder="%" disabled>
+                            </mat-form-field>
+                          </div>
+
+                        </div>
+                      </div>
+                    </mat-card>
+                  </div>
+
+                  <div class="col-lg-6 mb-3">
+                    <mat-card class="bg-light border h-100 p-3 surface-card-flat">
+                      <h5 class="font-weight-bold text-dark mb-3 font-size-sm">
+                        <mat-icon class="align-middle mr-1 text-success">park</mat-icon> Cultivos Asociados (Sistema
+                        Milpa)
+                      </h5>
+
+                      <div class="row align-items-start" *ngIf="parc.cultivosAsociados">
+                        <!-- Frijol -->
+                        <div class="col-12 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.cultivosAsociados.bFrijol" name="bFrijol_{{idx}}"
+                            color="primary" class="font-weight-bold">Asociado con Frijol</mat-checkbox>
+
+                          <div class="row mt-2 pl-3" *ngIf="parc.cultivosAsociados.bFrijol">
+                            <div class="col-md-4 mb-2">
+                              <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Nombre Local</mat-label>
+                                <input matInput [(ngModel)]="parc.cultivosAsociados.cNombreLocalFrijol"
+                                  name="nombreLocalFrijol_{{idx}}">
+                              </mat-form-field>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                              <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Color Grano</mat-label>
+                                <input matInput [(ngModel)]="parc.cultivosAsociados.cColorGranoFrijol"
+                                  name="colorGranoFrijol_{{idx}}">
+                              </mat-form-field>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                              <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Hábito</mat-label>
+                                <mat-select [(ngModel)]="parc.cultivosAsociados.iCveHabitoCrecimientoFrijol"
+                                  name="habitoFrijol_{{idx}}">
+                                  <mat-option [value]="null">-- Seleccione --</mat-option>
+                                  <mat-option *ngFor="let hab of filteredHabitos | async"
+                                    [value]="hab.iCveHabitoCrecimiento">
+                                    {{hab.cDescHabitoCrecimiento}}
+                                  </mat-option>
+                                </mat-select>
+                              </mat-form-field>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Calabaza -->
+                        <div class="col-12 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.cultivosAsociados.bCalabaza" name="bCalabaza_{{idx}}"
+                            color="primary" class="font-weight-bold">Asociado con Calabaza</mat-checkbox>
+
+                          <div class="row mt-2 pl-3" *ngIf="parc.cultivosAsociados.bCalabaza">
+                            <div class="col-md-4 mb-2">
+                              <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Nombre Local</mat-label>
+                                <input matInput [(ngModel)]="parc.cultivosAsociados.cNombreLocalCalabaza"
+                                  name="nombreLocalCalabaza_{{idx}}">
+                              </mat-form-field>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                              <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Color</mat-label>
+                                <mat-select [(ngModel)]="parc.cultivosAsociados.iCveColorCalabaza"
+                                  name="colorCalabaza_{{idx}}">
+                                  <mat-option *ngFor="let col of filteredColorCalabaza | async"
+                                    [value]="col.iCveColorCalabaza">
+                                    {{ col.cDescColorCalabaza }}
+                                  </mat-option>
+                                </mat-select>
+                              </mat-form-field>
+                            </div>
+                            <div class="col-md-4 mb-2">
+                              <mat-form-field appearance="outline" class="w-100">
+                                <mat-label>Raza / Especie</mat-label>
+                                <mat-select [(ngModel)]="parc.cultivosAsociados.iCveRazaCalabaza"
+                                  name="razaCalabaza_{{idx}}">
+                                  <mat-option *ngFor="let rz of filteredRazaCalabaza | async"
+                                    [value]="rz.iCveRazaCalabaza">
+                                    {{ rz.cDescRazaCalabaza }}
+                                  </mat-option>
+                                </mat-select>
+                              </mat-form-field>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Chile y Quelites -->
+                        <div class="col-md-6 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.cultivosAsociados.bChile" name="bChile_{{idx}}"
+                            color="primary" class="font-weight-bold">Asociado con Chile</mat-checkbox>
+                          <div class="mt-2" *ngIf="parc.cultivosAsociados.bChile">
+                            <mat-form-field appearance="outline" class="w-100">
+                              <mat-label>Nombre Local Chile</mat-label>
+                              <input matInput [(ngModel)]="parc.cultivosAsociados.cNombreLocalChile"
+                                name="nombreLocalChile_{{idx}}">
+                            </mat-form-field>
+                          </div>
+                        </div>
+
+                        <div class="col-md-6 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.cultivosAsociados.bQuelites" name="bQuelites_{{idx}}"
+                            (change)="!parc.cultivosAsociados.bQuelites ? parc.cultivosAsociados.cNombreComunQuelite = '' : null"
+                            color="primary" class="font-weight-bold">Quelites</mat-checkbox>
+                          <div class="mt-2" *ngIf="parc.cultivosAsociados.bQuelites">
+                            <mat-form-field appearance="outline" class="w-100">
+                              <mat-label>Nombre quelite</mat-label>
+                              <input matInput [(ngModel)]="parc.cultivosAsociados.cNombreComunQuelite"
+                                name="nombreQuelite_{{idx}}">
+                            </mat-form-field>
+                          </div>
+                        </div>
+
+                        <!-- Otros -->
+                        <div class="col-12 mb-2">
+                          <h5 class="font-weight-bold text-dark mb-2 font-size-sm">Otros Cultivos</h5>
+                          <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Seleccione cultivos</mat-label>
+                            <mat-select [(ngModel)]="parc.cultivosAsociados.listaOtrosCultivos"
+                              name="otrosCultivos_{{idx}}" multiple>
+                              <mat-select-trigger>
+                                <mat-chip-list>
+                                  <mat-chip *ngFor="let idCultivo of parc.cultivosAsociados.listaOtrosCultivos"
+                                    removable="true"
+                                    (removed)="parc.cultivosAsociados.listaOtrosCultivos.splice(parc.cultivosAsociados.listaOtrosCultivos.indexOf(idCultivo), 1)">
+                                    {{ getNombreCultivo(idCultivo) }}
+                                    <mat-icon matChipRemove>cancel</mat-icon>
+                                  </mat-chip>
+                                </mat-chip-list>
+                              </mat-select-trigger>
+                              <mat-option *ngFor="let cult of filteredOtrosCultivos | async" [value]="cult.iCveCultivo">
+                                {{ cult.cDescCultivo }}
+                              </mat-option>
+                            </mat-select>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </mat-card>
+                  </div>
+                </div>
+
+                <!-- GRUPO 2: Criterios de Elegibilidad (50%) y Evidencia / Observaciones / Resultado (50%) -->
+                <div class="row">
+                  <div class="col-lg-6 mb-3">
+                    <mat-card class="bg-light border h-100 p-3 surface-card-flat">
+                      <h5 class="font-weight-bold text-dark mb-3 font-size-sm">
+                        <mat-icon class="align-middle mr-1 text-success">terrain</mat-icon> Criterios de Elegibilidad
+                      </h5>
+                      <div class="row align-items-start">
+                        <div class="col-12 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.bParcelaDentroCobertura"
+                            name="bParcelaDentroCobertura_{{idx}}" color="primary" class="font-weight-bold">La parcela
+                            se ubica dentro del área de cobertura</mat-checkbox>
+                        </div>
+                        <div class="col-12 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.bParcelaExiste" name="bParcelaExiste_{{idx}}" color="primary"
+                            class="font-weight-bold">Existe
+                            físicamente la parcela declarada</mat-checkbox>
+                        </div>
+                        <div class="col-12 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.bSuperficieCorresponde" name="bSuperficieCorresponde_{{idx}}"
+                            color="primary" class="font-weight-bold">La
+                            superficie corresponde con la información</mat-checkbox>
+                        </div>
+                        <div class="col-12 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.bParcelaDestinaMaiz" name="bParcelaDestinaMaiz_{{idx}}"
+                            color="primary" class="font-weight-bold">La
+                            parcela se destina o puede destinarse al maíz nativo</mat-checkbox>
+                        </div>
+                        <div class="col-12 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.bPersonaDesarrollaActividades"
+                            name="bPersonaDesarrollaActividades_{{idx}}" color="primary" class="font-weight-bold">La
+                            persona solicitante desarrolla actividades productivas</mat-checkbox>
+                        </div>
+                      </div>
+                    </mat-card>
+                  </div>
+
+                  <div class="col-lg-6 mb-3">
+                    <!-- Evidencia de Campo -->
+                    <mat-card class="bg-light border p-3 mb-3 surface-card-flat">
+                      <h5 class="font-weight-bold text-dark mb-3 font-size-sm">
+                        <mat-icon class="align-middle mr-1 text-success">streetview</mat-icon> Evidencia de Campo
+                      </h5>
+                      <div class="row align-items-start">
+                        <div class="col-4 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.bFotografias" name="bFotografias_{{idx}}"
+                            (ngModelChange)="actualizarContadorEvidencias(parc)" color="primary"
+                            class="font-weight-bold">Fotos georreferenciadas</mat-checkbox>
+                        </div>
+                        <div class="col-4 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.bCroquis" name="bCroquis_{{idx}}"
+                            (ngModelChange)="actualizarContadorEvidencias(parc)" color="primary"
+                            class="font-weight-bold">Croquis</mat-checkbox>
+                        </div>
+                        <div class="col-4 border-bottom pb-2 mb-3">
+                          <mat-checkbox [(ngModel)]="parc.bPoligono" name="bPoligono_{{idx}}"
+                            (ngModelChange)="actualizarContadorEvidencias(parc)" color="primary"
+                            class="font-weight-bold">Polígono</mat-checkbox>
+                        </div>
+                      </div>
+                      <div class="row align-items-start">
+                        <div class="col-12">
+                          <mat-form-field appearance="outline" class="w-100 mb-0">
+                            <mat-label>Número de Evidencias</mat-label>
+                            <input type="number" matInput [(ngModel)]="parc.iNumeroEvidencias"
+                              name="numeroEvidencias_{{idx}}" max="20" min="1" disabled>
+                            <mat-error *ngIf="parc.iNumeroEvidencias > 20 || parc.iNumeroEvidencias < 1">Las evidencias
+                              deben ser entre 1 y 20</mat-error>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </mat-card>
+
+                    <!-- Observaciones y Resultado -->
+                    <mat-card class="bg-light border p-3 surface-card-flat">
+                      <h5 class="font-weight-bold text-dark mb-2 font-size-sm">
+                        <mat-icon class="align-middle mr-1 text-success">fact_check</mat-icon> Observaciones y
+                        Validación en Campo
+                      </h5>
+                      <mat-form-field appearance="outline" class="w-100 mb-2">
+                        <mat-label>Observaciones de campo</mat-label>
+                        <input matInput [(ngModel)]="parc.cObservaciones" name="observaciones_{{idx}}"
+                          placeholder="Describir inconsistencias">
+                      </mat-form-field>
+                      <div class="pt-1">
+                        <mat-checkbox [ngModel]="true" disabled color="primary" class="font-weight-bold d-block mb-1 font-size-xs">Información verificada en campo</mat-checkbox>
+                        <mat-checkbox [ngModel]="false" disabled color="primary" class="font-weight-bold d-block mb-1 font-size-xs">Se detectaron inconsistencias</mat-checkbox>
+                        <mat-checkbox [ngModel]="false" disabled color="primary" class="font-weight-bold d-block font-size-xs">Se requiere información adicional</mat-checkbox>
+                      </div>
+                    </mat-card>
+                  </div>
+                </div>
+
+                <!-- Barra de Acciones de la Parcela (Eliminar con confirmación) -->
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                  <div>
+                    <span class="text-muted font-size-xs" *ngIf="listaParcelas.length <= 1">
+                      <mat-icon class="icon-16 align-middle text-muted mr-1">info</mat-icon>
+                      Un productor debe tener al menos una parcela asignada.
+                    </span>
+                  </div>
+                  <button type="button" mat-stroked-button color="warn" [disabled]="listaParcelas.length <= 1"
+                    (click)="confirmarEliminarParcela(idx)" matTooltip="Eliminar esta parcela">
+                    <mat-icon class="mr-1">delete</mat-icon> Borrar parcela
+                  </button>
+                </div>
+              </div>
+            </mat-expansion-panel>
+          </mat-accordion>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 5: Expediente Digital (100% de Ancho al final) -->
+    <div class="card mb-3 shadow-sm border-0 rounded-card overflow-hidden" id="seccionExpediente">
+      <div class="card-header bg-white border-bottom py-3 px-4 d-flex justify-content-between align-items-center border-left-primary"
+        >
+        <h5 class="mb-0 font-weight-bold text-primary" >
+          <mat-icon class="align-middle mr-2">folder_shared</mat-icon> 5. Expediente Digital
+        </h5>
+        <span class="text-muted font-size-xs">Documentos del Productor</span>
+      </div>
+      <div class="card-body p-4 bg-white">
+        <app-redabi-documentos-productor [iCveProductor]="productorIdLocal" [curp]="curpLocal" [domicilio]="domicilio"
+          [numeroDomicilio]="numeroDomicilio" [codigoPostal]="codigoPostal" [showAnexos]=true
+          [iCveComunidad]="formIdentificacion.get('iCveComunidad')?.value"
+          [listaParcelas]="listaParcelas"
+          [fechaIngresoPrograma]="fechaIngresoPrograma" [numeroIdentificacion]="numeroIdentificacion"
+          [dFechaSolicitud]="dFechaSolicitud" [dFechaCarta]="dFechaCarta"
+          (fechaSolicitudChange)="dFechaSolicitud = $event"
+          (fechaCartaChange)="dFechaCarta = $event"
+          (estadoSubiendoChange)="onEstadoSubiendoChange($event)"></app-redabi-documentos-productor>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Modal del Mapa Grande para Búsqueda (Nominatim) -->
+  <div class="mapa-modal-overlay modal-preview-backdrop" *ngIf="mostrarMapaModal" >
+    <div class="mapa-modal-content bg-white shadow-lg p-4 modal-preview-container" >
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="m-0 font-weight-bold text-success"><mat-icon class="align-middle mr-1">map</mat-icon> Buscar
+          Ubicación en el Mapa</h4>
+        <button mat-icon-button (click)="cerrarMapaModal()"><mat-icon>close</mat-icon></button>
+      </div>
+
+      <!-- Barra de Búsqueda -->
+      <div class="d-flex gap-2 mb-3 align-items-center">
+        <mat-form-field appearance="outline" class="flex-grow-1 m-0 mb-0" >
+          <mat-label>Buscar por dirección (ej. Calle, Municipio, Estado, México)</mat-label>
+          <input matInput [(ngModel)]="textoBusquedaDireccion" (keyup.enter)="buscarDireccion()"
+            name="textoBusquedaDireccion">
+        </mat-form-field>
+        <button mat-raised-button color="primary" class="py-3 px-4 h-54px mb-1" (click)="buscarDireccion()" >
+          <mat-icon>search</mat-icon> Buscar
+        </button>
+      </div>
+
+      <!-- Contenido Principal: Listado y Vista del Mapa/Mensaje -->
+      <div class="flex-grow-1 row overflow-hidden">
+        <!-- Resultados de búsqueda -->
+        <div class="col-md-5 overflow-auto h-100 border-right">
+          <h5 class="text-secondary font-weight-bold mb-2">Resultados de búsqueda:</h5>
+          <div *ngIf="listaResultadosBusqueda.length === 0" class="text-muted text-center py-5">
+            <mat-icon class="mb-2 text-32">location_off</mat-icon>
+            <p>No se han encontrado resultados. Escriba una dirección y presione Buscar.</p>
+          </div>
+          <mat-list *ngIf="listaResultadosBusqueda.length > 0">
+            <mat-list-item *ngFor="let res of listaResultadosBusqueda"
+              class="border-bottom py-2 cursor-pointer hover-bg-light cursor-pointer"
+              (click)="seleccionarResultadoMapa(res)">
+              <mat-icon mat-list-icon class="text-success">place</mat-icon>
+              <div mat-line class="font-weight-bold text-wrap text-13 lh-sm" >
+                {{res.display_name}}</div>
+              <div mat-line class="text-muted font-size-xxs">Lat: {{res.lat}} | Lon: {{res.lon}}</div>
+            </mat-list-item>
+          </mat-list>
+        </div>
+
+        <!-- Lado derecho: Mapa interactivo real de Leaflet -->
+        <div class="col-md-7 h-100 p-0 border rounded overflow-hidden position-relative" >
+          <div class="modal-preview-iframe" id="mapaProductorModalContainer" ></div>
+        </div>
+      </div>
+
+      <div class="modal-footer p-3 bg-light d-flex justify-content-between align-items-center mt-3 border-top">
+        <div>
+          <span class="badge badge-info mr-2 text-14" >Lat: {{ parcelaSeleccionadaParaMapa?.dLatitud
+            }}</span>
+          <span class="badge badge-info text-14" >Lon: {{ parcelaSeleccionadaParaMapa?.dLongitud
+            }}</span>
+        </div>
+        <button mat-raised-button class="btn-action-primary" (click)="cerrarMapaModal()">
+          <mat-icon>check_circle</mat-icon> Confirmar y Cerrar
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="mat-mdc-dialog-actions">
+  <span *ngIf="subiendoDocumento" class="text-warning font-weight-bold d-flex align-items-center me-auto text-13 mr-auto" >
+    <mat-spinner diameter="16" class="mr-2 mr-8px" ></mat-spinner>
+    Sincronizando documento con Google Drive (por favor, no cierre la ventana)...
+  </span>
+  <button mat-button mat-dialog-close class="btn-action-cancel" [disabled]="cargando || subiendoDocumento">
+    <mat-icon>close</mat-icon> Cancelar
+  </button>
+  <span *ngIf="bDatosBloqueadosRevision" class="text-warning font-weight-bold text-13 mr-auto">
+    La comunidad está en revisión: los datos de este titular solo se corrigen si fueron observados.
+  </span>
+  <button mat-raised-button class="btn-action-primary" (click)="guardarProductor()" [disabled]="cargando || subiendoDocumento || bDatosBloqueadosRevision">
+    <mat-spinner diameter="20" *ngIf="cargando" class="mr-2 d-inline-block"></mat-spinner>
+    <mat-icon *ngIf="!cargando">save</mat-icon> Guardar Cambios
+  </button>
+</mat-dialog-actions>

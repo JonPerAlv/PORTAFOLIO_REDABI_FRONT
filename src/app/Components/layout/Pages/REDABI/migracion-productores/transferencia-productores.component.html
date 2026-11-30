@@ -1,0 +1,372 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Transferencia de Productores</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Reubicación y traslado de productores entre comunidades milperas en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions d-flex align-items-center gap-2 flex-wrap">
+      <button class="btn-action-primary" (click)="cargarDatos()" title="Actualizar datos">
+        <mat-icon>refresh</mat-icon>
+        <span>Consultar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper animate-premium-slide-up mt-4">
+
+  <!-- Filtros Principales -->
+  <mat-card class="mb-3 shadow-sm border-0 rounded-card-lg bg-white">
+    <mat-card-content class="p-3">
+      <div class="row g-2">
+        <!-- 1. Entidad Federativa (Primero) -->
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">Entidad Federativa</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroEntidad" (selectionChange)="onEntidadChange()" [disabled]="idRol === 1">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlEntidad" placeholderLabel="Buscar entidad por clave o nombre..." noEntriesFoundLabel="No se encontraron coincidencias"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">-- SELECCIONE ENTIDAD --</mat-option>
+              <mat-option *ngFor="let ent of filteredEntidades | async" [value]="ent.iCveEntidadFederativa">
+                {{ent.cDescEntidadFederativa}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- 2. Técnico Responsable (Segundo - Depende de Entidad) -->
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">Técnico Responsable</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroTecnico" (selectionChange)="cargarDatos()" [disabled]="idRol === 1 || !filtroEntidad">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlTecnico" placeholderLabel="Buscar técnico por nombre o clave..." noEntriesFoundLabel="No se encontraron coincidencias"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">-- SELECCIONE TÉCNICO --</mat-option>
+              <mat-option *ngFor="let tec of filteredTecnicos | async" [value]="tec.iCveTecnico">
+                {{ tec.cNombreTecnico }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- 3. Municipio (Tercero - Depende de Entidad) -->
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">Municipio</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroMunicipio" (selectionChange)="filtrarComunidadesLocales()" [disabled]="!filtroEntidad">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlMunicipio" placeholderLabel="Buscar municipio..." noEntriesFoundLabel="No se encontraron coincidencias"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">TODOS LOS MUNICIPIOS</mat-option>
+              <mat-option *ngFor="let mun of filteredMunicipios | async" [value]="mun.iCveMunicipio">
+                {{mun.cDescMunicipio}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Etiqueta Informativa Obligatoria -->
+      <div class="mt-2 text-muted small d-flex align-items-center gap-1 font-weight-medium" >
+        <mat-icon class="icon-16 text-oro" >info</mat-icon>
+        <span class="text-muted" >
+          * Es obligatorio seleccionar la <strong class="text-primary">Entidad Federativa</strong> y el <strong class="text-primary">Técnico Responsable</strong> para cargar sus comunidades milperas asignadas.
+        </span>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Panel Dividido Principal -->
+  <div class="row g-3 flex-grow-1 min-h-500" >
+
+    <!-- PANEL IZQUIERDO: Comunidades -->
+    <div class="col-md-4 d-flex flex-column" [class.panel-mobile-hidden]="!mostrarListaComunidadesMobile">
+      <div class="card border-0 shadow-sm rounded-3 flex-grow-1 overflow-hidden d-flex flex-column bg-white">
+        
+        <!-- Buscador y Encabezado del Panel Izquierdo -->
+        <div class="p-3 border-bottom bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <mat-icon class="text-primary fs-6 icon-18" >nature_people</mat-icon>
+              <span class="text-noto-sans-bold text-dark fs-6">Comunidades milperas</span>
+            </div>
+            <span class="badge bg-white border text-dark font-monospace text-noto-sans-bold shadow-xs px-2 py-1 fs-7">
+              {{comunidadesFiltradas.length}} de {{comunidades.length}}
+            </span>
+          </div>
+
+          <!-- Búsqueda rápida con botón de limpiar -->
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+            <input class="text-noto-sans-regular" matInput [(ngModel)]="filtroTextoComunidad" (input)="filtrarComunidadesLocales()" placeholder="Buscar por clave o nombre...">
+            <button *ngIf="filtroTextoComunidad" mat-icon-button matSuffix (click)="filtroTextoComunidad=''; filtrarComunidadesLocales()" title="Limpiar búsqueda" class="btn-icon-dense">
+              <mat-icon class="icon-sm">close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+
+        <!-- Lista de Comunidades (Micro-Cards) -->
+        <div class="flex-grow-1 overflow-auto py-2 px-1 bg-light">
+          <div *ngIf="loading && comunidades.length === 0" class="p-4 text-center text-muted text-noto-sans-regular">
+            <mat-spinner diameter="36" class="mx-auto mb-2"></mat-spinner>
+            <span>Cargando comunidades...</span>
+          </div>
+
+          <div *ngIf="!loading && comunidadesFiltradas.length === 0" class="p-4 text-center text-muted text-noto-sans-regular">
+            <mat-icon class="fs-1 text-muted opacity-50">location_off</mat-icon>
+            <p class="m-0 small mt-2">No se encontraron comunidades con los filtros aplicados</p>
+          </div>
+
+          <div *ngFor="let com of comunidadesFiltradas"
+               class="comunidad-item cursor-pointer transition-all"
+               [class.comunidad-activa]="comunidadSeleccionada?.iCveComunidad === com.iCveComunidad"
+               [class.comunidad-inactiva]="com.bActivo === false || com.bActivo === 0"
+               (click)="seleccionarComunidad(com)">
+
+            <!-- Fila Superior: Clave, Badge SELECCIONADA y Badge Inactiva / Productores -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+              <div class="d-flex align-items-center gap-2">
+                <span class="font-monospace fw-bold small text-primary">{{com.cClaveComunidad || 'Sin Clave'}}</span>
+                <span *ngIf="comunidadSeleccionada?.iCveComunidad === com.iCveComunidad" 
+                      class="badge-comunidad-seleccionada">
+                  <mat-icon class="me-1 icon-11">check_circle</mat-icon> SELECCIONADA
+                </span>
+                <span class="badge-status-inactiva xx-small" *ngIf="com.bActivo === false || com.bActivo === 0">
+                  INACTIVA
+                </span>
+              </div>
+              <span class="badge-conteo-productores" title="Productores activos en esta comunidad">
+                <mat-icon class="style-icon-inline me-1 icon-13" >group</mat-icon>
+                {{com.nProductoresActivos || 0}} prod
+              </span>
+            </div>
+
+            <!-- Nombre de la Comunidad -->
+            <div class="community-title mt-1 text-truncate" [title]="com.cNombreComunidad">
+              {{com.cNombreComunidad}}
+            </div>
+
+            <!-- Ubicación -->
+            <div class="small text-muted text-truncate d-flex align-items-center mt-1" *ngIf="com.cDescMunicipio || com.cMunicipio">
+              <mat-icon class="text-danger me-1 style-icon-inline icon-14">place</mat-icon>
+              <span>{{com.cDescMunicipio || com.cMunicipio}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL DERECHO: Productores -->
+    <div class="col-md-8 d-flex flex-column" [class.panel-mobile-hidden]="mostrarListaComunidadesMobile">
+      <div class="card border-0 shadow-sm rounded-3 flex-grow-1 overflow-hidden d-flex flex-column bg-white">
+        <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-2">
+            <button mat-icon-button class="d-md-none text-primary" (click)="mostrarListaComunidadesMobile = true" title="Volver a lista de comunidades">
+              <mat-icon>arrow_back</mat-icon>
+            </button>
+            <div *ngIf="comunidadSeleccionada" class="d-flex align-items-center gap-2">
+              <span class="text-noto-sans-bold text-dark fs-6">
+                Productores en: <span class="text-primary">{{comunidadSeleccionada.cNombreComunidad}}</span>
+              </span>
+              <span class="badge bg-white border text-dark font-monospace text-noto-sans-bold shadow-xs px-2 py-1 fs-7">
+                {{dataSourceProductores.filteredData.length}} productores
+              </span>
+            </div>
+            <span class="text-noto-sans-bold text-muted fs-6" *ngIf="!comunidadSeleccionada">
+              Seleccione una comunidad a la izquierda
+            </span>
+          </div>
+
+          <!-- Botones de Acción Masiva y Buscador -->
+          <div class="d-flex align-items-center gap-2 flex-wrap" *ngIf="comunidadSeleccionada && dataSourceProductores.data.length > 0">
+            <button class="btn-action-primary" [disabled]="seleccion.selected.length === 0" (click)="transferirSeleccionados()">
+              <mat-icon>swap_horiz</mat-icon>
+              <span>Transferir ({{seleccion.selected.length}})</span>
+            </button>
+            
+            <div class="w-250px" >
+              <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+                <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+                <input class="text-noto-sans-regular" matInput [(ngModel)]="filtroBusquedaProductor" (keyup)="aplicarFiltroProductores()" placeholder="Buscar productor...">
+                <button *ngIf="filtroBusquedaProductor" mat-icon-button matSuffix (click)="filtroBusquedaProductor=''; aplicarFiltroProductores()" title="Limpiar búsqueda" class="btn-icon-dense">
+                  <mat-icon class="icon-sm">close</mat-icon>
+                </button>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-grow-1 overflow-auto position-relative bg-white">
+          <div *ngIf="loading" class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center bg-white bg-opacity-75 z-index-10" >
+            <mat-spinner diameter="40" color="primary"></mat-spinner>
+            <span class="mt-2 text-muted text-noto-sans-bold small">Cargando productores...</span>
+          </div>
+
+          <div *ngIf="!comunidadSeleccionada" class="h-100 d-flex flex-column justify-content-center align-items-center text-muted p-4">
+            <mat-icon class="mb-2 opacity-75 text-oro icon-56">swap_horiz</mat-icon>
+            <p class="fs-6 text-noto-sans-bold text-dark mb-1">Selecciona una comunidad</p>
+            <p class="small text-muted m-0">Elige una comunidad de la lista izquierda para consultar sus productores y gestionar transferencias.</p>
+          </div>
+
+          <div *ngIf="comunidadSeleccionada && dataSourceProductores.data.length === 0 && !loading" class="h-100 d-flex flex-column justify-content-center align-items-center text-muted p-4">
+            <mat-icon class="icon-48 mb-2 text-muted opacity-50" >person_off</mat-icon>
+            <p class="text-noto-sans-bold text-dark mb-1">Sin productores registrados</p>
+            <p class="small text-muted m-0">No hay productores asignados actualmente en esta comunidad milpera.</p>
+          </div>
+
+          <div class="table-responsive h-100" *ngIf="comunidadSeleccionada && dataSourceProductores.data.length > 0">
+            <mat-table [dataSource]="dataSourceProductores" matSort class="w-100 table-hover">
+              
+              <!-- Checkbox Column -->
+              <ng-container matColumnDef="seleccion">
+                <mat-header-cell class="w-50px justify-center" *matHeaderCellDef >
+                  <mat-checkbox (change)="$event ? masterToggle() : null"
+                                [checked]="seleccion.hasValue() && isAllSelected()"
+                                [indeterminate]="seleccion.hasValue() && !isAllSelected()"
+                                color="primary">
+                  </mat-checkbox>
+                </mat-header-cell>
+                <mat-cell class="w-50px justify-center" *matCellDef="let row" >
+                  <mat-checkbox (click)="$event.stopPropagation()"
+                                (change)="$event ? seleccion.toggle(row) : null"
+                                [checked]="seleccion.isSelected(row)"
+                                color="primary">
+                  </mat-checkbox>
+                </mat-cell>
+              </ng-container>
+
+              <!-- ID Column -->
+              <ng-container matColumnDef="iCveProductor">
+                <mat-header-cell class="w-80px" *matHeaderCellDef mat-sort-header >ID</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="font-monospace text-noto-sans-bold text-primary w-80px">{{prod.iCveProductor}}</mat-cell>
+              </ng-container>
+
+              <!-- Nombre Column -->
+              <ng-container matColumnDef="cNombreProductor">
+                <mat-header-cell *matHeaderCellDef mat-sort-header>Nombre del Productor</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="text-noto-sans-bold text-dark">{{prod.cNombreProductor}}</mat-cell>
+              </ng-container>
+
+              <!-- CURP Column -->
+              <ng-container matColumnDef="cCURP">
+                <mat-header-cell *matHeaderCellDef mat-sort-header>CURP</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="font-monospace text-noto-sans-bold">{{prod.cCURP}}</mat-cell>
+              </ng-container>
+
+              <!-- Teléfono Column -->
+              <ng-container matColumnDef="cTelefonoMovil">
+                <mat-header-cell *matHeaderCellDef mat-sort-header>Teléfono</mat-header-cell>
+                <mat-cell *matCellDef="let prod">{{prod.cTelefonoMovil || 'N/A'}}</mat-cell>
+              </ng-container>
+
+              <!-- Estado Column -->
+              <ng-container matColumnDef="bActivo">
+                <mat-header-cell class="w-100px justify-center" *matHeaderCellDef mat-sort-header >Estado</mat-header-cell>
+                <mat-cell class="w-100px justify-center" *matCellDef="let prod" >
+                  <span class="badge-status-activa xx-small" *ngIf="prod.bActivo !== false && prod.bActivo !== 0">ACTIVO</span>
+                  <span class="badge-status-inactiva xx-small" *ngIf="prod.bActivo === false || prod.bActivo === 0">INACTIVO</span>
+                </mat-cell>
+              </ng-container>
+
+              <!-- Acción Column -->
+              <ng-container matColumnDef="acciones">
+                <mat-header-cell class="w-70px justify-center" *matHeaderCellDef >Acción</mat-header-cell>
+                <mat-cell class="w-70px justify-center" *matCellDef="let prod" >
+                  <button mat-icon-button class="btn-action-edit" (click)="$event.stopPropagation(); transferirIndividual(prod)" title="Transferir a este productor">
+                    <mat-icon class="icon-sm">swap_horiz</mat-icon>
+                  </button>
+                </mat-cell>
+              </ng-container>
+
+              <mat-header-row *matHeaderRowDef="displayedColumnsProductores; sticky: true"></mat-header-row>
+              <mat-row *matRowDef="let row; columns: displayedColumnsProductores;" (click)="seleccion.toggle(row)" class="cursor-pointer"></mat-row>
+            </mat-table>
+          </div>
+        </div>
+
+        <div class="border-top bg-light" *ngIf="comunidadSeleccionada && dataSourceProductores.data.length > 0">
+          <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 50]" showFirstLastButtons></mat-paginator>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal Institucional de Transferencia de Productores -->
+<ng-template #modalTransferencia>
+  <h2 mat-dialog-title class="premium-dialog-header d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-2">
+      <mat-icon class="text-dorado-claro" >swap_horiz</mat-icon>
+      <span class="fs-6 text-noto-sans-bold text-white m-0">Transferir Productores Milperos</span>
+    </div>
+    <button mat-icon-button mat-dialog-close class="btn-action-cancel btn-action-close-dense" [disabled]="modalTransferiendo" title="Cerrar ventana">
+      <mat-icon class="icon-sm">close</mat-icon>
+    </button>
+  </h2>
+
+  <mat-dialog-content class="premium-dialog-content py-3 text-dark bg-white">
+    <!-- Resumen de transferencia -->
+    <div class="p-3 mb-3 rounded-3 banner-alerta-oro-accent" >
+      <div class="d-flex align-items-center gap-2 mb-1">
+        <mat-icon class="icon-18 text-vino">place</mat-icon>
+        <span class="small text-muted">Comunidad Origen:</span>
+        <strong class="text-dark">{{comunidadSeleccionada?.cNombreComunidad}}</strong>
+        <span class="font-monospace text-muted small">({{comunidadSeleccionada?.cClaveComunidad || 'Sin Clave'}})</span>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <mat-icon class="icon-18 text-oro" >group</mat-icon>
+        <span class="small text-muted" *ngIf="cantidadATransferir > 1">Productores seleccionados:</span>
+        <span class="small text-muted" *ngIf="cantidadATransferir === 1">Productor seleccionado:</span>
+        <strong class="text-primary" *ngIf="cantidadATransferir > 1">{{cantidadATransferir}} productores</strong>
+        <strong class="text-primary" *ngIf="cantidadATransferir === 1">{{productorIndividualNombre}}</strong>
+      </div>
+    </div>
+
+    <!-- Selección de Comunidad Destino -->
+    <div class="mb-3">
+      <label class="form-label text-noto-sans-bold small text-dark mb-1 d-flex align-items-center gap-1">
+        <mat-icon class="style-icon-inline text-primary icon-sm" >add_location_alt</mat-icon>
+        <span>Comunidad de Destino <span class="text-danger">*</span></span>
+      </label>
+      <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+        <mat-select [(ngModel)]="modalComunidadDestino" placeholder="-- Seleccione la comunidad de destino --">
+          <mat-option *ngFor="let c of comunidadesDestinoDisponibles" [value]="c.iCveComunidad">
+            {{c.cNombreComunidad}} ({{c.cClaveComunidad || 'Sin Clave'}})
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="text-muted xx-small mt-1 ps-1">Sólo se muestran comunidades asignadas al mismo técnico responsable.</div>
+    </div>
+
+    <!-- Motivo / Justificación -->
+    <div class="mb-2">
+      <label class="form-label text-noto-sans-bold small text-dark mb-1 d-flex align-items-center gap-1">
+        <mat-icon class="style-icon-inline text-secondary icon-sm" >comment</mat-icon>
+        <span>Motivo de la Transferencia <span class="text-danger">*</span></span>
+      </label>
+      <mat-form-field appearance="outline" class="w-100">
+        <textarea matInput [(ngModel)]="modalMotivo" rows="3" placeholder="Detalle la justificación del cambio (ej. reubicación de predio, reasignación comunitaria)..."></textarea>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end" class="premium-dialog-actions p-3 border-top bg-light d-flex justify-content-end gap-2">
+    <button mat-stroked-button mat-dialog-close class="btn-action-cancel" [disabled]="modalTransferiendo">
+      <mat-icon>close</mat-icon>
+      <span>Cancelar</span>
+    </button>
+    <button class="btn-action-primary" (click)="confirmarTransferencia()" [disabled]="!modalComunidadDestino || !modalMotivo.trim() || modalTransferiendo">
+      <mat-icon *ngIf="!modalTransferiendo">swap_horiz</mat-icon>
+      <mat-spinner *ngIf="modalTransferiendo" diameter="18" class="d-inline-block me-1"></mat-spinner>
+      <span>{{modalTransferiendo ? 'Transfiriendo...' : 'Confirmar Transferencia'}}</span>
+    </button>
+  </mat-dialog-actions>
+</ng-template>
+

@@ -1,0 +1,139 @@
+<div class="jcf-modulo">
+
+  <div class="jcf-banner cabecera">
+    <h1 class="jcf-titulo">Padrón de Jóvenes</h1>
+    <div class="cabecera-espacio"></div>
+    <div class="cabecera-kpis">
+      <div class="cabecera-kpi">
+        <span class="jcf-etiqueta">Jóvenes vinculados</span>
+        <span class="jcf-metrica">{{ totalVinculados | number }}</span>
+      </div>
+      <div class="cabecera-kpi">
+        <span class="jcf-etiqueta">Perfil completo</span>
+        <span class="jcf-metrica cabecera-kpi--verde">{{ totalPerfilCompleto | number }}</span>
+      </div>
+      <div class="cabecera-kpi">
+        <span class="jcf-etiqueta">Bajas en curso</span>
+        <span class="jcf-metrica cabecera-kpi--guinda">{{ totalBajasEnCurso | number }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="jcf-filtros">
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="fEntidadJov">Entidad Federativa</label>
+      <app-jcf-select id="fEntidadJov" [opciones]="entidadesList" vacio="Todas las entidades"
+                      [(ngModel)]="filtroEntidad" (cambio)="onFiltroChange()"></app-jcf-select>
+    </div>
+
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="fMunicipioJov">Municipio</label>
+      <select id="fMunicipioJov" class="jcf-select" disabled>
+        <option>Todos los municipios</option>
+      </select>
+    </div>
+
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="fBuscarJov">Buscar</label>
+      <div class="jcf-buscador">
+        <mat-icon>search</mat-icon>
+        <input id="fBuscarJov" type="text" class="jcf-input"
+               placeholder="Buscar joven, CURP o nombre del tutor"
+               [(ngModel)]="filtroBusqueda" (input)="onFiltroChange()">
+      </div>
+    </div>
+
+    <div class="filtros-acciones">
+      <button type="button" class="jcf-btn jcf-btn--ghost" (click)="limpiarFiltros()">
+        <mat-icon>filter_list_off</mat-icon>Limpiar filtros
+      </button>
+      <button type="button" class="jcf-btn jcf-btn--exportar"
+              [disabled]="!jovenesFiltrados.length" (click)="exportarExcel()">
+        <mat-icon>download</mat-icon>Exportar excel
+      </button>
+    </div>
+  </div>
+
+  <div class="jcf-card">
+    <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+
+    <div class="jcf-vacio" *ngIf="!cargando && !jovenesPaginados.length">
+      <mat-icon>groups</mat-icon>
+      <span>No hay jóvenes que coincidan con los filtros aplicados.</span>
+    </div>
+
+    <div class="jcf-tabla-wrap" *ngIf="!cargando && jovenesPaginados.length">
+      <table class="jcf-tabla">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('nombre')">
+                Joven<mat-icon>{{ iconoOrden('nombre') }}</mat-icon>
+              </button>
+            </th>
+            <th>Folio / CURP</th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('tutor')">
+                Tutor vinculado<mat-icon>{{ iconoOrden('tutor') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('entidad')">
+                Entidad<mat-icon>{{ iconoOrden('entidad') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('municipio')">
+                Municipio<mat-icon>{{ iconoOrden('municipio') }}</mat-icon>
+              </button>
+            </th>
+            <th>
+              <button type="button" class="jcf-th-orden jcf-th-orden--num" (click)="ordenar('perfilPct')">
+                Perfil<mat-icon>{{ iconoOrden('perfilPct') }}</mat-icon>
+              </button>
+            </th>
+            <th>Estatus</th>
+            <th *ngIf="esEncargada">
+              <button type="button" class="jcf-th-orden jcf-th-orden--num" (click)="ordenar('distanciaKm')">
+                Distancia a la comunidad<mat-icon>{{ iconoOrden('distanciaKm') }}</mat-icon>
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let j of jovenesPaginados; trackBy: trackPorJoven">
+            <td>{{ j.nombre }}</td>
+            <td class="jcf-mono">{{ j.folio }} · {{ j.curp }}</td>
+            <td class="jcf-fuerte">{{ j.tutor }}</td>
+            <td>{{ j.entidad }}</td>
+            <td class="jcf-tenue">{{ j.municipio }}</td>
+            <td class="jcf-num">{{ j.perfilPct }}%</td>
+            <td><span class="jcf-chip" [ngClass]="claseEstatus(j.estatus)">{{ j.estatus }}</span></td>
+            <td class="jcf-num" *ngIf="esEncargada">
+              <button *ngIf="j.distanciaDetalle" type="button" class="jcf-distancia-btn"
+                      [class.jcf-chip]="j.distanciaKm == null" [class.jcf-chip--info]="j.distanciaKm == null"
+                      title="Ver entre qué localidades se midió" (click)="verDetalleDistancia(j)">{{ j.distanciaTexto }}</button>
+              <span *ngIf="!j.distanciaDetalle" class="jcf-chip jcf-chip--neutral">{{ j.distanciaTexto }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="jcf-tabla-pie" *ngIf="!cargando && jovenesFiltrados.length">
+      <div class="paginacion">
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+                [disabled]="paginaActual === 1" (click)="anteriorPagina()">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+                [disabled]="paginaActual === totalPaginas" (click)="siguientePagina()">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+      <span>Mostrando {{ jovenesFiltrados.length | number }} de {{ jovenes.length | number }} jóvenes</span>
+    </div>
+  </div>
+
+</div>

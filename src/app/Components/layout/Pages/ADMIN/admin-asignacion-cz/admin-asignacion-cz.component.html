@@ -1,0 +1,61 @@
+<div class="asg-banner">
+  <h2 class="asg-titulo">Asignación de técnicos</h2>
+  <span class="asg-separador">|</span>
+  <span class="asg-subtitulo">Cada comunidad en revisión le llega al Coordinador de Zona de su técnico</span>
+</div>
+
+<div class="container-fluid mt-3">
+  <section class="asg-card asg-filtros">
+    <mat-form-field appearance="outline" class="dense-form-field" subscriptSizing="dynamic">
+      <mat-label>Estado</mat-label>
+      <mat-select [(ngModel)]="idEntidad" (selectionChange)="cargar()">
+        <mat-option *ngFor="let e of listaEntidades; trackBy: trackByIndice" [value]="e.iCveEntidadFederativa">{{ e.cDescEntidadFederativa }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <div class="asg-contadores" *ngIf="idEntidad && !cargando">
+      <span [class.alerta]="iTecnicosSinCZ > 0"><strong>{{ iTecnicosSinCZ }}</strong> técnicos sin CZ</span>
+      <span [class.alerta]="iComunidadesSinCZ > 0"><strong>{{ iComunidadesSinCZ }}</strong> comunidades en revisión esperando CZ</span>
+    </div>
+  </section>
+
+  <mat-progress-bar *ngIf="cargando" mode="indeterminate" class="mb-2"></mat-progress-bar>
+
+  <p class="asg-vacio" *ngIf="idEntidad && !cargando && coordinadores.length === 0">
+    Este estado no tiene usuarios activos con el rol Coordinador de Zona. Dalos de alta en Gestión de Usuarios.
+  </p>
+
+  <div class="asg-columnas" *ngIf="idEntidad && coordinadores.length > 0">
+    <section class="asg-card asg-czs" aria-label="Coordinadores de Zona">
+      <h3 class="asg-h3">Coordinadores de Zona</h3>
+      <button *ngFor="let c of coordinadores; trackBy: trackByUsuario" class="asg-cz"
+              [class.activo]="c.iCveUsuario === idCoordinador" [attr.aria-pressed]="c.iCveUsuario === idCoordinador"
+              (click)="elegirCoordinador(c.iCveUsuario)">
+        <strong>{{ c.cNombre }}</strong>
+        <span>{{ c.cUsuario }} · {{ c.iTecnicos }} técnicos</span>
+      </button>
+    </section>
+
+    <section class="asg-card asg-tecnicos" aria-label="Técnicos">
+      <div class="asg-tecnicos-cabeza">
+        <mat-form-field appearance="outline" class="dense-form-field" subscriptSizing="dynamic">
+          <mat-label>Buscar técnico o municipio</mat-label>
+          <input matInput [(ngModel)]="filtroTecnico" (ngModelChange)="filtrar()">
+        </mat-form-field>
+        <span>{{ seleccion.size }} seleccionados</span>
+        <button class="asg-btn-primario" (click)="guardar()" [disabled]="guardando || !idCoordinador">
+          <mat-icon>save</mat-icon> Guardar asignación
+        </button>
+      </div>
+      <ul class="asg-lista">
+        <li *ngFor="let t of tecnicosVisibles; trackBy: trackByTecnico" [class.ocupado]="ocupadoPorOtro(t)">
+          <mat-checkbox [checked]="seleccion.has(t.iCveTecnico)" [disabled]="ocupadoPorOtro(t)" (change)="alternar(t)">
+            {{ t.cNombreTecnico }}
+          </mat-checkbox>
+          <span class="asg-nota" *ngIf="t.cMunicipio">{{ t.cMunicipio }}</span>
+          <span class="asg-nota" *ngIf="ocupadoPorOtro(t)">Lo tiene {{ t.cNombreCZ }}</span>
+          <span class="asg-nota" *ngIf="t.iComunidadesEnRevision > 0">{{ t.iComunidadesEnRevision }} en revisión</span>
+        </li>
+      </ul>
+    </section>
+  </div>
+</div>

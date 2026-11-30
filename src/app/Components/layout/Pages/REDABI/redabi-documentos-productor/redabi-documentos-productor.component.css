@@ -1,0 +1,113 @@
+/* Estilo específico para botones de acción en documentos de productor */
+.actions-buttons-docs {
+    padding-right: 0px !important;
+    padding-left: 0px !important;
+    justify-content: center;
+}
+
+.step-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.step-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1e5b4f 0%, #002f2a 100%);
+  color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.anexo-item-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #f8fafc;
+  padding: 12px;
+  transition: all 0.2s ease;
+}
+
+.anexo-item-card:hover {
+  border-color: #1e5b4f;
+  background-color: #f1f5f9;
+}
+
+.badge-doc-estado {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 12px;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.text-guinda {
+  color: #691c32 !important;
+}
+
+.bg-guinda-light {
+  background-color: #fce8ec !important;
+  border: 1px solid #f5c2cb !important;
+}
+
+/* Encabezado Institucional Vino para Carta Sembrando Vida (WCAG AAA) */
+.card-header-carta-sv {
+  background: linear-gradient(135deg, #4d0f1c 0%, #691c32 100%) !important;
+  color: #ffffff !important;
+  border-bottom: 2px solid #e6d194 !important;
+  padding: 10px 16px !important;
+}
+
+.sv-header-icon {
+  color: #f6e05e !important; /* Dorado institucional alto contraste */
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  vertical-align: middle;
+}
+
+.sv-header-title {
+  color: #ffffff !important; /* Blanco puro sobre fondo vino */
+  font-size: 0.9375rem !important;
+  font-weight: 700 !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  letter-spacing: 0.01em;
+}
+
+.badge-psv {
+  background-color: #ffffff !important;
+  color: #691c32 !important;
+  border: 1px solid #ffffff !important;
+  font-weight: 800 !important;
+  padding: 2px 7px !important;
+  border-radius: 4px !important;
+  font-size: 10px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.sv-header-subtitle {
+  color: #f8fafc !important; /* Blanco suave nítido, nunca oscuro */
+  font-size: 0.8125rem !important;
+}
+
+.badge-sin-carta {
+  background-color: #f1f5f9 !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+  font-weight: 600 !important;
+}
+
+.xx-small {
+  font-size: 10px;
+}
+
+.icon-18 {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}

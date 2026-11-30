@@ -1,0 +1,126 @@
+<div [class.modal-overlay]="aprendiz" (click)="aprendiz && cerrarModal()">
+  <div class="jcf-modulo" [class.modal-panel]="aprendiz" (click)="$event.stopPropagation()">
+
+    <!-- Formulario de la solicitud. Sin aprendiz la ruta funciona como consulta. -->
+    <div class="jcf-card jcf-card--flotante" *ngIf="aprendiz">
+      <div class="solicitud-encabezado">
+        <div>
+          <span class="solicitud-titulo">Solicitar baja · {{ aprendiz?.nombre }}</span>
+          <span class="jcf-subtitulo">
+            Folio {{ aprendiz?.folio }} · CURP {{ aprendiz?.curp }} · tutor: usted
+          </span>
+        </div>
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm" (click)="cerrarModal()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <div class="solicitud-cuerpo">
+        <div class="jcf-campo" [class.jcf-campo--requerido]="!motivoSeleccionadoId">
+          <label class="jcf-etiqueta" for="motivoBaja">
+            Motivo de baja · catálogo de {{ motivosCat.length }} opciones *
+          </label>
+          <app-jcf-select id="motivoBaja" [opciones]="motivosCat" campoValor="iCveMotivoBaja" campoTexto="cDescMotivoBaja"
+                          [vacio]="cargandoMotivos ? 'Cargando catálogo…' : 'Seleccione un motivo'"
+                          [ngModel]="motivoSeleccionadoId" (ngModelChange)="alCambiarMotivo($event)"
+                          [disabled]="cargandoMotivos || !motivosCat.length"></app-jcf-select>
+          <span class="jcf-subtitulo">Sin texto libre: el motivo siempre viene del catálogo.</span>
+        </div>
+
+        <div class="jcf-campo" [class.jcf-campo--requerido]="!descripcion.trim()">
+          <label class="jcf-etiqueta" for="descripcionBaja">Descripción *</label>
+          <textarea id="descripcionBaja" rows="4" class="jcf-textarea" [(ngModel)]="descripcion"
+                    placeholder="Ej. Dejó de asistir a las sesiones desde el 10/07…"></textarea>
+        </div>
+
+        <div class="jcf-campo" *ngIf="requiereEvidencia" [class.jcf-campo--requerido]="!evidencia">
+          <label class="jcf-etiqueta" for="evidenciaBaja">
+            Evidencia en PDF · obligatoria para este motivo (máx. 5 MB) *
+          </label>
+          <input id="evidenciaBaja" type="file" class="jcf-input" accept="application/pdf,.pdf"
+                 (change)="alElegirEvidencia($event)">
+        </div>
+
+        <div class="jcf-campo">
+          <label class="jcf-etiqueta" for="fechaEvento">Fecha del evento</label>
+          <!-- El evento que motiva la baja ya ocurrió: sin el tope se podía capturar
+               una fecha del año siguiente y enviar la solicitud igual. -->
+          <input id="fechaEvento" type="date" class="jcf-input" [(ngModel)]="fechaEvento"
+                 [max]="fechaMaxima">
+        </div>
+      </div>
+
+      <div class="solicitud-pie">
+        <span class="jcf-subtitulo">
+          Al enviar queda <b class="jcf-fuerte">PENDIENTE</b> y la revisa el enlace de su entidad.
+        </span>
+        <div class="solicitud-acciones">
+          <button type="button" class="jcf-btn jcf-btn--ghost" (click)="cerrarModal()">Cancelar</button>
+          <button type="button" class="jcf-btn"
+                  [disabled]="enviando || !motivoSeleccionadoId || !descripcion.trim() || (requiereEvidencia && !evidencia)"
+                  (click)="enviarSolicitud()">
+            <mat-icon>send</mat-icon>Enviar solicitud
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Seguimiento de mis solicitudes -->
+    <div class="jcf-card">
+      <div class="historial-encabezado">
+        <span class="jcf-seccion-titulo">Mis solicitudes de baja</span>
+        <div class="flujo">
+          <span class="paso">Solicitada</span>
+          <mat-icon>arrow_forward</mat-icon>
+          <span class="paso">Verificada</span>
+          <mat-icon>arrow_forward</mat-icon>
+          <span class="paso">Tramitada</span>
+          <mat-icon>arrow_forward</mat-icon>
+          <span class="paso">Confirmada</span>
+          <span class="paso-nota">Devuelta regresa al técnico</span>
+        </div>
+      </div>
+
+      <div class="jcf-cargando" *ngIf="cargandoHistorial">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+
+      <div class="jcf-vacio" *ngIf="!cargandoHistorial && !misSolicitudes.length">
+        <mat-icon>assignment</mat-icon>
+        <span>Todavía no ha enviado solicitudes de baja.</span>
+      </div>
+
+      <div class="jcf-tabla-wrap" *ngIf="!cargandoHistorial && misSolicitudes.length">
+        <table class="jcf-tabla">
+          <thead>
+            <tr>
+              <th>Joven</th>
+              <th>Motivo</th>
+              <th>Solicitada</th>
+              <th>Estado</th>
+              <th>Nota / seguimiento</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let s of misSolicitudes; trackBy: trackPorSolicitud">
+              <td>{{ s.cNombreAprendiz }}</td>
+              <td>{{ s.cMotivoBaja || '—' }}</td>
+              <td>{{ s.dFechaSolicitud | date:'dd/MM/yy' }}</td>
+              <td><span class="jcf-chip" [ngClass]="claseEstado(s)">{{ estado(s) }}</span></td>
+              <td class="jcf-tenue">
+                <span *ngIf="s.cNotaEnlace" class="jcf-fuerte">{{ s.cNotaEnlace }}</span>
+                <span *ngIf="!s.cNotaEnlace">{{ s.cDescripcion || '—' }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="jcf-nota jcf-nota--alerta">
+      <mat-icon>verified</mat-icon>
+      <span>La baja queda pendiente a revisión, no se confirma por haberse solicitado.</span>
+    </div>
+
+  </div>
+</div>

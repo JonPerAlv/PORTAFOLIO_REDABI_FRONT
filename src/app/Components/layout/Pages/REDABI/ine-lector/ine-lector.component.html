@@ -1,0 +1,329 @@
+<section class="ine-lector">
+
+  <header class="cabecera">
+    <h2>Lectura del reverso de la credencial para votar</h2>
+    <p class="subtitulo">
+      Cargue o arrastre el <strong>reverso</strong> de una o varias credenciales en PDF. Se leen
+      el número de identificación de 13 dígitos y la fecha de vencimiento.
+    </p>
+  </header>
+
+  <!-- ================= Zona de subida ================= -->
+  <div
+    class="zona-subida"
+    [class.arrastrando]="arrastrando"
+    (dragover)="alArrastrar($event, true)"
+    (dragleave)="alArrastrar($event, false)"
+    (drop)="alSoltar($event)">
+
+    <p class="zona-titulo">
+      {{ modoUnico ? 'Arrastra aquí el reverso de la credencial en PDF' : 'Arrastra aquí uno o varios reversos de credencial en PDF' }}
+    </p>
+    <p class="zona-o">o</p>
+
+    <label class="boton-principal">
+      {{ modoUnico ? 'Seleccionar archivo' : 'Seleccionar archivo(s)' }}
+      <input type="file" accept="application/pdf,.pdf" [multiple]="!modoUnico"
+             (change)="alElegirArchivo($event)" hidden />
+    </label>
+
+    <p class="zona-limite">
+      Formato PDF, máximo {{ formatearTamano(configuracion.tamanoMaximoBytes) }} por archivo
+      y {{ configuracion.paginasMaximas }} páginas<ng-container *ngIf="!modoUnico">, hasta {{ maxArchivosLote }} documentos por lote</ng-container>.
+    </p>
+  </div>
+
+  <!-- ================= Aviso permanente sobre lecturas parciales ================= -->
+  <div class="nota-parcial">
+    <mat-icon aria-hidden="true">info</mat-icon>
+    <p>{{ avisoLecturaParcial }}</p>
+  </div>
+
+  <!-- ================= Avance del lote ================= -->
+  <div *ngIf="avance.total > 0" class="avance-lote" role="status" aria-live="polite">
+    <div class="avance-texto">
+      <span *ngIf="analizando" class="girador" aria-hidden="true"></span>
+      <span *ngIf="analizando">Analizando… {{ avance.analizados }} de {{ avance.total }} listos.</span>
+      <span *ngIf="!analizando" class="avance-listo">
+        Listo: {{ avance.analizados }} de {{ avance.total }} analizados,
+        {{ avance.conCredencial }} con credencial detectada<ng-container *ngIf="avance.conError > 0">, {{ avance.conError }} con error</ng-container>.
+      </span>
+    </div>
+
+    <div class="avance-barra">
+      <div class="avance-relleno"
+           [class.avance-relleno-listo]="!analizando"
+           [style.width.%]="avance.total ? (avance.analizados / avance.total) * 100 : 0"></div>
+    </div>
+  </div>
+
+  <!-- ================= Error global ================= -->
+  <div *ngIf="errorGlobal" class="mensaje-error" role="alert">
+    <strong>Aviso:</strong>
+    <p>{{ errorGlobal }}</p>
+  </div>
+
+  <!-- ================= Resultados ================= -->
+  <div *ngIf="items.length > 0" class="panel-resultados">
+
+    <div class="resultados-cabecera">
+      <h3 class="resultados-titulo">Documentos ({{ items.length }})</h3>
+      <button type="button" class="boton-limpiar" (click)="limpiarTodo()">Limpiar lista</button>
+    </div>
+
+    <div class="tabla-scroll">
+      <table class="tabla-credenciales">
+        <thead>
+          <tr>
+            <th class="col-archivo">Documento</th>
+            <th class="col-numero">Número (13 dígitos)</th>
+            <th class="col-vence">Vencimiento</th>
+            <th class="col-nombre">Nombre</th>
+            <th class="col-estado">Estado</th>
+            <th class="col-acciones"></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <ng-container *ngFor="let item of items; trackBy: trackPorItem">
+
+            <!-- Fila mientras se analiza -->
+            <tr *ngIf="item.cargando" class="fila-cargando">
+              <td class="col-archivo">
+                <span class="archivo-nombre" [title]="item.archivo.name">{{ item.archivo.name }}</span>
+              </td>
+              <td colspan="4">
+                <div class="progreso-item">
+                  <div class="progreso-barra">
+                    <div class="progreso-relleno" [style.width.%]="item.progreso"></div>
+                  </div>
+                  <span class="progreso-fase">
+                    {{ item.faseTexto }}
+                    <ng-container *ngIf="item.segundos > configuracion.duracionEstimadaSegundos">
+                      · {{ item.segundos }} s
+                    </ng-container>
+                  </span>
+                </div>
+              </td>
+              <td class="col-acciones">
+                <button type="button" class="boton-icono" (click)="quitarItem(item)" title="Quitar de la lista">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Fila de error -->
+            <tr *ngIf="!item.cargando && item.error" class="fila-error">
+              <td class="col-archivo">
+                <span class="archivo-nombre" [title]="item.archivo.name">{{ item.archivo.name }}</span>
+              </td>
+              <td colspan="4" class="celda-error">{{ item.error }}</td>
+              <td class="col-acciones">
+                <button type="button" class="boton-icono" (click)="quitarItem(item)" title="Quitar de la lista">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              </td>
+            </tr>
+
+            <!--
+              Analizado sin ninguna credencial. NO es un error: la lista vacia es un
+              resultado legitimo y hay que decirlo con esas palabras, porque lo que toca
+              hacer es distinto (revisar que el PDF traiga el reverso).
+            -->
+            <tr *ngIf="!item.cargando && !item.error && item.filas.length === 0" class="fila-vacia">
+              <td class="col-archivo">
+                <span class="archivo-nombre" [title]="item.archivo.name">{{ item.archivo.name }}</span>
+              </td>
+              <td colspan="4" class="celda-vacia">
+                No se detectó ninguna credencial. Revise que el archivo contenga el
+                <strong>reverso</strong> y que no esté borroso ni cortado.
+              </td>
+              <td class="col-acciones">
+                <button type="button" class="boton-icono" (click)="quitarItem(item)" title="Quitar de la lista">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Una fila por credencial detectada -->
+            <tr *ngFor="let fila of item.filas; trackBy: trackPorFila" class="fila-credencial">
+              <td class="col-archivo">
+                <span class="archivo-nombre" [title]="item.archivo.name">{{ item.archivo.name }}</span>
+                <span *ngIf="item.filas.length > 1" class="etiqueta-pagina">pág. {{ fila.credencial.pagina }}</span>
+              </td>
+
+              <td class="col-numero">
+                <span class="numero" [class.numero-vacio]="!fila.numero">
+                  {{ fila.numero || '—' }}
+                </span>
+              </td>
+
+              <td class="col-vence">
+                <ng-container *ngIf="fila.vencimiento; else sinVencimiento">
+                  <span class="vencimiento">{{ fila.vencimiento }}</span>
+                  <span *ngIf="fila.vencimientoDeducido" class="marca marca-estimada"
+                        title="No se leyó del documento: se dedujo de la fecha de emisión del QR suponiendo diez años de vigencia. Confírmela contra la credencial.">
+                    estimada
+                  </span>
+                  <span *ngIf="!fila.vencimientoDeducido" class="marca marca-leida">leída</span>
+                </ng-container>
+                <ng-template #sinVencimiento><span class="numero-vacio">—</span></ng-template>
+              </td>
+
+              <td class="col-nombre">
+                <span [class.numero-vacio]="!fila.nombre">{{ fila.nombre || '—' }}</span>
+              </td>
+
+              <td class="col-estado">
+                <span class="pastilla" [ngClass]="'pastilla-' + fila.estado">{{ fila.estado }}</span>
+              </td>
+
+              <td class="col-acciones">
+                <button type="button" class="boton-icono" (click)="abrirDetalle(item, fila)" title="Ver detalle">
+                  <mat-icon aria-hidden="true">visibility</mat-icon>
+                </button>
+                <button type="button" class="boton-icono" (click)="quitarItem(item)" title="Quitar de la lista">
+                  <mat-icon aria-hidden="true">close</mat-icon>
+                </button>
+              </td>
+            </tr>
+
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ================= Modal de detalle ================= -->
+  <div *ngIf="mostrarModalDetalle && filaSeleccionadaModal as fila" class="modal-fondo" (click)="cerrarDetalle()">
+    <div class="modal-caja" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+
+      <header class="modal-cabecera">
+        <h3>Detalle de la credencial</h3>
+        <button type="button" class="boton-icono" (click)="cerrarDetalle()" title="Cerrar">
+          <mat-icon aria-hidden="true">close</mat-icon>
+        </button>
+      </header>
+
+      <div class="modal-cuerpo">
+
+        <!-- Campos con su confianza y su origen -->
+        <h4 class="modal-seccion">Campos leídos</h4>
+        <table class="tabla-campos">
+          <tbody>
+            <tr>
+              <th>Número de identificación</th>
+              <td>{{ fila.credencial.campos.numero.valor || '—' }}</td>
+              <td class="col-confianza">
+                <span class="banda" [ngClass]="'banda-' + bandaConfianza(fila.credencial.campos.numero)">
+                  {{ porcentaje(fila.credencial.campos.numero.confianza) }}
+                </span>
+                <span class="origen">{{ etiquetaOrigen[fila.credencial.campos.numero.origen] }}</span>
+              </td>
+            </tr>
+            <tr>
+              <th>CIC</th>
+              <td>{{ fila.credencial.campos.cic.valor || '—' }}</td>
+              <td class="col-confianza">
+                <span class="banda" [ngClass]="'banda-' + bandaConfianza(fila.credencial.campos.cic)">
+                  {{ porcentaje(fila.credencial.campos.cic.confianza) }}
+                </span>
+                <span class="origen">{{ etiquetaOrigen[fila.credencial.campos.cic.origen] }}</span>
+              </td>
+            </tr>
+            <tr>
+              <th>Fecha de vencimiento</th>
+              <td>
+                {{ fila.credencial.campos.fechaVencimiento.valor || '—' }}
+                <span *ngIf="fila.vencimientoDeducido" class="marca marca-estimada">estimada</span>
+              </td>
+              <td class="col-confianza">
+                <span class="banda" [ngClass]="'banda-' + bandaConfianza(fila.credencial.campos.fechaVencimiento)">
+                  {{ porcentaje(fila.credencial.campos.fechaVencimiento.confianza) }}
+                </span>
+                <span class="origen">{{ etiquetaOrigen[fila.credencial.campos.fechaVencimiento.origen] }}</span>
+              </td>
+            </tr>
+            <tr>
+              <th>Nombre</th>
+              <td>{{ fila.nombre || '—' }}</td>
+              <td class="col-confianza">
+                <span class="banda" [ngClass]="'banda-' + bandaConfianza(fila.credencial.campos.nombres)">
+                  {{ porcentaje(fila.credencial.campos.nombres.confianza) }}
+                </span>
+                <span class="origen">{{ etiquetaOrigen[fila.credencial.campos.nombres.origen] }}</span>
+              </td>
+            </tr>
+            <tr>
+              <th>Fecha de nacimiento</th>
+              <td>{{ fila.credencial.campos.fechaNacimiento.valor || '—' }}</td>
+              <td class="col-confianza">
+                <span class="origen">{{ etiquetaOrigen[fila.credencial.campos.fechaNacimiento.origen] }}</span>
+              </td>
+            </tr>
+            <tr>
+              <th>Sexo</th>
+              <td>{{ fila.credencial.campos.sexo.valor || '—' }}</td>
+              <td class="col-confianza"></td>
+            </tr>
+            <tr>
+              <th>Fecha de emisión</th>
+              <td>{{ fila.credencial.campos.fechaEmision.valor || '—' }}</td>
+              <td class="col-confianza"></td>
+            </tr>
+            <tr>
+              <th>Folio</th>
+              <td>{{ fila.credencial.campos.folio.valor || '—' }}</td>
+              <td class="col-confianza"></td>
+            </tr>
+            <tr class="fila-clave">
+              <th>
+                Clave de vinculación
+                <span class="ayuda" title="Prefijo de 11 caracteres de la CURP deducido de la MRZ. Sirve para localizar al productor ya dado de alta, no sustituye a la CURP real.">?</span>
+              </th>
+              <td>{{ fila.credencial.campos.claveVinculacion.valor || '—' }}</td>
+              <td class="col-confianza"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Advertencias del backend: van antes que las verificaciones porque son
+             las que dicen qué hacer, no sólo qué pasó. -->
+        <ng-container *ngIf="fila.credencial.advertencias.length > 0">
+          <h4 class="modal-seccion">Advertencias</h4>
+          <ul class="lista-advertencias">
+            <li *ngFor="let aviso of fila.credencial.advertencias; trackBy: trackPorTexto">{{ aviso }}</li>
+          </ul>
+        </ng-container>
+
+        <!-- Verificaciones -->
+        <h4 class="modal-seccion">Verificaciones</h4>
+        <ul class="lista-verificaciones">
+          <li *ngFor="let v of fila.credencial.verificaciones; trackBy: trackPorVerificacion"
+              [ngClass]="'verificacion-' + v.resultado">
+            <mat-icon aria-hidden="true">
+              {{ v.resultado === 'Pasa' ? 'check_circle' : v.resultado === 'Falla' ? 'cancel' : 'remove_circle_outline' }}
+            </mat-icon>
+            <div>
+              <span class="verificacion-titulo">{{ etiquetaVerificacion[v.codigo] }}</span>
+              <span *ngIf="v.detalle" class="verificacion-detalle">{{ v.detalle }}</span>
+            </div>
+          </li>
+        </ul>
+
+        <!-- MRZ cruda: lo unico que permite entender un reparto de apellidos raro -->
+        <ng-container *ngIf="fila.credencial.mrz as mrz">
+          <h4 class="modal-seccion">Zona de lectura mecánica</h4>
+          <pre class="mrz-cruda">{{ mrz.linea1 }}
+{{ mrz.linea2 }}
+{{ mrz.linea3 }}</pre>
+        </ng-container>
+
+        <p *ngIf="itemSeleccionadoModal?.resultado as resultado" class="modal-duracion">
+          Analizado en {{ formatearDuracion(resultado.duracion) }}.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</section>

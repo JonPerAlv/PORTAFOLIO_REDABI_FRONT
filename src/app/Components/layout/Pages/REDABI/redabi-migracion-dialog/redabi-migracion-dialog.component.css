@@ -1,0 +1,42 @@
+.dialog-premium-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--accent-color) 100%);
+    color: white;
+    margin: -24px -24px 20px -24px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.dialog-premium-header mat-icon {
+    font-size: 28px;
+    width: 28px;
+    height: 28px;
+}
+
+.dialog-premium-header h2 {
+    margin: 0;
+    font-weight: 500;
+}
+
+.origin-tecnico-box {
+    background: rgba(var(--primary-rgb), 0.05);
+    padding: 15px;
+    border-radius: 12px;
+    border-left: 4px solid var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.origin-tecnico-box h4 {
+    margin: 0 0 5px 0;
+    color: var(--primary-color);
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.origin-tecnico-box p {
+    margin: 0;
+    font-size: 1.1em;
+    font-weight: 500;
+}

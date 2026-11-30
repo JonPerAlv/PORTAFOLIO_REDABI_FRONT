@@ -1,0 +1,924 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Rastreo y Cumplimiento Documental</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Monitoreo y auditoría de expedientes de comunidades y productores en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions d-flex align-items-center gap-2 flex-wrap">
+      <button class="btn-action-pdf" 
+              [disabled]="descargandoZip || (!filtroTecnico && !filtroEntidad)" 
+              (click)="descargarTodasLasComunidadesFiltrosZip()" 
+              [title]="(!filtroTecnico && !filtroEntidad) ? 'Seleccione un filtro de consulta para descargar el ZIP masivo' : 'Descargar paquete ZIP masivo'">
+        <mat-icon *ngIf="!descargandoZip">folder_zip</mat-icon>
+        <mat-icon *ngIf="descargandoZip" class="spin-icon">sync</mat-icon>
+        <span>{{ descargandoZip ? 'Generando ZIP...' : 'Descargar Todo (.ZIP)' }}</span>
+      </button>
+      <button class="btn-action-back" (click)="limpiarFiltros()" [disabled]="loading" title="Limpiar todos los filtros">
+        <mat-icon>filter_alt_off</mat-icon> <span>Limpiar Filtros</span>
+      </button>
+      <button class="btn-action-primary" (click)="cargarDatos()" [disabled]="loading">
+        <mat-icon>refresh</mat-icon> <span>Consultar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper animate-premium-slide-up mt-4">
+
+  <!-- Indicador visual de carga activa -->
+  <mat-progress-bar *ngIf="loading" mode="indeterminate" color="primary" class="mb-3 rounded h-6px" ></mat-progress-bar>
+
+  <!-- Tarjeta de Filtros Principales -->
+  <mat-card class="mb-3 shadow-sm border-0 rounded-card-lg bg-white">
+    <mat-card-content class="p-3">
+      <div class="row g-2 mb-2">
+        <div class="col-md-3">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">Entidad Federativa</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroEntidad" (selectionChange)="onEntidadChange()" [disabled]="bloquearFiltroEntidad">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlEntidad" placeholderLabel="Buscar entidad..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">TODAS LAS ENTIDADES</mat-option>
+              <mat-option *ngFor="let ent of filteredEntidades | async" [value]="ent.iCveEntidadFederativa">
+                {{ent.cDescEntidadFederativa}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-2">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">Zona</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroZona" (selectionChange)="onZonaChange()" [disabled]="!filtroEntidad">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlZona" placeholderLabel="Buscar zona..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">TODAS LAS ZONAS</mat-option>
+              <mat-option *ngFor="let z of filteredZonas | async" [value]="z.iCveZona">
+                {{z.cZona}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-3">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label>Técnico Asignado</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroTecnico" (selectionChange)="onTecnicoChange()" [disabled]="bloquearFiltroTecnico">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlTecnico" placeholderLabel="Buscar técnico..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">TODOS LOS TÉCNICOS</mat-option>
+              <mat-option *ngFor="let tec of filteredTecnicos | async" [value]="tec.iCveTecnico">
+                {{ tec.cNombreTecnico || (tec.cNombre + ' ' + (tec.cPrimerApellido || '')) }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-2">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">Municipio</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroMunicipio" (selectionChange)="onMunicipioChange()" [disabled]="!filtroEntidad">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlMunicipio" placeholderLabel="Buscar municipio..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">TODOS LOS MUNICIPIOS</mat-option>
+              <mat-option *ngFor="let mun of filteredMunicipios | async" [value]="mun.iCveMunicipio">
+                {{mun.cDescMunicipio}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-2">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">Expediente Completo</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroExpedienteCompleto" (selectionChange)="onExpedienteCompletoChange()">
+              <mat-option [value]="null">TODOS LOS ESTADOS</mat-option>
+              <mat-option value="SI">SI (EXPEDIENTE COMPLETO)</mat-option>
+              <mat-option value="NO">NO (INCOMPLETO)</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Fila 2: Buscadores Unificados Globales -->
+      <div class="row g-2 pt-1 border-top border-light">
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-icon matPrefix class="text-primary me-2">engineering</mat-icon>
+            <mat-label class="text-noto-sans-regular">Buscar técnico en todo el estado</mat-label>
+            <input class="text-noto-sans-bold" matInput [(ngModel)]="filtroTextoTecnicoGlobal" (input)="onTextoTecnicoGlobalChange()" placeholder="Nombre o CURP de técnico...">
+            <button *ngIf="filtroTextoTecnicoGlobal" mat-icon-button matSuffix (click)="filtroTextoTecnicoGlobal=''; onTextoTecnicoGlobalChange()" title="Limpiar búsqueda" class="btn-icon-dense">
+              <mat-icon class="icon-sm">close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-icon matPrefix class="text-primary me-2">nature_people</mat-icon>
+            <mat-label class="text-noto-sans-regular">Buscar comunidad milpera</mat-label>
+            <input class="text-noto-sans-bold" matInput [(ngModel)]="filtroTextoComunidadGlobal" (input)="onTextoComunidadGlobalChange()" placeholder="Clave, nombre de comunidad o localidad...">
+            <button *ngIf="filtroTextoComunidadGlobal" mat-icon-button matSuffix (click)="filtroTextoComunidadGlobal=''; onTextoComunidadGlobalChange()" title="Limpiar búsqueda" class="btn-icon-dense">
+              <mat-icon class="icon-sm">close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-icon matPrefix class="text-success me-2">badge</mat-icon>
+            <mat-label class="text-noto-sans-regular">Buscar productor en todas las comunidades</mat-label>
+            <input class="text-noto-sans-bold" matInput [(ngModel)]="filtroTextoProductorGlobal" (input)="onTextoProductorGlobalChange()" placeholder="Nombre de productor o CURP...">
+            <button *ngIf="filtroTextoProductorGlobal" mat-icon-button matSuffix (click)="filtroTextoProductorGlobal=''; onTextoProductorGlobalChange()" title="Limpiar búsqueda" class="btn-icon-dense">
+              <mat-icon class="icon-sm">close</mat-icon>
+            </button>
+          </mat-form-field>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Aviso informativo para Nivel Central / Administración -->
+  <div *ngIf="requiereFiltroInicial && !filtroEntidad && !filtroTecnico && comunidades.length === 0 && !loading" 
+       class="alert alert-info shadow-sm d-flex align-items-center gap-3 p-3 mb-3 animate-premium-fade-in surface-card-subtle p-3 mb-3 d-flex align-items-center gap-3" 
+       >
+    <mat-icon class="icon-28 text-primary">info</mat-icon>
+    <div>
+      <strong class="text-noto-sans-bold d-block text-vino fs-15" >Vista Nacional (Nivel Central / Administración)</strong>
+      <span class="text-noto-sans-regular text-xs text-slate" >
+        Para una navegación ágil y fluida, seleccione una <strong>Entidad Federativa</strong> o un <strong>Técnico</strong> en los filtros superiores para desplegar el rastreo documental correspondiente.
+      </span>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="alert alert-warning text-center my-3 py-4 shadow-sm animate-premium-fade-in surface-card-warning alert text-center my-3 py-4 shadow-sm animate-premium-fade-in" >
+    <div class="spinner-border text-warning mb-2 spinner-3rem" role="status" >
+      <span class="visually-hidden">Cargando...</span>
+    </div>
+    <div class="fw-bold text-dark fs-5 text-noto-sans-bold">Consultando la base de datos nacional...</div>
+    <div class="text-muted text-noto-sans-regular small">Organizando comunidades y expedientes documentales.</div>
+  </div>
+
+  <!-- KPIs Resumen de Cumplimiento -->
+  <div class="row g-2 mb-3">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm rounded-3 border-start border-4 border-success p-3 bg-white">
+        <div class="text-uppercase text-muted text-noto-sans-bold small">Cumplimiento Global</div>
+        <div class="d-flex align-items-center gap-3 mt-1">
+          <span class="fs-3 text-noto-sans-bold">{{kpiCumplimientoGlobal}}%</span>
+          <div class="progress flex-grow-1 h-8px" >
+            <div class="progress-bar bg-success" [style.width.%]="kpiCumplimientoGlobal"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm rounded-3 border-start border-4 border-primary p-3 bg-white">
+        <div class="text-uppercase text-muted text-noto-sans-bold small">Comunidades Completas</div>
+        <div class="fs-3 text-noto-sans-bold text-dark mt-1">
+          {{totalComunidadesCompletas}} <span class="fs-6 text-muted text-noto-sans-bold">/ {{filteredComunidadesTotal}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm rounded-3 border-start border-4 border-warning p-3 bg-white">
+        <div class="text-uppercase text-muted text-noto-sans-bold small">Productores Completos</div>
+        <div class="fs-3 text-noto-sans-bold text-dark mt-1">
+          {{totalProductoresCompletos}} <span class="fs-6 text-muted text-noto-sans-bold">/ {{filteredProductoresTotal}}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm rounded-3 border-start border-4 border-success p-3 bg-white h-100 d-flex flex-column justify-content-between">
+        <div class="text-uppercase text-muted text-noto-sans-bold small">Exportar Reporte</div>
+        <div class="mt-2">
+          <button class="btn-action-excel w-100 justify-content-center" (click)="exportarCSV()" [disabled]="descargando">
+            <mat-icon *ngIf="!descargando">download</mat-icon>
+            <mat-icon *ngIf="descargando" class="spin-icon">sync</mat-icon>
+            <span>{{descargando ? 'Generando CSV...' : 'Descargar Reporte (CSV)'}}</span>
+          </button>
+        </div>
+        <div class="text-muted text-center text-noto-sans-bold xx-small mt-1 text-truncate">
+          {{filteredComunidadesTotal}} comunidades · {{filteredProductoresTotal}} productores
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loader visual mientras cargan los datos -->
+  <div *ngIf="loading" class="card border-0 shadow-sm rounded-3 flex-grow-1 d-flex flex-column align-items-center justify-content-center py-5 my-3 bg-white min-h-400" >
+    <mat-spinner diameter="48" color="primary"></mat-spinner>
+    <div class="mt-3 text-noto-sans-bold text-dark fs-6">Cargando expedientes de rastreo documental...</div>
+    <div class="text-muted text-noto-sans-regular small">Organizando comunidades y validaciones documentales.</div>
+  </div>
+
+  <!-- Panel Dividido Principal (WhatsApp Style) -->
+  <div *ngIf="!loading" class="row g-3 flex-grow-1 min-h-500" >
+
+    <!-- PANEL IZQUIERDO: Lista de Comunidades -->
+    <div class="col-md-4 d-flex flex-column">
+      <div class="card border-0 shadow-sm rounded-3 flex-grow-1 overflow-hidden d-flex flex-column bg-white">
+        
+        <!-- Buscador y Filtro Rápido del Panel Izquierdo -->
+        <div class="p-3 border-bottom bg-light">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div class="d-flex align-items-center gap-2">
+              <mat-icon class="text-primary fs-6 icon-18" >nature_people</mat-icon>
+              <span class="text-noto-sans-bold text-dark fs-6">Comunidades milperas</span>
+            </div>
+            <span class="badge bg-white border text-dark font-monospace text-noto-sans-bold shadow-xs px-2 py-1 fs-7">
+              {{comunidadesFiltradas.length}} de {{comunidades.length}}
+            </span>
+          </div>
+
+          <!-- Búsqueda rápida con botón de limpiar -->
+          <div class="mb-2">
+            <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+              <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+              <input class="text-noto-sans-regular" matInput [(ngModel)]="filtroTextoComunidad" (input)="onTextoComunidadChange()" placeholder="Buscar por clave, nombre o municipio...">
+              <button *ngIf="filtroTextoComunidad" mat-icon-button matSuffix (click)="filtroTextoComunidad=''; onTextoComunidadChange()" title="Limpiar búsqueda" class="btn-icon-dense">
+                <mat-icon class="icon-sm">close</mat-icon>
+              </button>
+            </mat-form-field>
+          </div>
+
+          <!-- Filtros de Semáforo para Rol Técnico (Revisadas, Con observación, Corregidas, Listas para tarjeta) -->
+          <div *ngIf="idRol === 1" class="d-flex gap-1 flex-wrap">
+            <button class="btn-pill" [class.active]="filtroSemaforoIzquierdo === 'todas'" (click)="filtroSemaforoIzquierdo = 'todas'; aplicarFiltrosLocales()">
+              Todas
+            </button>
+            <button class="btn-pill pill-success" [class.active]="filtroSemaforoIzquierdo === 'revisadas'" (click)="filtroSemaforoIzquierdo = 'revisadas'; aplicarFiltrosLocales()" title="Comunidades revisadas y validadas">
+              Revisadas
+            </button>
+            <button class="btn-pill pill-danger" [class.active]="filtroSemaforoIzquierdo === 'observadas'" (click)="filtroSemaforoIzquierdo = 'observadas'; aplicarFiltrosLocales()" title="Comunidades con observaciones pendientes de solventar">
+              Con observación
+            </button>
+            <button class="btn-pill pill-warning" [class.active]="filtroSemaforoIzquierdo === 'corregidas'" (click)="filtroSemaforoIzquierdo = 'corregidas'; aplicarFiltrosLocales()" title="Comunidades con correcciones en espera de validación">
+              Corregidas
+            </button>
+            <button class="btn-pill pill-tarjeta" [class.active]="filtroSemaforoIzquierdo === 'listas_tarjeta'" (click)="filtroSemaforoIzquierdo = 'listas_tarjeta'; aplicarFiltrosLocales()" title="Comunidades completas elegibles para entrega de tarjetas">
+              <mat-icon class="icon-12 me-1 style-icon-inline">credit_card</mat-icon> Listas para tarjeta
+            </button>
+          </div>
+
+          <!-- Filtros de Semáforo para Administración / Nivel Central / Estatal -->
+          <div *ngIf="idRol !== 1" class="d-flex gap-1 flex-wrap">
+            <button class="btn-pill" [class.active]="filtroSemaforoIzquierdo === 'todas'" (click)="filtroSemaforoIzquierdo = 'todas'; aplicarFiltrosLocales()">
+              Todas
+            </button>
+            <button class="btn-pill pill-success" [class.active]="filtroSemaforoIzquierdo === 'validada_estatal'" (click)="filtroSemaforoIzquierdo = 'validada_estatal'; aplicarFiltrosLocales()">
+              Val. Estatal
+            </button>
+            <button class="btn-pill pill-success" [class.active]="filtroSemaforoIzquierdo === 'validada_nc'" (click)="filtroSemaforoIzquierdo = 'validada_nc'; aplicarFiltrosLocales()">
+              Val. NC
+            </button>
+            <button class="btn-pill pill-warning" [class.active]="filtroSemaforoIzquierdo === 'revision'" (click)="filtroSemaforoIzquierdo = 'revision'; aplicarFiltrosLocales()">
+              En revisión
+            </button>
+            <button class="btn-pill pill-danger" [class.active]="filtroSemaforoIzquierdo === 'pendiente'" (click)="filtroSemaforoIzquierdo = 'pendiente'; aplicarFiltrosLocales()">
+              Sin docs
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de Comunidades (Micro-Cards) -->
+        <div class="flex-grow-1 overflow-auto py-2 px-1 bg-light">
+          <div *ngIf="loading" class="p-4 text-center text-muted text-noto-sans-regular">
+            <mat-spinner diameter="36" class="mx-auto mb-2"></mat-spinner>
+            <span>Cargando comunidades...</span>
+          </div>
+
+          <div *ngIf="!loading && comunidadesFiltradas.length === 0" class="p-4 text-center text-muted text-noto-sans-regular">
+            <mat-icon class="fs-1 text-muted opacity-50">location_off</mat-icon>
+            <p class="m-0 small mt-2">No se encontraron comunidades con los filtros aplicados</p>
+          </div>
+
+          <div *ngFor="let com of comunidadesPaginadas"
+               class="comunidad-item cursor-pointer transition-all"
+               [class.comunidad-activa]="comunidadSeleccionada && comunidadSeleccionada.iCveComunidad === com.iCveComunidad"
+               [style.border-left]="(comunidadSeleccionada && comunidadSeleccionada.iCveComunidad === com.iCveComunidad) ? '8px solid #611323' : ('5px solid ' + obtenerColorSemaforo(com))"
+               (click)="seleccionarComunidad(com)">
+
+            <!-- Fila Superior: Clave, Badge Activa y Estatus Documental -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+              <div class="d-flex align-items-center gap-2">
+                <span class="semaforo-dot flex-shrink-0" [style.background-color]="obtenerColorSemaforo(com)"></span>
+                <span class="font-monospace fw-bold small text-primary">{{com.cClaveComunidad}}</span>
+                <span *ngIf="comunidadSeleccionada && comunidadSeleccionada.iCveComunidad === com.iCveComunidad" 
+                      class="badge-comunidad-seleccionada">
+                  <mat-icon class="me-1 icon-11">check_circle</mat-icon> SELECCIONADA
+                </span>
+              </div>
+              <span *ngIf="com.bComunidadCompleta" class="badge-status-completa xx-small" title="Comunidad Completa y Bloqueada">COMPLETA ✓</span>
+              <span *ngIf="!com.bComunidadCompleta" class="badge rounded-pill bg-light border text-muted font-monospace xx-small">
+                {{com.iTotalCargados || 0}}/{{com.iTotalRequeridos || 0}} docs
+              </span>
+            </div>
+
+            <!-- Nombre de la Comunidad (Limpio, sin 'COMUNIDAD:') -->
+            <div class="community-title mt-1 text-truncate" [title]="com.cNombreComunidad">
+              {{com.cNombreComunidad}}
+            </div>
+
+            <!-- Ubicación -->
+            <div class="small text-muted text-truncate d-flex align-items-center mt-1">
+              <mat-icon class="text-danger me-1 style-icon-inline icon-14">place</mat-icon>
+              <span>{{com.cEntidad || com.cDescEntidadFederativa || 'Sin Entidad'}} · {{com.cMunicipio || com.cDescMunicipio || 'Sin Municipio'}}</span>
+            </div>
+
+            <!-- Fila Inferior: Conteo de productores, dictámenes y botón de vista rápida -->
+            <div class="d-flex justify-content-between align-items-center mt-2 pt-1 border-top border-light">
+              <span class="small text-muted d-flex align-items-center gap-1">
+                <mat-icon class="text-secondary style-icon-inline icon-14">group</mat-icon>
+                <strong class="text-dark">{{com.iProductoresActivos || 0}}</strong> prod
+              </span>
+
+              <div class="d-flex align-items-center gap-1">
+                <span class="badge rounded-pill xx-small text-noto-sans-regular" [style.background-color]="esValidadoEstatal(com) ? '#e6f4ec' : '#fdf3dd'" [style.color]="obtenerColorEstatal(com)" title="Validación Nivel Estatal">
+                  Est: {{esValidadoEstatal(com) ? '✓' : '⌛'}}
+                </span>
+                <span class="badge rounded-pill xx-small text-noto-sans-regular" [style.background-color]="esValidadoNC(com) ? '#e6f4ec' : '#fdf3dd'" [style.color]="obtenerColorNC(com)" title="Validación Nivel Central (NC)">
+                  NC: {{esValidadoNC(com) ? '✓' : '⌛'}}
+                </span>
+                <button mat-icon-button class="btn-action-view ms-1 btn-icon-dense-28" (click)="$event.stopPropagation(); abrirModalDocumentos(com, false)" title="Ver documentos de la comunidad">
+                  <mat-icon class="icon-15">visibility</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Paginador de la Lista de Comunidades -->
+        <mat-paginator #paginatorComunidades [length]="comunidadesFiltradas.length" [pageSizeOptions]="[10, 20, 50, 100]" [pageSize]="10" showFirstLastButtons class="border-top bg-light dense-paginator"></mat-paginator>
+
+        <!-- Leyenda inferior de semáforo -->
+        <div class="p-2 border-top text-center small d-flex justify-content-around text-noto-sans-regular">
+          <span><span class="semaforo-dot bg-success d-inline-block"></span> Validada</span>
+          <span><span class="semaforo-dot bg-warning d-inline-block"></span> En revisión</span>
+          <span><span class="semaforo-dot bg-danger d-inline-block"></span> Sin docs</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL DERECHO: Detalle de Comunidad y Tabla de Productores -->
+    <div class="col-md-8 d-flex flex-column">
+      <div class="card border-0 shadow-sm rounded-3 flex-grow-1 overflow-hidden d-flex flex-column bg-white">
+        
+        <!-- Si NO hay comunidad seleccionada -->
+        <div *ngIf="!comunidadSeleccionada" class="flex-grow-1 d-flex flex-column align-items-center justify-content-center p-5 text-center text-muted">
+          <mat-icon class="fs-1 text-secondary icon-64" >groups</mat-icon>
+          <h3 class="fw-bold text-dark mt-3">Selecciona una Comunidad</h3>
+          <p class="small text-muted max-w-400" >Haz clic en cualquiera de las comunidades milperas del listado izquierdo para ver la información de sus productores asignados.</p>
+        </div>
+
+        <!-- Si SÍ hay comunidad seleccionada -->
+        <div *ngIf="comunidadSeleccionada" class="d-flex flex-column flex-grow-1 overflow-hidden">
+          
+          <!-- Encabezado de la Comunidad Seleccionada -->
+          <div class="p-3 border-bottom bg-white" [style.border-left]="'6px solid ' + obtenerColorSemaforo(comunidadSeleccionada)">
+            
+            <!-- Fila Superior: Datos de Comunidad y Botones de Acción -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+              <div class="flex-grow-1 min-w-0">
+                <!-- Clave y Estatus Principal -->
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                  <span class="semaforo-dot" [style.background-color]="obtenerColorSemaforo(comunidadSeleccionada)"></span>
+                  <span class="font-monospace text-noto-sans-bold text-primary fs-7">{{comunidadSeleccionada.cClaveComunidad}}</span>
+                  <span class="badge-status-completa" *ngIf="comunidadSeleccionada.bComunidadCompleta">
+                    <mat-icon class="fs-6 me-1 style-icon-inline">verified</mat-icon> COMPLETA (BLOQUEADA)
+                  </span>
+                  <span class="badge-status-pendiente" *ngIf="!comunidadSeleccionada.bComunidadCompleta">
+                    <mat-icon class="fs-6 me-1 style-icon-inline">hourglass_empty</mat-icon> EN PROGRESO
+                  </span>
+                </div>
+
+                <!-- Nombre de la Comunidad -->
+                <h2 class="m-0 fs-5 text-noto-sans-bold text-dark text-truncate" [title]="comunidadSeleccionada.cNombreComunidad">
+                  {{comunidadSeleccionada.cNombreComunidad}}
+                </h2>
+
+                <!-- Ubicación y Técnico -->
+                <div class="text-muted small d-flex align-items-center flex-wrap gap-3 mt-1 text-noto-sans-regular">
+                  <span class="d-inline-flex align-items-center">
+                    <mat-icon class="text-danger me-1 style-icon-inline">place</mat-icon>
+                    <strong class="text-dark">{{comunidadSeleccionada.cEntidad || comunidadSeleccionada.cDescEntidadFederativa || 'Sin Entidad'}}</strong>
+                    <span class="mx-1">·</span>
+                    <span>{{comunidadSeleccionada.cMunicipio || comunidadSeleccionada.cDescMunicipio || 'Sin Municipio'}}</span>
+                  </span>
+                  <span class="d-inline-flex align-items-center">
+                    <mat-icon class="text-secondary me-1 style-icon-inline">engineering</mat-icon>
+                    Técnico: <strong class="text-dark ms-1">{{comunidadSeleccionada.cNombreTecnico || 'Sin asignar'}}</strong>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Botones de Acción (Horizontales, contraste claro y elegante) -->
+              <div class="d-flex align-items-center gap-2 flex-wrap flex-shrink-0">
+                <button class="btn-action-pdf" 
+                        [disabled]="descargandoZip" 
+                        (click)="descargarExpedienteComunidadZip(comunidadSeleccionada)" 
+                        title="Descargar paquete ZIP con archivo de comunidad y carpetas por CURP de cada productor">
+                  <mat-icon *ngIf="!descargandoZip">folder_zip</mat-icon>
+                  <mat-icon *ngIf="descargandoZip" class="spin-icon">sync</mat-icon>
+                  <span>{{ descargandoZip ? 'Generando ZIP...' : 'Descargar Expediente (.ZIP)' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Barra Inferior de Métricas y Dictámenes -->
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top mt-2">
+              <div class="d-flex align-items-center gap-3 flex-wrap">
+                <!-- Documentos Avance -->
+                <div class="d-flex align-items-center gap-1 small text-noto-sans-regular">
+                  <mat-icon class="text-secondary style-icon-inline">description</mat-icon>
+                  <span class="text-muted">Documentos:</span>
+                  <strong class="text-dark fs-6" [style.color]="obtenerColorSemaforo(comunidadSeleccionada) + ' !important'">
+                    {{comunidadSeleccionada.iTotalCargados || 0}} / {{comunidadSeleccionada.iTotalRequeridos || 0}}
+                  </strong>
+                </div>
+
+                <span class="text-muted opacity-50">|</span>
+
+                <!-- Dictamen Estatal -->
+                <div class="d-flex align-items-center gap-1 small">
+                  <span class="text-muted text-noto-sans-regular">Dictamen Estatal:</span>
+                  <span class="badge rounded-pill px-2 py-1 xx-small text-noto-sans-bold"
+                        [style.background-color]="esValidadoEstatal(comunidadSeleccionada) ? '#e6f4ec' : '#fdf3dd'"
+                        [style.color]="obtenerColorEstatal(comunidadSeleccionada)"
+                        [style.border]="'1px solid ' + obtenerColorEstatal(comunidadSeleccionada)">
+                    {{esValidadoEstatal(comunidadSeleccionada) ? 'VALIDADO ✓' : 'PENDIENTE ⌛'}}
+                  </span>
+                </div>
+
+                <span class="text-muted opacity-50">|</span>
+
+                <!-- Dictamen NC -->
+                <div class="d-flex align-items-center gap-1 small">
+                  <span class="text-muted text-noto-sans-regular">Dictamen Central (NC):</span>
+                  <span class="badge rounded-pill px-2 py-1 xx-small text-noto-sans-bold"
+                        [style.background-color]="esValidadoNC(comunidadSeleccionada) ? '#e6f4ec' : '#fdf3dd'"
+                        [style.color]="obtenerColorNC(comunidadSeleccionada)"
+                        [style.border]="'1px solid ' + obtenerColorNC(comunidadSeleccionada)">
+                    {{esValidadoNC(comunidadSeleccionada) ? 'VALIDADO ✓' : 'PENDIENTE ⌛'}}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Conteo de Productores -->
+              <div class="small text-muted text-noto-sans-regular">
+                <mat-icon class="text-secondary style-icon-inline me-1">group</mat-icon>
+                <strong class="text-dark">{{productoresDeComunidad.length}}</strong> productores registrados
+              </div>
+            </div>
+          </div>
+
+          <!-- Buscador y Tabla de Productores -->
+          <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span *ngIf="comunidadSeleccionada" class="text-noto-sans-bold text-dark fs-6">
+              Productores de {{comunidadSeleccionada.cNombreComunidad}}
+              <span class="badge bg-white border text-dark font-monospace fw-bold shadow-sm px-2 py-1 ms-1">{{productoresDeComunidad.length}}</span>
+            </span>
+
+            <div class="w-100 max-w-300">
+              <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+                <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+                <input class="text-noto-sans-bold" matInput [(ngModel)]="filtroCURP" (input)="actualizarProductoresDeComunidad()" placeholder="Buscar productor o CURP...">
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- Tabla de Productores con MatSort y MatPaginator -->
+          <div class="flex-grow-1 overflow-auto p-0 position-relative tabla-productores-scroll">
+            <mat-table [dataSource]="dataSourceProductores" matSort #sortProductores="matSort" class="w-100 align-middle tabla-productores-mat">
+              
+              <!-- ID Productor -->
+              <ng-container matColumnDef="idProductor">
+                <mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold cell-center">IDENTIFICADOR</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="text-noto-sans-bold ps-3 font-monospace cell-center">
+                  {{formatIdProductor(prod)}}
+                </mat-cell>
+              </ng-container>
+
+              <!-- Nombre Productor -->
+              <ng-container matColumnDef="cNombreProductor">
+                <mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold cell-center">PRODUCTOR</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="text-noto-sans-bold cell-center">
+                  {{prod.cNombreProductor}}
+                </mat-cell>
+              </ng-container>
+
+              <!-- CURP -->
+              <ng-container matColumnDef="cCURP">
+                <mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold cell-center">CURP</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="text-noto-sans-bold cell-center">
+                  {{prod.cCURP || 'SIN CURP'}}
+                </mat-cell>
+              </ng-container>
+
+              <!-- Estado para Tarjeta (Regla de 4 colores y pendientes) -->
+              <ng-container matColumnDef="estadoTarjeta">
+                <mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold cell-center">ESTADO PARA TARJETA</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="text-noto-sans-bold cell-center">
+                  <div class="d-flex flex-column align-items-center gap-1 py-1">
+                    <span class="badge rounded-pill px-2 py-1 text-noto-sans-bold xx-small"
+                          [style.background-color]="evaluarEstadoProductor(prod).bg"
+                          [style.color]="evaluarEstadoProductor(prod).color"
+                          [style.border]="'1px solid ' + evaluarEstadoProductor(prod).color"
+                          [title]="evaluarEstadoProductor(prod).pendientes.join(', ')">
+                      <mat-icon class="icon-12 me-1 style-icon-inline" *ngIf="evaluarEstadoProductor(prod).estado === 'Completo'">check_circle</mat-icon>
+                      <mat-icon class="icon-12 me-1 style-icon-inline" *ngIf="evaluarEstadoProductor(prod).estado === 'Con observación'">error</mat-icon>
+                      <mat-icon class="icon-12 me-1 style-icon-inline" *ngIf="evaluarEstadoProductor(prod).estado === 'Corregido'">sync</mat-icon>
+                      <mat-icon class="icon-12 me-1 style-icon-inline" *ngIf="evaluarEstadoProductor(prod).estado === 'Incompleto'">hourglass_empty</mat-icon>
+                      {{ evaluarEstadoProductor(prod).estado }}
+                    </span>
+                    <span *ngIf="evaluarEstadoProductor(prod).pendientes.length > 0 && evaluarEstadoProductor(prod).estado !== 'Completo'" 
+                          class="text-muted text-center font-monospace xxx-small text-truncate max-w-140"
+                          [title]="evaluarEstadoProductor(prod).pendientes.join(', ')">
+                      {{ evaluarEstadoProductor(prod).pendientes[0] }}
+                    </span>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <!-- Documentos -->
+              <ng-container matColumnDef="progreso">
+                <mat-header-cell *matHeaderCellDef mat-sort-header class="fw-bold">DOCTOS</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="text-noto-sans-bold cell-center">
+                  <span class="badge bg-light text-dark border">
+                    {{prod.iTotalCargados || 0}} / {{prod.iTotalRequeridos || 0}}
+                  </span>
+                </mat-cell>
+              </ng-container>
+
+              <!-- Estado Validación -->
+              <ng-container matColumnDef="bExpedienteCompletoTecnico">
+                <mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold cell-center">VALIDACIÓN (ESTATAL / NC)</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="text-noto-sans-bold cell-center">
+                  <div class="d-flex gap-1 align-items-center">
+                    <span class="badge rounded-pill xx-small" [style.background-color]="esValidadoEstatal(prod) ? '#e6f4ec' : '#fdf3dd'" [style.color]="obtenerColorEstatal(prod)" title="Validación Nivel Estatal">
+                      Estatal: {{esValidadoEstatal(prod) ? '✓' : '⌛'}}
+                    </span>
+                    <span class="badge rounded-pill xx-small" [style.background-color]="esValidadoNC(prod) ? '#e6f4ec' : '#fdf3dd'" [style.color]="obtenerColorNC(prod)" title="Validación Nivel Central (NC)">
+                      NC: {{esValidadoNC(prod) ? '✓' : '⌛'}}
+                    </span>
+                  </div>
+                </mat-cell>
+              </ng-container>
+
+              <!-- Acciones -->
+              <ng-container matColumnDef="acciones">
+                <mat-header-cell *matHeaderCellDef class="text-noto-sans-bold cell-center">VER / DESCARGAR</mat-header-cell>
+                <mat-cell *matCellDef="let prod" class="pe-3 text-end cell-center">
+                  <button mat-icon-button class="btn-action-view me-1" (click)="$event.stopPropagation(); abrirModalDocumentos(prod, true)" title="Ver documentos del productor">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button class="btn-action-download" (click)="$event.stopPropagation(); descargarExpedienteProductorZip(prod)" [disabled]="descargandoZip" title="Descargar ZIP de documentos de este productor">
+                    <mat-icon>file_download</mat-icon>
+                  </button>
+                </mat-cell>
+              </ng-container>
+
+              <mat-header-row class="text-noto-sans-bold" *matHeaderRowDef="displayedColumnsProductores; sticky: true"></mat-header-row>
+              <mat-row *matRowDef="let row; columns: displayedColumnsProductores;"
+                       class="cursor-pointer"
+                       (click)="abrirModalDocumentos(row, true)"
+                       tabindex="0"
+                       (keydown.enter)="abrirModalDocumentos(row, true)"></mat-row>
+
+              <!-- Sin datos -->
+              <div class="p-4 text-center text-muted" *matNoDataRow>
+                No se encontraron productores para esta comunidad con el filtro aplicado.
+              </div>
+            </mat-table>
+          </div>
+
+          <!-- Paginador de Productores -->
+          <mat-paginator #paginatorProductores
+                         [pageSize]="10"
+                         [pageSizeOptions]="[5, 10, 25, 50, 100]"
+                         showFirstLastButtons
+                         class="border-top bg-light">
+          </mat-paginator>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #documentosDialog>
+  <div class="modal-dialog-wrapper">
+    <h2 mat-dialog-title class="premium-dialog-header d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-3">
+        <div class="premium-icon-box-small">
+          <mat-icon>{{ modalIsProductor ? 'badge' : 'nature_people' }}</mat-icon>
+        </div>
+        <div>
+          <div class="fs-6 text-noto-sans-bold m-0">{{modalTitle}}</div>
+          <div class="text-white-50 xx-small" *ngIf="modalCurpOrClave">
+            {{ modalIsProductor ? 'CURP:' : 'Clave:' }} {{modalCurpOrClave}}
+          </div>
+        </div>
+      </div>
+      <button mat-icon-button mat-dialog-close class="btn-action-cancel btn-action-close-dense" title="Cerrar ventana">
+        <mat-icon class="icon-sm">close</mat-icon>
+      </button>
+    </h2>
+
+    <div class="modal-dialog-body text-dark bg-white">
+      <div *ngIf="modalLoading" class="text-center py-5 text-dark">
+        <mat-spinner diameter="44" class="mx-auto mb-3"></mat-spinner>
+        <p class="text-dark text-noto-sans-bold fs-6">Cargando expediente digital...</p>
+        <span class="text-muted small">Consultando repositorio de documentos...</span>
+      </div>
+
+      <div *ngIf="!modalLoading">
+        <!-- Resumen de 5 Estados del Expediente -->
+        <div class="row g-2 mb-3 align-items-center">
+          <div class="col-auto">
+            <div class="kpi-mini-card">
+              <span class="kpi-mini-label">Cargados</span>
+              <span class="kpi-mini-value text-dark">{{modalDocsSubidos.length}} / {{modalTiposDoc.length}}</span>
+            </div>
+          </div>
+          <div class="col-auto">
+            <div class="kpi-mini-card border-success-subtle">
+              <span class="kpi-mini-label text-success">Validados</span>
+              <span class="kpi-mini-value text-success font-monospace">{{modalConteoValidados}}</span>
+            </div>
+          </div>
+          <div class="col-auto">
+            <div class="kpi-mini-card border-primary-subtle">
+              <span class="kpi-mini-label text-primary">En revisión</span>
+              <span class="kpi-mini-value text-primary font-monospace">{{modalConteoRevision}}</span>
+            </div>
+          </div>
+          <div class="col-auto">
+            <div class="kpi-mini-card border-danger-subtle">
+              <span class="kpi-mini-label text-danger">Con observación</span>
+              <span class="kpi-mini-value text-danger font-monospace">{{modalConteoObservados}}</span>
+            </div>
+          </div>
+          <div class="col-auto">
+            <div class="kpi-mini-card border-warning-subtle">
+              <span class="kpi-mini-label text-warning-emphasis">Corregidos</span>
+              <span class="kpi-mini-value text-warning-emphasis font-monospace">{{modalConteoCorregidos}}</span>
+            </div>
+          </div>
+          <div class="col-auto">
+            <div class="kpi-mini-card border-secondary-subtle">
+              <span class="kpi-mini-label text-muted">Faltantes</span>
+              <span class="kpi-mini-value text-muted font-monospace">{{modalConteoFaltantes}}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle text-dark m-0 modal-table-val">
+            <thead>
+              <tr class="bg-vino-header">
+                <th class="text-noto-sans-bold text-center py-2 col-w-32pct text-white">Tipo de Documento</th>
+                <th class="text-noto-sans-bold text-center py-2 col-w-26pct text-white">Archivo Digital</th>
+                <th class="text-noto-sans-bold text-center py-2 col-w-21pct header-dictamen-ee">Dictamen Estatal (EE)</th>
+                <th class="text-noto-sans-bold text-center py-2 col-w-21pct header-dictamen-nc">Dictamen Central (NC)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let tipo of modalTiposDoc">
+                <!-- Tipo de Documento con Estado de 5 Colores y Bitácora de Seguimiento -->
+                <td class="td-texto-documento">
+                  <div class="d-flex justify-content-between align-items-start gap-1">
+                    <div class="fw-bold text-dark text-xs">
+                      {{tipo.cDescTipoDocumento || tipo.cNombreTipoDocumento || tipo.cNombreDocumento || tipo.cNombreTipoDocumentoComunidad || tipo.cNombre || 'Documento Requerido'}}
+                      <span *ngIf="tipo.bObligatorio" class="text-danger fw-bold ms-1" title="Documento Obligatorio">*</span>
+                    </div>
+                  </div>
+
+                  <div class="mt-1 d-flex align-items-center gap-2 flex-wrap">
+                    <span class="badge rounded-pill px-2 py-1 text-noto-sans-bold xx-small"
+                          [style.background-color]="obtenerEstadoDoc(tipo).bg"
+                          [style.color]="obtenerEstadoDoc(tipo).color"
+                          [style.border]="'1px solid ' + obtenerEstadoDoc(tipo).color">
+                      {{ obtenerEstadoDoc(tipo).estado }}
+                    </span>
+
+                    <button *ngIf="obtenerEventosSeguimiento(tipo).length > 0"
+                            type="button" 
+                            class="btn-tracking-toggle" 
+                            (click)="toggleSeguimiento(modalIsProductor ? ('P_' + tipo.iCveTipoDocumento) : ('C_' + tipo.iCveTipoDocumentoComunidad))"
+                            title="Ver bitácora cronológica de revisiones">
+                      <mat-icon class="icon-12">{{ seguimientoAbierto[modalIsProductor ? ('P_' + tipo.iCveTipoDocumento) : ('C_' + tipo.iCveTipoDocumentoComunidad)] ? 'expand_less' : 'expand_more' }}</mat-icon>
+                      <span>Seguimiento ({{ obtenerEventosSeguimiento(tipo).length }})</span>
+                    </button>
+                  </div>
+
+                  <!-- Mensaje de observación activa si aplica -->
+                  <div *ngIf="obtenerEstadoDoc(tipo).estado === 'Observado'" class="val-reason-alert mt-2 p-2 rounded bg-danger-subtle border border-danger-subtle text-danger small">
+                    <div class="d-flex align-items-center gap-1 font-monospace fw-bold xx-small">
+                      <mat-icon class="icon-14">error_outline</mat-icon> Observación para solventar:
+                    </div>
+                    <div class="mt-1 ps-3 xx-small">{{ obtenerEstadoDoc(tipo).motivo }}</div>
+                  </div>
+
+                  <!-- Acordeón Desplegable de Seguimiento Cronológico -->
+                  <div *ngIf="seguimientoAbierto[modalIsProductor ? ('P_' + tipo.iCveTipoDocumento) : ('C_' + tipo.iCveTipoDocumentoComunidad)]" 
+                       class="tracking-timeline-box mt-2 p-2 bg-light rounded border animate-premium-fade-in">
+                    <div *ngFor="let ev of obtenerEventosSeguimiento(tipo)" class="tracking-timeline-item d-flex align-items-start gap-2 mb-2 pb-1 border-bottom border-light-subtle">
+                      <mat-icon class="icon-14 flex-shrink-0 mt-1" [style.color]="ev.color">{{ ev.icono }}</mat-icon>
+                      <div class="flex-grow-1 min-w-0">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-1">
+                          <strong class="text-dark xx-small" [style.color]="ev.color">{{ ev.titulo }}</strong>
+                          <span class="text-muted xxx-small font-monospace" *ngIf="ev.fecha">{{ ev.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+                        </div>
+                        <div class="text-muted xxx-small text-truncate" *ngIf="ev.usuario">Por: {{ ev.usuario }}</div>
+                        <div class="text-dark xx-small mt-1">{{ ev.descripcion }}</div>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Archivo Digital / PDF y Acción Ver / Subir Corrección In Situ -->
+                <td>
+                  <ng-container *ngIf="tieneDocumentoModal(tipo) as doc; else noSubido">
+                    <div class="d-flex align-items-center justify-content-between gap-2 w-100 py-1">
+                      <div class="d-flex flex-column gap-1 overflow-hidden flex-auto-min-0">
+                        <div class="d-flex align-items-center gap-2 text-truncate">
+                          <mat-icon class="text-danger flex-shrink-0 icon-sm">picture_as_pdf</mat-icon>
+                          <span class="small fw-semibold text-dark text-truncate" [title]="doc.cNombreOriginalArchivo || doc.cNombreArchivo || doc.cNombreOriginal">
+                            {{doc.cNombreOriginalArchivo || doc.cNombreArchivo || doc.cNombreOriginal}}
+                          </span>
+                        </div>
+                        <div *ngIf="doc.dFechaRegistro" class="xx-small text-muted ps-4">
+                          Subido: {{doc.dFechaRegistro | date:'dd/MM/yyyy HH:mm'}}
+                        </div>
+                      </div>
+                      <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                        <button type="button" class="btn-pill-pdf" (click)="verPdf(doc)" title="Visualizar documento PDF">
+                          <mat-icon class="icon-15">visibility</mat-icon>
+                          <span>Ver</span>
+                        </button>
+                        <button mat-icon-button class="btn-action-download btn-icon-dense-28" (click)="descargarDocumentoDirecto(doc)" title="Descargar archivo">
+                          <mat-icon class="icon-15">file_download</mat-icon>
+                        </button>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <ng-template #noSubido>
+                    <div class="text-muted small fst-italic py-1">Sin archivo digital</div>
+                  </ng-template>
+
+                  <!-- Botón de Corrección In Situ para el Rol Técnico -->
+                  <div *ngIf="idRol === 1 && (obtenerEstadoDoc(tipo).estado === 'Observado' || !tieneDocumentoModal(tipo))" class="mt-2 pt-1 border-top border-light">
+                    <input #fileInputCorreccion type="file" accept="application/pdf" hidden (change)="subirCorreccionDocumento($event, tipo, tieneDocumentoModal(tipo))">
+                    <button type="button" 
+                            class="btn-subir-correccion-dialog"
+                            (click)="fileInputCorreccion.click()"
+                            [disabled]="subiendoCorreccion && idTipoSubiendoCorreccion === (modalIsProductor ? tipo.iCveTipoDocumento : tipo.iCveTipoDocumentoComunidad)"
+                            [title]="tieneDocumentoModal(tipo) ? 'Cargar un nuevo PDF corregido para solventar la observación' : 'Cargar archivo digital PDF'">
+                      <mat-icon class="icon-14">upload_file</mat-icon>
+                      <span>{{ (subiendoCorreccion && idTipoSubiendoCorreccion === (modalIsProductor ? tipo.iCveTipoDocumento : tipo.iCveTipoDocumentoComunidad)) ? 'Subiendo PDF...' : (tieneDocumentoModal(tipo) ? 'Subir Corrección (PDF)' : 'Subir Documento (PDF)') }}</span>
+                    </button>
+                  </div>
+                </td>
+
+                <!-- Dictamen Estatal -->
+                <td class="td-estatal">
+                  <ng-container *ngIf="tieneDocumentoModal(tipo) as doc; else sinDocEstatal">
+                    <div class="val-box">
+                      <!-- Estado: VALIDADO -->
+                      <ng-container *ngIf="doc.bValidadoEstatal === true">
+                        <span class="badge-status-validado">
+                          <mat-icon>check_circle</mat-icon> Validado
+                        </span>
+                        <div *ngIf="doc.cUsuarioValidacionEstatal" class="val-audit-info">
+                          <span>Por: {{doc.cUsuarioValidacionEstatal}}</span>
+                          <span *ngIf="doc.dFechaValidacionEstatal"> · {{doc.dFechaValidacionEstatal | date:'dd/MM/yy HH:mm'}}</span>
+                        </div>
+                      </ng-container>
+
+                      <!-- Estado: NO VALIDADO -->
+                      <ng-container *ngIf="doc.bValidadoEstatal === false">
+                        <span class="badge-status-novalidado">
+                          <mat-icon>cancel</mat-icon> No Validado
+                        </span>
+                        <div class="val-reason-alert">
+                          <strong>Motivo:</strong> {{doc.cObservacionesValidacionEstatal || 'Sin motivo registrado'}}
+                        </div>
+                        <div *ngIf="doc.cUsuarioValidacionEstatal" class="val-audit-info">
+                          <span>Por: {{doc.cUsuarioValidacionEstatal}}</span>
+                          <span *ngIf="doc.dFechaValidacionEstatal"> · {{doc.dFechaValidacionEstatal | date:'dd/MM/yy HH:mm'}}</span>
+                        </div>
+                      </ng-container>
+
+                      <!-- Estado: PENDIENTE -->
+                      <ng-container *ngIf="doc.bValidadoEstatal == null">
+                        <span class="badge-status-pendiente">
+                          <mat-icon>schedule</mat-icon> Pendiente
+                        </span>
+                        <div class="text-muted xx-small mt-1 fst-italic">
+                          Sin dictamen
+                        </div>
+                      </ng-container>
+                    </div>
+                  </ng-container>
+                  <ng-template #sinDocEstatal>
+                    <div class="text-center text-muted xx-small fst-italic py-2">
+                      Sin archivo
+                    </div>
+                  </ng-template>
+                </td>
+
+                <!-- Dictamen Nivel Central (NC) -->
+                <td class="td-nc">
+                  <ng-container *ngIf="tieneDocumentoModal(tipo) as doc; else sinDocNC">
+                    <div class="val-box">
+                      <!-- Estado: VALIDADO -->
+                      <ng-container *ngIf="doc.bValidadoNC === true">
+                        <span class="badge-status-validado">
+                          <mat-icon>check_circle</mat-icon> Validado
+                        </span>
+                        <div *ngIf="doc.cUsuarioValidacionNC" class="val-audit-info">
+                          <span>Por: {{doc.cUsuarioValidacionNC}}</span>
+                          <span *ngIf="doc.dFechaValidacionNC"> · {{doc.dFechaValidacionNC | date:'dd/MM/yy HH:mm'}}</span>
+                        </div>
+                      </ng-container>
+
+                      <!-- Estado: NO VALIDADO -->
+                      <ng-container *ngIf="doc.bValidadoNC === false">
+                        <span class="badge-status-novalidado">
+                          <mat-icon>cancel</mat-icon> No Validado
+                        </span>
+                        <div class="val-reason-alert">
+                          <strong>Motivo:</strong> {{doc.cObservacionesValidacionNC || 'Sin motivo registrado'}}
+                        </div>
+                        <div *ngIf="doc.cUsuarioValidacionNC" class="val-audit-info">
+                          <span>Por: {{doc.cUsuarioValidacionNC}}</span>
+                          <span *ngIf="doc.dFechaValidacionNC"> · {{doc.dFechaValidacionNC | date:'dd/MM/yy HH:mm'}}</span>
+                        </div>
+                      </ng-container>
+
+                      <!-- Estado: PENDIENTE -->
+                      <ng-container *ngIf="doc.bValidadoNC == null">
+                        <span class="badge-status-pendiente">
+                          <mat-icon>schedule</mat-icon> Pendiente
+                        </span>
+                        <div class="text-muted xx-small mt-1 fst-italic">
+                          Sin dictamen
+                        </div>
+                      </ng-container>
+                    </div>
+                  </ng-container>
+                  <ng-template #sinDocNC>
+                    <div class="text-center text-muted xx-small fst-italic py-2">
+                      Sin archivo
+                    </div>
+                  </ng-template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer de Acciones Fijo en la Base del Modal -->
+    <div mat-dialog-actions class="modal-dialog-actions-bar">
+      <!-- Navegación entre productores (si aplica) -->
+      <div *ngIf="modalIsProductor" class="d-flex align-items-center gap-2">
+        <span class="text-muted small fw-bold">Productor:</span>
+        <button type="button" class="btn-footer-nav" (click)="retrocederAlProductorAnteriorModal()" [disabled]="!tieneProductorAnterior()" title="Cargar expediente del productor anterior">
+          <mat-icon>chevron_left</mat-icon> Anterior
+        </button>
+        <button type="button" class="btn-footer-nav" (click)="avanzarAlProductorSiguienteModal()" [disabled]="!tieneProductorSiguiente()" title="Cargar expediente del siguiente productor">
+          Siguiente <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+      <div *ngIf="!modalIsProductor" class="small text-muted fst-italic">
+        Expediente de Comunidad
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn-action-pdf" (click)="descargarArchivosModal()" [disabled]="descargandoZip">
+          <mat-icon *ngIf="!descargandoZip">folder_zip</mat-icon>
+          <mat-icon *ngIf="descargandoZip" class="spin-icon">sync</mat-icon>
+          <span>{{ descargandoZip ? 'Descargando...' : 'Descargar Expediente (.ZIP)' }}</span>
+        </button>
+        <button type="button" class="btn-action-cancel" mat-dialog-close title="Cerrar ventana">
+          <mat-icon>close</mat-icon>
+          <span>Cerrar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>

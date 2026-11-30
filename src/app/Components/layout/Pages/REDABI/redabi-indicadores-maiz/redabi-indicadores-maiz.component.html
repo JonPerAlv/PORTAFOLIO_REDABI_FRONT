@@ -1,0 +1,665 @@
+<div class="im-page">
+  <!-- Banner institucional REDMAÍZ -->
+  <div class="page-header premium-header animate-premium-fade-in">
+    <div class="header-overlay"></div>
+    <div class="header-content-wrapper">
+      <div class="header-text-group">
+        <button type="button" class="im-btn-volver" (click)="volverLista()" aria-label="Volver al listado">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <h2 class="premium-title text-noto-sans-bold">
+          <mat-icon>eco</mat-icon>
+          Indicadores Maíz
+        </h2>
+        <span class="title-separator">|</span>
+        <div class="premium-subtitle text-noto-sans-regular">
+          {{ instrumento ? (instrumento.cNombrePredio + ' · ' + instrumento.cCiclo) : 'Cargando instrumento...' }}
+        </div>
+      </div>
+      <div class="header-actions d-flex align-items-center gap-2 flex-wrap" *ngIf="instrumento">
+        <span class="im-pastilla" [class.sucio]="sucio" role="status" *ngIf="!soloLectura">
+          <mat-icon>{{ sucio ? 'edit' : 'cloud_done' }}</mat-icon>
+          {{ sucio ? 'Cambios sin guardar' : (ultimoGuardado ? 'Guardado ' + ultimoGuardado : 'Sin cambios') }}
+        </span>
+        <span class="im-pastilla">{{ etiquetaEstado }}</span>
+      </div>
+    </div>
+  </div>
+
+  <mat-progress-bar mode="indeterminate" *ngIf="cargando"></mat-progress-bar>
+
+  <div class="im-main" *ngIf="!cargando && instrumento">
+    <!-- SECCIÓN I: Datos generales -->
+    <details class="seccion" id="sec-I" [open]="seccionesAbiertas['I']" (toggle)="seccionesAbiertas['I'] = $any($event.target).open">
+      <summary>
+        <span class="num">I</span>
+        <h2>Datos generales<small>Vienen del módulo de innovación; no se editan</small></h2>
+        <span class="chip gris">Solo lectura</span>
+        <mat-icon class="icono-sec">badge</mat-icon>
+        <mat-icon class="chev">expand_more</mat-icon>
+      </summary>
+      <div class="cuerpo-sec">
+        <dl class="ficha">
+          <div><dt><mat-icon>grass</mat-icon>Módulo (nombre del predio)</dt><dd>{{ instrumento.cNombrePredio || '—' }}</dd></div>
+          <div><dt><mat-icon>tag</mat-icon>Clave MAIC</dt><dd>{{ instrumento.cClaveMAIC || '—' }}</dd></div>
+          <div><dt><mat-icon>360</mat-icon>Ciclo agrícola</dt><dd>{{ instrumento.cCiclo || '—' }}</dd></div>
+          <div><dt><mat-icon>groups</mat-icon>Comunidad</dt><dd>{{ instrumento.cNombreComunidad || '—' }}</dd></div>
+          <div><dt><mat-icon>person</mat-icon>Técnico</dt><dd>{{ instrumento.cTecnico || '—' }}</dd></div>
+          <div><dt><mat-icon>badge</mat-icon>CURP técnico</dt><dd>{{ instrumento.cCurpTecnico || '—' }}</dd></div>
+          <div><dt><mat-icon>map</mat-icon>Entidad</dt><dd>{{ instrumento.cEntidad || '—' }}</dd></div>
+          <div><dt><mat-icon>location_city</mat-icon>Municipio</dt><dd>{{ instrumento.cMunicipio || '—' }}</dd></div>
+          <div><dt><mat-icon>home</mat-icon>Localidad</dt><dd>{{ instrumento.cLocalidad || '—' }}</dd></div>
+          <div><dt><mat-icon>place</mat-icon>Ubicación del predio</dt><dd>{{ ubicacionTexto }}</dd></div>
+          <div><dt><mat-icon>real_estate_agent</mat-icon>Régimen de propiedad</dt><dd>{{ instrumento.cRegimenPropiedad || '—' }}</dd></div>
+          <div><dt><mat-icon>straighten</mat-icon>Superficie total</dt><dd>{{ instrumento.dSuperficie }} ha</dd></div>
+        </dl>
+        <div class="sig">
+          <button type="button" class="im-btn im-btn-borde" (click)="irASiguiente('I', 'II')">
+            Siguiente: II. Unidad de producción <mat-icon>arrow_downward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </details>
+
+    <!-- SECCIÓN II: Unidad de producción -->
+    <details class="seccion" id="sec-II" [open]="seccionesAbiertas['II']" (toggle)="seccionesAbiertas['II'] = $any($event.target).open">
+      <summary>
+        <span class="num">II</span>
+        <h2>Unidad de producción<small>Altitud y suelo</small></h2>
+        <span class="chip" [ngClass]="pendientesSeccion('II').length ? 'aviso ir' : 'ok'"
+              (click)="pendientesSeccion('II').length ? irAPrimerPendiente('II', $event) : null">
+          {{ pendientesSeccion('II').length ? ('Faltan ' + pendientesSeccion('II').length) : 'Completa' }}
+        </span>
+        <mat-icon class="icono-sec">compost</mat-icon>
+        <mat-icon class="chev">expand_more</mat-icon>
+      </summary>
+      <div class="cuerpo-sec">
+        <div class="campos">
+          <label class="campo" for="fld-alt">
+            <span>Altitud <span class="req">*</span></span>
+            <span class="caja con-unidad">
+              <mat-icon>landscape</mat-icon>
+              <input id="fld-alt" type="number" inputmode="decimal" step="any" min="0"
+                     [(ngModel)]="instrumento.dAltitud" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('alt') ? 'true' : null">
+              <span class="unidad">msnm</span>
+            </span>
+            <span class="error" *ngIf="errorCampo('alt')">{{ errorCampo('alt') }}</span>
+          </label>
+
+          <label class="campo" for="fld-textura">
+            <span>Textura <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>texture</mat-icon>
+              <select id="fld-textura" [(ngModel)]="instrumento.iCveTextura" (ngModelChange)="marcarCambio()"
+                      [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('textura') ? 'true' : null">
+                <option [ngValue]="null">Seleccione…</option>
+                <option *ngFor="let o of catTextura; trackBy: trackByCatalogo" [ngValue]="o.iCveCatalogo">{{ o.cDescripcion }}</option>
+              </select>
+            </span>
+            <span class="error" *ngIf="errorCampo('textura')">{{ errorCampo('textura') }}</span>
+          </label>
+
+          <label class="campo" for="fld-pendiente">
+            <span>Pendiente <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>trending_down</mat-icon>
+              <select id="fld-pendiente" [(ngModel)]="instrumento.iCvePendiente" (ngModelChange)="marcarCambio()"
+                      [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('pendiente') ? 'true' : null">
+                <option [ngValue]="null">Seleccione…</option>
+                <option *ngFor="let o of catPendiente; trackBy: trackByCatalogo" [ngValue]="o.iCveCatalogo">{{ o.cDescripcion }}</option>
+              </select>
+            </span>
+            <span class="error" *ngIf="errorCampo('pendiente')">{{ errorCampo('pendiente') }}</span>
+          </label>
+        </div>
+
+        <div class="sig">
+          <button type="button" class="im-btn im-btn-borde" (click)="irASiguiente('II', 'III')">
+            Siguiente: III. Cultivo <mat-icon>arrow_downward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </details>
+
+    <!-- SECCIÓN III: Cultivo -->
+    <details class="seccion" id="sec-III" [open]="seccionesAbiertas['III']" (toggle)="seccionesAbiertas['III'] = $any($event.target).open">
+      <summary>
+        <span class="num">III</span>
+        <h2>Cultivo<small>Siembra, semilla, prácticas y siniestro</small></h2>
+        <span class="chip" [ngClass]="pendientesSeccion('III').length ? 'aviso ir' : 'ok'"
+              (click)="pendientesSeccion('III').length ? irAPrimerPendiente('III', $event) : null">
+          {{ pendientesSeccion('III').length ? ('Faltan ' + pendientesSeccion('III').length) : 'Completa' }}
+        </span>
+        <mat-icon class="icono-sec">agriculture</mat-icon>
+        <mat-icon class="chev">expand_more</mat-icon>
+      </summary>
+      <div class="cuerpo-sec">
+        <div class="campos">
+          <label class="campo" for="fld-fSiembra">
+            <span>Fecha de siembra <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>event</mat-icon>
+              <input id="fld-fSiembra" type="date" [min]="inicioAnioIso" [max]="hoyIso"
+                     [(ngModel)]="instrumento.dFechaSiembra" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('fSiembra') ? 'true' : null">
+            </span>
+            <span class="ayuda">De este año y hasta hoy</span>
+            <span class="error" *ngIf="errorCampo('fSiembra')">{{ errorCampo('fSiembra') }}</span>
+          </label>
+
+          <label class="campo" for="fld-fCosecha">
+            <span>Fecha de cosecha <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>event</mat-icon>
+              <input id="fld-fCosecha" type="date" [min]="inicioAnioIso" [max]="hoyIso"
+                     [(ngModel)]="instrumento.dFechaCosecha" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('fCosecha') ? 'true' : null">
+            </span>
+            <span class="ayuda">De este año y hasta hoy</span>
+            <span class="error" *ngIf="errorCampo('fCosecha')">{{ errorCampo('fCosecha') }}</span>
+          </label>
+
+          <label class="campo" for="fld-semilla">
+            <span>Tipo de semilla <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>grain</mat-icon>
+              <select id="fld-semilla" [(ngModel)]="instrumento.iCveSemilla" (ngModelChange)="marcarCambio()"
+                      [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('semilla') ? 'true' : null">
+                <option [ngValue]="null">Seleccione…</option>
+                <option *ngFor="let o of catSemilla; trackBy: trackByCatalogo" [ngValue]="o.iCveCatalogo">{{ o.cDescripcion }}</option>
+              </select>
+            </span>
+            <span class="error" *ngIf="errorCampo('semilla')">{{ errorCampo('semilla') }}</span>
+          </label>
+
+          <label class="campo" for="fld-colorSem">
+            <span>Color <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>nature</mat-icon>
+              <select id="fld-colorSem" [(ngModel)]="instrumento.iCveColor" (ngModelChange)="onColorChange()"
+                      [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('colorSem') ? 'true' : null">
+                <option [ngValue]="null">Seleccione…</option>
+                <option *ngFor="let o of catColor; trackBy: trackByCatalogo" [ngValue]="o.iCveCatalogo">{{ o.cDescripcion }}</option>
+              </select>
+            </span>
+            <span class="error" *ngIf="errorCampo('colorSem')">{{ errorCampo('colorSem') }}</span>
+          </label>
+
+          <label class="campo" for="fld-colorCual" *ngIf="esColorOtro">
+            <span>¿Qué color? <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>edit_note</mat-icon>
+              <input id="fld-colorCual" type="text" [(ngModel)]="instrumento.cColorOtro" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('colorCual') ? 'true' : null">
+            </span>
+            <span class="error" *ngIf="errorCampo('colorCual')">{{ errorCampo('colorCual') }}</span>
+          </label>
+
+          <label class="campo" for="fld-variedad">
+            <span>Variedad o nombre local <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>local_florist</mat-icon>
+              <input id="fld-variedad" type="text" [(ngModel)]="instrumento.cVariedad" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('variedad') ? 'true' : null">
+            </span>
+            <span class="error" *ngIf="errorCampo('variedad')">{{ errorCampo('variedad') }}</span>
+          </label>
+
+          <label class="campo" for="fld-hidrico">
+            <span>Régimen hídrico <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>water</mat-icon>
+              <select id="fld-hidrico" [(ngModel)]="instrumento.iCveRegimenHidrico" (ngModelChange)="marcarCambio()"
+                      [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('hidrico') ? 'true' : null">
+                <option [ngValue]="null">Seleccione…</option>
+                <option *ngFor="let o of catRegimenHidrico; trackBy: trackByCatalogo" [ngValue]="o.iCveCatalogo">{{ o.cDescripcion }}</option>
+              </select>
+            </span>
+            <span class="error" *ngIf="errorCampo('hidrico')">{{ errorCampo('hidrico') }}</span>
+          </label>
+        </div>
+
+        <h3 class="subtitulo">Siniestro</h3>
+        <div class="campos">
+          <label class="campo" for="fld-pctSin">
+            <span>Superficie siniestrada <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>percent</mat-icon>
+              <select id="fld-pctSin" [(ngModel)]="instrumento.iCveSupSiniestrada" (ngModelChange)="onSupSiniestradaChange()"
+                      [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('pctSin') ? 'true' : null">
+                <option [ngValue]="null">Seleccione…</option>
+                <option *ngFor="let o of catSupSiniestrada; trackBy: trackByCatalogo" [ngValue]="o.iCveCatalogo">{{ o.cDescripcion }}</option>
+              </select>
+            </span>
+            <span class="error" *ngIf="errorCampo('pctSin')">{{ errorCampo('pctSin') }}</span>
+          </label>
+        </div>
+
+        <div class="grupo-chk">
+          <span>Tipo de siniestro</span>
+          <div class="chips-sel" [class.apagado]="esSinSiniestro">
+            <label *ngFor="let t of catTipoSiniestro; trackBy: trackByCatalogo" [class.marcado]="siniestrosSet.has(t.iCveCatalogo)">
+              <input type="checkbox" [checked]="siniestrosSet.has(t.iCveCatalogo)"
+                     [disabled]="soloLectura || esSinSiniestro"
+                     (change)="toggleSiniestro(t.iCveCatalogo, $any($event.target).checked)">
+              {{ t.cDescripcion }}
+            </label>
+          </div>
+        </div>
+
+        <div class="campos" *ngIf="esSiniestroOtro">
+          <label class="campo" for="fld-sinCual">
+            <span>¿Qué otro siniestro? <span class="req">*</span></span>
+            <span class="caja">
+              <mat-icon>edit_note</mat-icon>
+              <input id="fld-sinCual" type="text" [(ngModel)]="instrumento.cSiniestroOtro" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('sinCual') ? 'true' : null">
+            </span>
+            <span class="error" *ngIf="errorCampo('sinCual')">{{ errorCampo('sinCual') }}</span>
+          </label>
+        </div>
+
+        <div class="sig">
+          <button type="button" class="im-btn im-btn-borde" (click)="irASiguiente('III', 'IV')">
+            Siguiente: IV. Reporte de gastos por etapa <mat-icon>arrow_downward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </details>
+
+    <!-- SECCIÓN IV: Reporte de gastos por etapa -->
+    <details class="seccion" id="sec-IV" [open]="seccionesAbiertas['IV']" (toggle)="seccionesAbiertas['IV'] = $any($event.target).open">
+      <summary>
+        <span class="num">IV</span>
+        <h2>Reporte de gastos por etapa<small>Gasto por etapa y actividades realizadas</small></h2>
+        <span class="chip" [ngClass]="pendientesSeccion('IV').length ? 'aviso ir' : 'ok'"
+              (click)="pendientesSeccion('IV').length ? irAPrimerPendiente('IV', $event) : null">
+          {{ pendientesSeccion('IV').length ? ('Faltan ' + pendientesSeccion('IV').length) : 'Completa' }}
+        </span>
+        <mat-icon class="icono-sec">grass</mat-icon>
+        <mat-icon class="chev">expand_more</mat-icon>
+      </summary>
+      <div class="cuerpo-sec cuerpo-etapas">
+        <div class="herr-etapas">
+          <button type="button" class="im-btn im-btn-borde im-btn-chico" (click)="desplegarTodasEtapas(true)">
+            <mat-icon>unfold_more</mat-icon> Desplegar todas
+          </button>
+          <button type="button" class="im-btn im-btn-borde im-btn-chico" (click)="desplegarTodasEtapas(false)">
+            <mat-icon>unfold_less</mat-icon> Plegar todas
+          </button>
+        </div>
+
+        <div class="etapas">
+          <details class="etapa" *ngFor="let e of etapas; let idx = index; trackBy: trackByEtapa"
+                   [style.--c]="e.cColorFondo"
+                   [open]="!!etapasAbiertas[e.iCveEtapa]"
+                   (toggle)="etapasAbiertas[e.iCveEtapa] = $any($event.target).open">
+            <summary class="etapa-enc">
+              <span class="color-etapa" [style.background]="e.cColorFondo" [style.color]="e.cColorTexto">
+                <mat-icon>payments</mat-icon>
+              </span>
+              <h3>{{ idx + 1 }}. {{ e.cNombre }} <small>{{ resumenEtapa(e) }}</small></h3>
+              <mat-icon class="chev">expand_more</mat-icon>
+            </summary>
+
+            <div class="etapa-cuerpo">
+              <div class="gasto">
+                <label class="campo" [attr.for]="'fld-g-' + e.iCveEtapa">
+                  <span>Gasto de la etapa <span class="req">*</span></span>
+                  <span class="caja con-unidad">
+                    <mat-icon>price_check</mat-icon>
+                    <input [id]="'fld-g-' + e.iCveEtapa" type="number" inputmode="decimal" step="any" min="0"
+                           [(ngModel)]="gastosMap[e.iCveEtapa]" (ngModelChange)="onGastoChange(e)"
+                           [disabled]="soloLectura" [attr.aria-invalid]="errorGastoEtapa(e) ? 'true' : null">
+                    <span class="unidad">$/ha</span>
+                  </span>
+                  <span class="ayuda">Escriba 0 si no hubo gasto</span>
+                  <span class="error" *ngIf="errorGastoEtapa(e)">{{ errorGastoEtapa(e) }}</span>
+                </label>
+              </div>
+
+              <div class="grupo-chk" *ngIf="e.bPideFuerza">
+                <span>Fuerza de trabajo</span>
+                <div class="chips-sel">
+                  <label *ngFor="let f of catFuerza; trackBy: trackByCatalogo" [class.marcado]="fuerzasMap[e.iCveEtapa]?.has(f.iCveCatalogo)">
+                    <input type="checkbox" [checked]="fuerzasMap[e.iCveEtapa]?.has(f.iCveCatalogo)"
+                           [disabled]="soloLectura"
+                           (change)="toggleFuerza(e.iCveEtapa, f.iCveCatalogo, $any($event.target).checked)">
+                    {{ f.cDescripcion }}
+                  </label>
+                </div>
+              </div>
+
+              <div class="grupo-chk">
+                <span>{{ e.cEtiquetaActividades || 'Actividades' }}</span>
+                <div class="chips-sel">
+                  <label *ngFor="let a of actividadesPorEtapa[e.iCveEtapa]; trackBy: trackByActividad" [class.marcado]="actividadesSet.has(a.iCveActividad)">
+                    <input type="checkbox" [checked]="actividadesSet.has(a.iCveActividad)"
+                           [disabled]="soloLectura"
+                           (change)="toggleActividad(e.iCveEtapa, a.iCveActividad, $any($event.target).checked)">
+                    {{ a.cDescripcion }}
+                  </label>
+                </div>
+              </div>
+
+              <!-- Campos condicionales de Riego (etapa 6) -->
+              <div class="campos" *ngIf="e.cClave === 'riego' || e.iCveEtapa === 6">
+                <label class="campo" for="fld-metodoR">
+                  <span>Método de riego <span class="req">*</span></span>
+                  <span class="caja">
+                    <mat-icon>water_drop</mat-icon>
+                    <select id="fld-metodoR" [(ngModel)]="instrumento.iCveMetodoRiego" (ngModelChange)="marcarCambio()"
+                            [disabled]="soloLectura || !tieneGastoRiego" [attr.aria-invalid]="errorCampo('metodoR') ? 'true' : null">
+                      <option [ngValue]="null">Seleccione…</option>
+                      <option *ngFor="let o of catMetodoRiego; trackBy: trackByCatalogo" [ngValue]="o.iCveCatalogo">{{ o.cDescripcion }}</option>
+                    </select>
+                  </span>
+                  <span class="ayuda">Se activa con gasto mayor a 0</span>
+                  <span class="error" *ngIf="errorCampo('metodoR')">{{ errorCampo('metodoR') }}</span>
+                </label>
+
+                <label class="campo" for="fld-fuenteR">
+                  <span>Fuente de agua <span class="req">*</span></span>
+                  <span class="caja">
+                    <mat-icon>water</mat-icon>
+                    <select id="fld-fuenteR" [(ngModel)]="instrumento.iCveFuenteAgua" (ngModelChange)="onFuenteAguaChange()"
+                            [disabled]="soloLectura || !tieneGastoRiego" [attr.aria-invalid]="errorCampo('fuenteR') ? 'true' : null">
+                      <option [ngValue]="null">Seleccione…</option>
+                      <option *ngFor="let o of catFuenteAgua; trackBy: trackByCatalogo" [ngValue]="o.iCveCatalogo">{{ o.cDescripcion }}</option>
+                    </select>
+                  </span>
+                  <span class="ayuda">Se activa con gasto mayor a 0</span>
+                  <span class="error" *ngIf="errorCampo('fuenteR')">{{ errorCampo('fuenteR') }}</span>
+                </label>
+
+                <label class="campo" for="fld-fuenteCual" *ngIf="esFuenteOtra">
+                  <span>¿Cuál fuente? <span class="req">*</span></span>
+                  <span class="caja">
+                    <mat-icon>edit_note</mat-icon>
+                    <input id="fld-fuenteCual" type="text" [(ngModel)]="instrumento.cFuenteOtra" (ngModelChange)="marcarCambio()"
+                           [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('fuenteCual') ? 'true' : null">
+                  </span>
+                  <span class="error" *ngIf="errorCampo('fuenteCual')">{{ errorCampo('fuenteCual') }}</span>
+                </label>
+              </div>
+
+              <!-- Campo ¿Cuál? cuando marca Otra actividad / Otros costos -->
+              <div class="campos" *ngIf="etapaPideCual(e.iCveEtapa)">
+                <label class="campo" [attr.for]="'fld-o-' + e.iCveEtapa">
+                  <span>¿Cuál actividad o concepto? <span class="req">*</span></span>
+                  <span class="caja">
+                    <mat-icon>edit_note</mat-icon>
+                    <input [id]="'fld-o-' + e.iCveEtapa" type="text" [(ngModel)]="otraActMap[e.iCveEtapa]" (ngModelChange)="marcarCambio()"
+                           [disabled]="soloLectura" [attr.aria-invalid]="errorOtraEtapa(e) ? 'true' : null">
+                  </span>
+                  <span class="error" *ngIf="errorOtraEtapa(e)">{{ errorOtraEtapa(e) }}</span>
+                </label>
+              </div>
+            </div>
+          </details>
+
+          <div class="total-prod">
+            <span>Inversión total de la producción</span>
+            <strong>{{ formatearDinero(inversionTotal) }}</strong>
+          </div>
+        </div>
+
+        <div class="sig">
+          <button type="button" class="im-btn im-btn-borde" (click)="irASiguiente('IV', 'V')">
+            Siguiente: V. Indicadores de rentabilidad <mat-icon>arrow_downward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </details>
+
+    <!-- SECCIÓN V: Indicadores de rentabilidad -->
+    <details class="seccion" id="sec-V" [open]="seccionesAbiertas['V']" (toggle)="seccionesAbiertas['V'] = $any($event.target).open">
+      <summary>
+        <span class="num">V</span>
+        <h2>Indicadores de rentabilidad<small>Superficie cosechada y rendimiento</small></h2>
+        <span class="chip" [ngClass]="pendientesSeccion('V').length ? 'aviso ir' : 'ok'"
+              (click)="pendientesSeccion('V').length ? irAPrimerPendiente('V', $event) : null">
+          {{ pendientesSeccion('V').length ? ('Faltan ' + pendientesSeccion('V').length) : 'Completa' }}
+        </span>
+        <mat-icon class="icono-sec">trending_up</mat-icon>
+        <mat-icon class="chev">expand_more</mat-icon>
+      </summary>
+      <div class="cuerpo-sec">
+        <div class="campos">
+          <label class="campo" for="fld-supCos">
+            <span>Superficie cosechada <span class="req">*</span></span>
+            <span class="caja con-unidad">
+              <mat-icon>texture</mat-icon>
+              <input id="fld-supCos" type="number" inputmode="decimal" step="any" min="0"
+                     [(ngModel)]="instrumento.dSuperficieCosechada" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('supCos') ? 'true' : null">
+              <span class="unidad">ha</span>
+            </span>
+            <span class="error" *ngIf="errorCampo('supCos')">{{ errorCampo('supCos') }}</span>
+          </label>
+
+          <label class="campo" for="fld-rend">
+            <span>Rendimiento obtenido o estimado <span class="req">*</span></span>
+            <span class="caja con-unidad">
+              <mat-icon>analytics</mat-icon>
+              <input id="fld-rend" type="number" inputmode="decimal" step="any" min="0"
+                     [(ngModel)]="instrumento.dRendimientoKgHa" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('rend') ? 'true' : null">
+              <span class="unidad">kg/ha</span>
+            </span>
+            <span class="error" *ngIf="errorCampo('rend')">{{ errorCampo('rend') }}</span>
+            <span class="aviso-inline" *ngIf="!errorCampo('rend') && avisoRendimientoAlto">{{ avisoRendimientoAlto }}</span>
+          </label>
+
+          <label class="campo calc">
+            <span>Producción estimada</span>
+            <span class="caja con-unidad">
+              <mat-icon>scale</mat-icon>
+              <input type="text" readonly tabindex="-1" [value]="produccionEstimada != null ? produccionEstimada.toFixed(2) : ''">
+              <span class="unidad">t</span>
+            </span>
+            <span class="ayuda">Superficie cosechada × rendimiento</span>
+          </label>
+
+          <label class="campo calc">
+            <span>Costo total</span>
+            <span class="caja con-unidad">
+              <mat-icon>paid</mat-icon>
+              <input type="text" readonly tabindex="-1" [value]="inversionTotal ? inversionTotal.toLocaleString('es-MX', { minimumFractionDigits: 2 }) : ''">
+              <span class="unidad">$/ha</span>
+            </span>
+            <span class="ayuda">Suma de los gastos de la sección IV</span>
+          </label>
+        </div>
+
+        <div class="sig">
+          <button type="button" class="im-btn im-btn-borde" (click)="irASiguiente('V', 'VI')">
+            Siguiente: VI. Destino de la producción <mat-icon>arrow_downward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </details>
+
+    <!-- SECCIÓN VI: Destino de la producción -->
+    <details class="seccion" id="sec-VI" [open]="seccionesAbiertas['VI']" (toggle)="seccionesAbiertas['VI'] = $any($event.target).open">
+      <summary>
+        <span class="num">VI</span>
+        <h2>Destino de la producción<small>Autoconsumo, intercambio y venta</small></h2>
+        <span class="chip" [ngClass]="pendientesSeccion('VI').length ? 'aviso ir' : 'ok'"
+              (click)="pendientesSeccion('VI').length ? irAPrimerPendiente('VI', $event) : null">
+          {{ pendientesSeccion('VI').length ? ('Faltan ' + pendientesSeccion('VI').length) : 'Completa' }}
+        </span>
+        <mat-icon class="icono-sec">alt_route</mat-icon>
+        <mat-icon class="chev">expand_more</mat-icon>
+      </summary>
+      <div class="cuerpo-sec">
+        <div class="campos">
+          <label class="campo" for="fld-pAuto">
+            <span>Autoconsumo</span>
+            <span class="caja con-unidad">
+              <mat-icon>percent</mat-icon>
+              <input id="fld-pAuto" type="number" inputmode="numeric" step="1" min="0" max="100"
+                     [(ngModel)]="instrumento.iPctAutoconsumo" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('pAuto') ? 'true' : null">
+              <span class="unidad">%</span>
+            </span>
+            <span class="error" *ngIf="errorCampo('pAuto')">{{ errorCampo('pAuto') }}</span>
+          </label>
+
+          <label class="campo" for="fld-pInter">
+            <span>Intercambio</span>
+            <span class="caja con-unidad">
+              <mat-icon>percent</mat-icon>
+              <input id="fld-pInter" type="number" inputmode="numeric" step="1" min="0" max="100"
+                     [(ngModel)]="instrumento.iPctIntercambio" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('pInter') ? 'true' : null">
+              <span class="unidad">%</span>
+            </span>
+            <span class="error" *ngIf="errorCampo('pInter')">{{ errorCampo('pInter') }}</span>
+          </label>
+
+          <label class="campo" for="fld-pVenta">
+            <span>Venta</span>
+            <span class="caja con-unidad">
+              <mat-icon>percent</mat-icon>
+              <input id="fld-pVenta" type="number" inputmode="numeric" step="1" min="0" max="100"
+                     [(ngModel)]="instrumento.iPctVenta" (ngModelChange)="onVentaChange()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('pVenta') ? 'true' : null">
+              <span class="unidad">%</span>
+            </span>
+            <span class="error" *ngIf="errorCampo('pVenta')">{{ errorCampo('pVenta') }}</span>
+          </label>
+
+          <label class="campo" for="fld-precio">
+            <span>Precio de venta o valor estimado <span class="req">*</span></span>
+            <span class="caja con-unidad">
+              <mat-icon>request_page</mat-icon>
+              <input id="fld-precio" type="number" inputmode="decimal" step="any" min="0"
+                     [(ngModel)]="instrumento.dPrecioVentaKg" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura || !tieneVenta" [attr.aria-invalid]="errorCampo('precio') ? 'true' : null">
+              <span class="unidad">$/kg</span>
+            </span>
+            <span class="ayuda">Se activa con un porcentaje de venta</span>
+            <span class="error" *ngIf="errorCampo('precio')">{{ errorCampo('precio') }}</span>
+          </label>
+        </div>
+
+        <div class="reparto">
+          <div class="reparto-enc">
+            <strong>Reparto de la producción</strong>
+            <span class="chip" [ngClass]="sumaDestinos === 100 ? 'ok' : 'aviso'">
+              {{ sumaDestinos === 100 ? 'Suma 100%' : (sumaDestinos > 100 ? ('Suma ' + sumaDestinos + '% · sobra ' + (sumaDestinos - 100) + '%') : ('Suma ' + sumaDestinos + '% · faltan ' + (100 - sumaDestinos) + '%')) }}
+            </span>
+          </div>
+          <div class="barra-pct">
+            <span *ngIf="(instrumento.iPctAutoconsumo || 0) > 0" [style.width.%]="instrumento.iPctAutoconsumo" style="background:#611323"></span>
+            <span *ngIf="(instrumento.iPctIntercambio || 0) > 0" [style.width.%]="instrumento.iPctIntercambio" style="background:#a57f2c"></span>
+            <span *ngIf="(instrumento.iPctVenta || 0) > 0" [style.width.%]="instrumento.iPctVenta" style="background:#1e5b4f"></span>
+          </div>
+          <div class="leyenda-pct">
+            <span *ngIf="(instrumento.iPctAutoconsumo || 0) > 0"><i style="background:#611323"></i>Autoconsumo · {{ instrumento.iPctAutoconsumo }}%</span>
+            <span *ngIf="(instrumento.iPctIntercambio || 0) > 0"><i style="background:#a57f2c"></i>Intercambio · {{ instrumento.iPctIntercambio }}%</span>
+            <span *ngIf="(instrumento.iPctVenta || 0) > 0"><i style="background:#1e5b4f"></i>Venta · {{ instrumento.iPctVenta }}%</span>
+            <span *ngIf="sumaDestinos === 0">Sin destinos con porcentaje.</span>
+          </div>
+        </div>
+
+        <div class="campos">
+          <label class="campo" for="fld-otrosIng">
+            <span>Ingresos por otros productos</span>
+            <span class="caja con-unidad">
+              <mat-icon>request_page</mat-icon>
+              <input id="fld-otrosIng" type="number" inputmode="decimal" step="any" min="0"
+                     [(ngModel)]="instrumento.dOtrosIngresos" (ngModelChange)="marcarCambio()"
+                     [disabled]="soloLectura" [attr.aria-invalid]="errorCampo('otrosIng') ? 'true' : null">
+              <span class="unidad">$</span>
+            </span>
+            <span class="error" *ngIf="errorCampo('otrosIng')">{{ errorCampo('otrosIng') }}</span>
+          </label>
+        </div>
+
+        <div class="sig">
+          <button type="button" class="im-btn im-btn-borde" (click)="irASiguiente('VI', 'VII')">
+            Siguiente: VII. Foto de mazorcas <mat-icon>arrow_downward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </details>
+
+    <!-- SECCIÓN VII: Foto de mazorcas (#138) -->
+    <details class="seccion" id="sec-VII" [open]="seccionesAbiertas['VII']" (toggle)="seccionesAbiertas['VII'] = $any($event.target).open">
+      <summary>
+        <span class="num">VII</span>
+        <h2>Foto de mazorcas<small>Cinco mazorcas con regla y etiqueta</small></h2>
+        <span class="chip" [ngClass]="pendientesSeccion('VII').length ? 'aviso ir' : 'ok'"
+              (click)="pendientesSeccion('VII').length ? irAPrimerPendiente('VII', $event) : null">
+          {{ pendientesSeccion('VII').length ? 'Falta 1' : 'Completa' }}
+        </span>
+        <mat-icon class="icono-sec">photo_camera</mat-icon>
+        <mat-icon class="chev">expand_more</mat-icon>
+      </summary>
+      <div class="cuerpo-sec">
+        <ol class="foto-req">
+          <li *ngFor="let r of requisitosFoto">{{ r }}</li>
+        </ol>
+
+        <figure class="foto-ejemplo">
+          <img src="assets/images/ejemplo-foto-mazorcas.jpg" alt="Ejemplo de foto correcta de cinco mazorcas">
+          <figcaption>Ejemplo de foto correcta</figcaption>
+        </figure>
+
+        <div class="etiqueta-muestra">
+          <strong>Su etiqueta debe decir:</strong> {{ textoEtiquetaFoto }}
+        </div>
+
+        <div class="campo">
+          <span>Foto de las mazorcas <span class="req">*</span></span>
+          <input #inputFoto type="file" accept="image/*" capture="environment" hidden (change)="onArchivoFotoSeleccionado($event)">
+          <div class="foto-caja">
+            <button id="btnFotoIm" type="button" class="im-btn im-btn-primario"
+                    [disabled]="soloLectura || subiendoFoto" (click)="clicBotonFoto()">
+              <mat-icon>photo_camera</mat-icon>
+              <span>{{ instrumento.cFileIdFoto ? 'Cambiar la foto' : 'Ver cómo tomarla y subir' }}</span>
+            </button>
+            <button type="button" class="im-btn im-btn-borde" *ngIf="errorFotoRed && archivoPendienteReintento" (click)="reintentarSubidaFoto()">
+              <mat-icon>refresh</mat-icon> Reintentar subida
+            </button>
+          </div>
+
+          <div class="foto-progreso" *ngIf="subiendoFoto">
+            <mat-progress-bar mode="determinate" [value]="progresoFoto"></mat-progress-bar>
+            <small>Subiendo fotografía... {{ progresoFoto }}%</small>
+          </div>
+
+          <span class="error" *ngIf="errorFotoRed">{{ errorFotoRed }}</span>
+          <img class="foto-vista" *ngIf="fotoPreviewUrl" [src]="fotoPreviewUrl" alt="Foto cargada de las mazorcas">
+          <span class="ayuda">Una sola foto, tomada con el celular o elegida de la galería.</span>
+          <span class="error" *ngIf="errorCampo('foto')">{{ errorCampo('foto') }}</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- Barra fija inferior -->
+    <div class="barra-fija">
+      <div class="avance">
+        <span *ngIf="instrumento.bFinalizado"><strong>Instrumento finalizado</strong></span>
+        <span *ngIf="!instrumento.bFinalizado"><strong>{{ seccionesCompletas }} de 6</strong> secciones completas</span>
+        <div class="avance-barra">
+          <span [style.width.%]="(seccionesCompletas / 6) * 100"></span>
+        </div>
+      </div>
+      <div class="botones" *ngIf="instrumento.bPuedeEditar && instrumento.bCicloVigente">
+        <button type="button" class="im-btn im-btn-borde" [disabled]="!instrumento.bFinalizado" (click)="reabrirParaEdicion()">
+          <mat-icon>edit_note</mat-icon> Editar
+        </button>
+        <button type="button" class="im-btn im-btn-primario" [disabled]="soloLectura || guardando" (click)="guardar()">
+          <mat-icon>save</mat-icon> {{ guardando ? 'Guardando...' : 'Guardar' }}
+        </button>
+        <button type="button" class="im-btn im-btn-verde" [disabled]="soloLectura || finalizando || guardando" (click)="iniciarFinalizar()">
+          <mat-icon>check_circle</mat-icon> {{ finalizando ? 'Finalizando...' : 'Finalizar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

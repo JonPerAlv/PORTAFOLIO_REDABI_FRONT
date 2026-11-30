@@ -1,0 +1,128 @@
+/* Perfil del Joven (Anexo B). Lo compartido vive en assets/styles/jcf.css */
+
+/* Arranca debajo de la barra superior (64px, layout-sidebar.css). El modal vive dentro
+   de mat-sidenav-content, que abre su propio contexto con z-index 1: ningún z-index de
+   aquí lo saca por encima de la barra (1000), así que se le deja el espacio. */
+.modal-overlay {
+  position: fixed;
+  inset: 64px 0 0 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: rgba(28, 28, 28, .45);
+}
+
+.modal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 1200px;
+  padding: var(--space-4);
+  background: var(--color-gray-50);
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .12);
+}
+
+.anexo-encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  flex-wrap: wrap;
+}
+
+.avance {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.avance-barra {
+  width: 180px;
+  height: 10px;
+}
+
+.avance-relleno {
+  background: var(--color-success);
+}
+
+.avance-valor {
+  font-family: var(--font-family-primary);
+  font-size: 1.0625rem;
+  font-weight: var(--font-bold);
+  color: var(--color-white);
+}
+
+.avance-barra { background: rgba(255, 255, 255, .25); }
+
+.anexo-duo {
+  display: grid;
+  grid-template-columns: 1fr .85fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.anexo-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.rejilla--ancha {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+/* Par de botones sí / no */
+.si-no {
+  display: flex;
+  gap: var(--space-2);
+  height: var(--jcf-field-h);
+  align-items: center;
+}
+
+.si-no--activo {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  color: var(--color-white);
+}
+
+.si-no--activo:hover {
+  background: var(--color-success-dark);
+  color: var(--color-white);
+}
+
+.anexo-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.anexo-acciones {
+  display: flex;
+  gap: var(--space-3);
+}
+
+@media (max-width: 1000px) {
+  .anexo-duo,
+  .rejilla {
+    grid-template-columns: 1fr;
+  }
+}

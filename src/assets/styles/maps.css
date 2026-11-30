@@ -1,0 +1,157 @@
+/**
+ * ============================================================================
+ * ESTILOS PARA MAPAS - LEAFLET Y COMPONENTES DE MAPEO
+ * ============================================================================
+ */
+
+/* Contenedor de mapa */
+.map-container {
+    width: 100%;
+   
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    border: 2px solid var(--color-gris-300);
+}
+
+/* Controles de mapa */
+.leaflet-control {
+    border-radius: var(--border-radius-md) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+.leaflet-bar a {
+    background-color: var(--color-blanco) !important;
+    color: var(--color-guinda-primary) !important;
+    border-bottom: 1px solid var(--color-gris-300) !important;
+}
+
+.leaflet-bar a:hover {
+    background-color: var(--color-gris-100) !important;
+}
+
+/* Popup de mapa */
+.leaflet-popup-content-wrapper {
+    border-radius: var(--border-radius-md) !important;
+    box-shadow: var(--shadow-lg) !important;
+}
+
+.leaflet-popup-content {
+    margin: var(--spacing-md) !important;
+    font-size: var(--font-size-sm) !important;
+}
+
+/* Marcadores personalizados */
+.custom-marker {
+    background-color: var(--color-guinda-primary);
+    border: 3px solid var(--color-blanco);
+    border-radius: var(--border-radius-full);
+    box-shadow: var(--shadow-md);
+}
+
+.custom-marker:hover {
+    transform: scale(1.1);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Leyenda de mapa */
+.map-legend {
+    background: var(--color-blanco);
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-md);
+    border: 2px solid var(--color-gris-300);
+}
+
+.map-legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+}
+
+.map-legend-color {
+    width: 20px;
+    height: 20px;
+    margin-right: var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    border: 1px solid var(--color-gris-400);
+}
+
+/* Controles de zoom personalizados */
+.leaflet-control-zoom {
+    border: none !important;
+}
+
+.leaflet-control-zoom a {
+    width: 36px !important;
+    height: 36px !important;
+    line-height: 36px !important;
+    font-size: var(--font-size-lg) !important;
+}
+
+/* Responsive para mapas y modales de coordenadas */
+.mapa-modal-content {
+    max-width: 900px;
+    width: 85vw;
+    height: 85vh;
+}
+
+@media (max-width: 768px) {
+    .map-container {
+        height: 380px;
+    }
+
+    .mapa-modal-content {
+        width: 96vw !important;
+        max-width: 96vw !important;
+        height: 90vh !important;
+        padding: 12px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .map-container {
+        height: 280px;
+    }
+
+    .mapa-modal-content {
+        width: 98vw !important;
+        max-width: 98vw !important;
+        height: 92vh !important;
+        padding: 8px !important;
+    }
+}
+
+/* ============================================================================
+   CONTENEDORES DE MAPAS CON ALTURAS ESTÁNDAR
+   ============================================================================ */
+.map-container-320 {
+    height: 320px !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    position: relative !important;
+}
+
+.map-container-380 {
+    height: 380px !important;
+    width: 100% !important;
+    border-radius: 8px !important;
+}
+
+.map-container-420 {
+    height: 420px !important;
+    width: 100% !important;
+    border-radius: 0 0 12px 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    z-index: 1 !important;
+}
+
+.map-container-520 {
+    height: 520px !important;
+    width: 100% !important;
+    border-radius: 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    position: relative !important;
+    background: #e2e8f0 !important;
+}

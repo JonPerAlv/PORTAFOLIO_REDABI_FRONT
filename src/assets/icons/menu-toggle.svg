@@ -1,0 +1,18 @@
+<svg id="Capa_1" data-name="Capa 1" xmlns="http://www.w3.org/2000/svg" viewBox="4.31 7.67 83.5 83.5">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        fill: #691b32;
+      }
+    </style>
+  </defs>
+  <circle class="cls-1" cx="46.06" cy="49.42" r="41.75"/>
+  <rect class="cls-2" x="29.55" y="40.32" width="20.84" height="2"/>
+  <rect class="cls-2" x="29.55" y="50.77" width="16.19" height="2"/>
+  <rect class="cls-2" x="29.55" y="61.04" width="20.84" height="2"/>
+  <polygon class="cls-2" points="61.87 62.75 50.72 51.7 61.94 42.49 63.21 44.04 53.7 51.84 63.28 61.33 61.87 62.75"/>
+</svg>

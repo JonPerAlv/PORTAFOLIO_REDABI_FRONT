@@ -1,0 +1,340 @@
+[
+  {
+    "version": "2026-08-10-003",
+    "fecha": "2026-08-10 23:27:45",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "jcf v1",
+      "Merge pull request #48 from JonPerAlv/NERC_REDABI_FRONT",
+      "Maiztro estatal",
+      "Merge branch 'DEVELOP' into NERC_REDABI_FRONT"
+    ]
+  },
+  {
+    "version": "2026-08-10-002",
+    "fecha": "2026-08-10 23:25:55",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "jcf v1",
+      "Merge pull request #48 from JonPerAlv/NERC_REDABI_FRONT",
+      "Maiztro estatal",
+      "Merge branch 'DEVELOP' into NERC_REDABI_FRONT"
+    ]
+  },
+  {
+    "version": "2026-08-10-001",
+    "description": "REDABI Rastreo Documental Zip Optimizado"
+  },
+  {
+    "version": "2026-08-07-002",
+    "description": "Maiztro estatal"
+  },
+  {
+    "version": "2026-08-07-001",
+    "description": "Estilos y rastreo documental "
+  },
+  {
+    "version": "2026-07-25-003",
+    "description": "Ordenamiento por avance y visor de expediente digital en rastreo documental"
+  },
+  {
+    "version": "2026-07-25-002",
+    "description": "Filtros de CURP, clave comunidad, estatus de tecnico y columna de municipio en rastreo documental"
+  },
+  {
+    "version": "2026-07-25-001",
+    "description": "Ajuste en la validacion de fecha de ingreso del productor con la comunidad"
+  },
+  {
+    "version": "2026-07-23-001",
+    "description": "Validacion de fecha de ingreso del productor con comunidad milpera"
+  },
+  {
+    "version": "2026-07-22-001",
+    "description": "GEneracion Anexo 2 por productor"
+  },
+  {
+    "version": "2026-07-14-001",
+    "description": "Publicacion de cambios diversos."
+  },
+  {
+    "version": "2026-07-13-001",
+    "description": "Se finaliza parcela de la comunidad milpera."
+  },
+  {
+    "version": "2026-07-1-0015",
+    "description": "Publicacion de usuarios."
+  },
+  {
+    "version": "2026-07-09-001",
+    "description": "Se deshabilita el registro de comunidades milperas en REDABI_DatosTecnico y modifico la forma de  l ID de comunidad milpera independiente de mi iCve"
+  },
+  {
+    "version": "2026-07-07-001",
+    "description": "Se deshabilita el registro de comunidades milperas en REDABI_DatosTecnico y modifico la forma de  l ID de comunidad milpera independiente de mi iCve"
+  },
+  {
+    "version": "2026-07-06-001",
+    "description": "Se quita footer de SADER"
+  },
+  {
+    "version": "2026-07-05-001",
+    "description": "Se incorpora documentación del módulo de comunidades milperas y se registran ajustes de la interfaz desde la última publicación"
+  },
+  {
+    "version": "2026-07-03-002",
+    "description": "Se actualiza logo en el login"
+  },
+  {
+    "version": "2026-07-03-001",
+    "description": "Se agrega campos a la lista de tecnicos"
+  },
+  {
+    "version": "2026-07-01-001",
+    "description": "Se agrega campos al reporte de técnicos"
+  },
+  {
+    "version": "2026-06-28-001",
+    "description": "Se cambia diseño a la paleta de colores institucional"
+  },
+  {
+    "version": "2026-06-16-001",
+    "description": "Modulo completo de comunidades milperas y productores"
+  },
+  {
+    "version": "2026-05-20-001",
+    "description": "adcuaciones"
+  },
+  {
+    "version": "2026-05-14-001",
+    "description": "Módulo completo carga masiva técnicos desde Excel con validaciones CURP/email/campos obligatorios, búsqueda accent-insensitive entidades/municipios, impresión validaciones, página ID 10011 rol 0. Frontend: componente Angular+Material+xlsx, Backend: Controller/Service/Repository, SP REDABI_ADD_V_DatosTecnico (27 params)"
+  },
+  {
+    "version": "2026-05-08-003",
+    "description": "Guardar muestra swal y refrescar datos en edición técnico; evitar redirección al listado (REDABI). Archivos: src/app/Components/layout/Pages/REDABI/redabi-nc-edit-datos-tecnico/redabi-nc-edit-datos-tecnico.component.ts"
+  },
+  {
+    "version": "2026-05-08-002",
+    "description": "Permitir edición de comunidades milperas para todos los usuarios con acceso al componente, eliminación de restricciones de rol y limpieza de UI."
+  },
+  {
+    "version": "2026-05-08-001",
+    "description": "Eliminación campos técnico (RFC/NSS/Edad/NumNomina/CategoriaCultivo), implementación completa ubicaciones adicionales/comunidades milperas (tabla+3 SPs+formulario+tabla UI), optimización envío correos (fire-and-forget+timeout 10s), URL servidor en emails, ajustes CSS márgenes"
+  },
+  {
+    "version": "2026-05-06-001",
+    "description": "Fix entidades catálogo (agregado [Key] a 12 modelos), ordenamiento lista técnicos (MatSort con orden inicial: estado→CURP), migración 646 técnicos desde Excel con creación de usuarios, SP dashboard conteos nacionales, JSON camelCase backend"
+  },
+  {
+    "version": "2026-04-22-001",
+    "description": "Se apunta a ambiente apiprueba y se crea seccion datos laborales"
+  },
+  {
+    "version": "2026-02-26-003",
+    "description": "PERMISOS: Menú ADMINISTRACIÓN refactorizado - eliminada restricción hardcodeada iCveRol===0, implementada validación granular ValidarSubMenu() en cada item. Rol 6 (NC Admin) ahora accede SOLO a AdminReportes con 8 botones de descarga de tablas/relaciones completas. Permiso configurado en BD: MIG_RolOperacion (iCveRol=6, iCvePagina=10000, bAcceso=1). AuthGuard protege ruta."
+  },
+  {
+    "version": "2026-02-26-002",
+    "description": "CRÍTICO: Corrección 3,125 relaciones desincronizadas Técnico-ECA que causaban multiplicación de filas. Eliminadas 213 relaciones inactivas + insertadas 180 activas = 0 desincronizaciones, 183,411 productores sincronizados. Reportes admin ahora envían respuesta directa sin mapeo de columnas para transparencia total. Query Padrón General validado con INNER JOIN REDABI_Tecnico_ECA."
+  },
+  {
+    "version": "2026-02-26-001",
+    "description": "Fix lista técnicos: popup dar de baja muestra números reales de productores y ECAs (corregido undefined). Simplificación de 10 SPs de diagnóstico/dashboard eliminando filtros redundantes AND iCveEstatusOperacion=7. Limpieza BD: 205 relaciones ECA-técnico inactivo saneadas, corrección REDABI_BajaTecnico."
+  },
+  {
+    "version": "2026-02-09-001",
+    "description": "REDABI Admin - Lista Productores Asignados: Paginación server-side optimizada con OFFSET-FETCH para 200k+ registros, KPIs ultra-rápidos con SP dedicado (de 5-15s a <300ms), colores sólidos Material Design, exportación CSV completa con nombre de periodo, gestión de periodos activos/inactivos, eliminación loading duplicado, COUNT(*) OVER() para totales, índices recomendados para performance"
+  },
+  {
+    "version": "2026-02-08-001",
+    "description": "Corrección: Se liberan cambios del instrumento de leche"
+  },
+  {
+    "version": "2026-01-23-001",
+    "description": "Publicar: preservar cNombreComercial al completar y ajustes menores"
+  },
+  {
+    "version": "2026-01-22-002",
+    "description": "Ocultar botón 'Completar' en los 4 instrumentos; guards añadidos para evitar reactivación de controles"
+  },
+  {
+    "version": "2026-01-22-001",
+    "description": "Evitar reactivación de controles al concluir/cancelar instrumentos: guards añadidos en maíz, frijol, miel y leche"
+  },
+  {
+    "version": "2026-01-17-001",
+    "description": "Corrección tooltips trabados: directiva mejorada con listeners adicionales (mousedown, touchstart, keydown) y aplicada a todos los tooltips. Ahora se ocultan automáticamente al hacer click, scroll, navegación, o presionar teclas"
+  },
+  {
+    "version": "2026-01-12-002",
+    "description": "Ajustes: corrección exportación CSV lista productores asignados"
+  },
+  {
+    "version": "2026-01-12-001",
+    "description": "Ajustes: corrección exportación CSV lista productores asignados"
+  },
+  {
+    "version": "2026-01-10-001",
+    "description": "Ajustes: comentar botones de eliminación para publicar; SP simplificado creado para carga de productores asignados"
+  },
+  {
+    "version": "2026-01-09-003",
+    "description": "Ajustes: filtros por columna, botón limpiar y exportación CSV en lista de productores asignados"
+  },
+  {
+    "version": "2026-01-09-002",
+    "description": "REDABI: filtros por columna, botón limpiar y export CSV corregido en lista de productores asignados"
+  },
+  {
+    "version": "2026-01-09-001",
+    "description": "Ultimas cochinadas"
+  },
+  {
+    "version": "2025-6-19-001",
+    "description": "ADD datos PART"
+  },
+  {
+    "version": "2025-6-10-001",
+    "description": "DASH Admin"
+  },
+  {
+    "version": "2025-12-15-001",
+    "description": "Corrección botones Guardar en instrumentos (Maíz/Leche/Frijol): ahora usan (click) y aparecen arriba y abajo. Layout responsive mejorado en Maíz. Restaurada funcionalidad de reasignación múltiple de ECAs y Productores en modales de Lista Técnicos con checkboxes y selección múltiple"
+  },
+  {
+    "version": "2025-12-14-001",
+    "description": "Dashboard Tab-Entidad: Corrección carga de estadísticas generales, mejora en carga de assets (GeoJSON e iconos SVG) en móvil, campos condicionales en predio (cabezas de ganado para LECHE y colmenas para MIEL), configuración IIS con web.config para MIME types correctos, logging detallado para debugging en producción"
+  },
+  {
+    "version": "2025-12-05-001",
+    "description": "Dashboard MIG EE: Filtrado automático por entidad del usuario (selector deshabilitado), Resumen Cruzado colapsable por defecto y optimización de consultas backend con iCveEntidadFederativaUser"
+  },
+  {
+    "version": "2025-11-24-002",
+    "description": "Dashboard MIG EE: Implementación completa de dashboard ejecutivo con selector único de entidad (en lugar de múltiple), modales de detalle optimizados usando ECASService.REDABI_ObteneDetallesECA, tablas cruzadas por cultivo y layout responsive Bootstrap de 3 columnas"
+  },
+  {
+    "version": "2025-11-24-001",
+    "description": "Dashboard MIG NC: selección automática de todos los cultivos al inicio, ajuste de layout (20%/80%), números en negritas y aumento de budget CSS"
+  },
+  {
+    "version": "2025-11-21-002",
+    "description": "Se agrega funcionalidad de exportación CSV al listado de productores por técnico (REDABI_TEC_ListaProd)"
+  },
+  {
+    "version": "2025-11-21-001",
+    "description": "Corrección recarga automática de datos al cambiar usuario en todos los componentes (dashboards MIG NC/EE, tablero técnico, listas de técnicos/ECAs) sin necesidad de Ctrl+F5"
+  },
+  {
+    "version": "2025-11-17-001",
+    "description": "MIG NC: Tablas Conteos y Top Cultivos con filtro global y multi-select de cultivos, resaltado por cultivo, tabla de resumen por cultivo y exportación CSV"
+  },
+  {
+    "version": "2025-11-10-002",
+    "description": "Menús: PRODUCTORES y ECA muestran el panel solo si hay al menos un submenú disponible"
+  },
+  {
+    "version": "2025-11-10-001",
+    "description": "Se quitan tooltips en tablas y se agrega directiva para auto-ocultar tooltips"
+  },
+  {
+    "version": "2025-11-09-002",
+    "description": "Correcciones: logout/cache, tooltips y botones responsivos"
+  },
+  {
+    "version": "2025-11-09-001",
+    "description": "Instrumento Frijol"
+  },
+  {
+    "version": "2025-10-12-001",
+    "description": "Se habilita Lat/Lng en predio productor para que se pueda seleccionar la ubicación en el mapa"
+  },
+  {
+    "version": "2025-10-06-001",
+    "description": "Ajustes instrumentos v1"
+  },
+  {
+    "version": "2025-10-05-001",
+    "description": "Ajustes pantallas asignacion instrumentos"
+  },
+  {
+    "version": "2025-10-02-001",
+    "description": "Ajustes errores de reasignacion"
+  },
+  {
+    "version": "2025-09-23-001",
+    "description": "Ajustes tablero cuadrante Filtros"
+  },
+  {
+    "version": "2025-09-22-001",
+    "description": "Ajustes tablero cuadrante"
+  },
+  {
+    "version": "2025-08-27-001",
+    "description": "Ajustes Seleccionar todos en lista tecnicos y ecas"
+  },
+  {
+    "version": "2025-08-22-001",
+    "description": "Ajustes filtros manuales mapa cuadrante"
+  },
+  {
+    "version": "2025-08-19-001",
+    "description": "Ajustes filtros mapa cuadrante"
+  },
+  {
+    "version": "2025-07-31-001",
+    "description": "Ajuste CURP de Menor"
+  },
+  {
+    "version": "2025-07-30-002",
+    "description": "cambio lugar BTN Reporte Comercializacion"
+  },
+  {
+    "version": "2025-07-30-001",
+    "description": "ADD Tipo Comercializacion"
+  },
+  {
+    "version": "2025-07-10-001",
+    "description": "Ajustes funcionalidad, completa y mapas"
+  },
+  {
+    "version": "2025-07-09-001",
+    "description": "Correccion guardado DAtos Productor"
+  },
+  {
+    "version": "2025-06-30-001",
+    "description": "Correccion ECAS solo las asignadas"
+  },
+  {
+    "version": "2025-06-22-001",
+    "description": "Ajustes DAS y filtros"
+  },
+  {
+    "version": "2025-05-28-001",
+    "description": "Validaciones CURP"
+  },
+  {
+    "version": "2025-05-26-001",
+    "description": "Edicion TEcnico desde NC"
+  },
+  {
+    "version": "2025-05-24-001",
+    "description": "Gestion ECAS"
+  },
+  {
+    "version": "2025-05-22-001",
+    "description": "Cambios Datos Productor"
+  },
+  {
+    "version": "2025-05-18-002",
+    "description": "Validaciones de botones"
+  },
+  {
+    "version": "2025-05-16-002",
+    "description": "Boton Validar"
+  },
+  {
+    "version": "2025-05-16-001",
+    "description": "Cambios Lista Tecnicos"
+  }
+]

@@ -1,0 +1,177 @@
+<div class="jcf-modulo">
+
+  <div class="jcf-banner jcf-banner--columna">
+    <h1 class="jcf-titulo">Excepciones de vinculación</h1>
+    <span class="jcf-subtitulo">Lo que resuelva queda como match manual en el historial.</span>
+  </div>
+
+  <!-- Chips de conteo y buscador -->
+  <div class="filtros-fila">
+    <div class="jcf-chips">
+      <button type="button" class="jcf-chip jcf-chip--guinda"
+              [class.jcf-chip--activo]="filtroSeleccionado === 'TODOS'"
+              (click)="filtrar('TODOS')">
+        Sin resolver · {{ conteos.pendientes }}
+      </button>
+      <button type="button" class="jcf-chip jcf-chip--neutral"
+              *ngFor="let t of tiposConteo"
+              [class.jcf-chip--activo]="filtroSeleccionado === t.tipo"
+              (click)="filtrar(t.tipo)">
+        {{ t.tipo }} · {{ t.total }}
+      </button>
+    </div>
+
+    <div class="jcf-buscador buscador-excepciones">
+      <mat-icon>search</mat-icon>
+      <input type="text" class="jcf-input" placeholder="Buscar joven o tutor"
+             [(ngModel)]="filtroBusqueda" (input)="onBusquedaChange()">
+    </div>
+  </div>
+
+  <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <div class="jcf-card jcf-vacio" *ngIf="!cargando && !excepcionPaginadas.length">
+    <mat-icon>rule</mat-icon>
+    <span>No hay excepciones pendientes con los filtros aplicados.</span>
+  </div>
+
+  <!-- Una tarjeta por excepción -->
+  <div class="jcf-card jcf-card--pad excepcion"
+       *ngFor="let ex of excepcionPaginadas; trackBy: trackPorExcepcion">
+
+    <div class="excepcion-col excepcion-col--joven">
+      <span class="jcf-etiqueta">Joven</span>
+      <span class="excepcion-nombre">{{ ex.jovenNombre }}</span>
+      <span class="jcf-subtitulo">
+        {{ ex.curp }} · {{ ex.tutorOriginal !== '—' ? 'Tutor ' + ex.tutorOriginal : 'Sin tutor vinculado' }}
+        · Sucursal {{ ex.sucursal }}
+      </span>
+    </div>
+
+    <div class="excepcion-col">
+      <span class="jcf-etiqueta">Tipo de excepción</span>
+      <span class="jcf-chip jcf-chip--warning">{{ ex.llaveTipo }}</span>
+      <span class="jcf-chip" [ngClass]="getChipClass(ex.cEstatusOperativo)">
+        <mat-icon>{{ getStatusIcon(ex.cEstatusOperativo) }}</mat-icon>
+        {{ getStatusLabel(ex.cEstatusOperativo) }}
+      </span>
+      <span class="jcf-subtitulo" *ngIf="ex.motivoRechazo">{{ ex.motivoRechazo }}</span>
+    </div>
+
+    <div class="excepcion-col excepcion-col--acciones">
+      <!-- Candidatos sugeridos por el motor de vinculación -->
+      <div class="candidato" *ngFor="let c of ex.candidatos">
+        <div>
+          <span class="jcf-fuerte">{{ c.nombre }}</span>
+          <span class="jcf-tenue"> · {{ c.sucursal }}</span>
+        </div>
+        <div class="candidato-acciones">
+          <span class="jcf-chip" [ngClass]="getScoreClass(c.score)">
+            {{ (c.score * 100) | number:'1.0-0' }}%
+          </span>
+          <button type="button" class="jcf-btn jcf-btn--confirmar jcf-btn--sm"
+                  [disabled]="cargando" (click)="asignarTutor(ex, c)">
+            <mat-icon>check</mat-icon>Asignar
+          </button>
+        </div>
+      </div>
+
+      <div class="acciones-fila">
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+                [disabled]="cargando" (click)="abrirCorreccionManual(ex)">
+          <mat-icon>search</mat-icon>Buscar tutor o plan
+        </button>
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+                *ngIf="ex.cEstatusOperativo !== 'EXCEPCION'"
+                [disabled]="cargando" (click)="revocarMemoriaManual(ex)">
+          <mat-icon>undo</mat-icon>Revocar memoria
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paginación -->
+  <div class="jcf-card jcf-tabla-pie" *ngIf="excepcionFiltradas.length > itemsPorPagina">
+    <span>{{ excepcionFiltradas.length }} excepciones con el filtro actual</span>
+    <div class="paginacion">
+      <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+              [disabled]="paginaActual === 1" (click)="anteriorPagina()">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+      <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
+      <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+              [disabled]="paginaActual === totalPaginas" (click)="siguientePagina()">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal de corrección manual -->
+  <div class="modal-overlay" *ngIf="mostrarCorreccionModal" (click)="cerrarModal()">
+    <div class="jcf-card jcf-card--pad jcf-card--flotante modal-panel"
+         (click)="$event.stopPropagation()">
+      <div class="modal-encabezado">
+        <mat-icon>auto_fix_high</mat-icon>
+        <span class="jcf-seccion-titulo">Corrección manual</span>
+      </div>
+
+      <span class="jcf-subtitulo">
+        Aprendiz: <b>{{ excepcionSeleccionada?.jovenNombre }}</b>
+      </span>
+
+      <div class="jcf-nota jcf-nota--info">
+        <mat-icon>info</mat-icon>
+        <span>
+          Al confirmar se registra una corrección manual con vigencia de 30 días. El sistema la
+          aplicará automáticamente en los siguientes cortes del padrón.
+        </span>
+      </div>
+
+      <div class="jcf-campo" *ngIf="debeMostrarCampoTutor">
+        <label class="jcf-etiqueta" for="curpTutor">CURP o folio del tutor</label>
+        <input id="curpTutor" type="text" class="jcf-input" [(ngModel)]="curpTutorInput"
+               (input)="validarTutorPorCurp()" placeholder="CURP o folio STPS del tutor"
+               style="text-transform: uppercase;">
+        <div class="jcf-nota jcf-nota--exito" *ngIf="tutorEncontrado">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ tutorEncontrado.cNombreCompleto }} · {{ tutorEncontrado.cCURP }}</span>
+        </div>
+        <div class="jcf-nota jcf-nota--alerta" *ngIf="tutorError">
+          <mat-icon>error</mat-icon><span>{{ tutorError }}</span>
+        </div>
+      </div>
+
+      <div class="jcf-campo" *ngIf="debeMostrarCampoPlan">
+        <label class="jcf-etiqueta" for="folioPlan">
+          Folio del plan <span *ngIf="!debeMostrarCampoTutor">*</span>
+        </label>
+        <input id="folioPlan" type="text" class="jcf-input" [(ngModel)]="folioPlanInput"
+               (input)="validarPlanPorFolio()" placeholder="Ej. 3390274">
+        <div class="jcf-nota jcf-nota--exito" *ngIf="planEncontrado">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ planEncontrado.cNombrePlan }} · folio {{ planEncontrado.cFolioPlan }}</span>
+        </div>
+        <div class="jcf-nota jcf-nota--alerta" *ngIf="planError">
+          <mat-icon>error</mat-icon><span>{{ planError }}</span>
+        </div>
+      </div>
+
+      <div class="jcf-campo">
+        <label class="jcf-etiqueta" for="motivoCorreccion">Motivo / justificación *</label>
+        <textarea id="motivoCorreccion" rows="3" class="jcf-textarea"
+                  [(ngModel)]="motivoCorreccionInput"
+                  placeholder="Ej. Asignación correcta según expediente físico"></textarea>
+      </div>
+
+      <div class="modal-acciones">
+        <button type="button" class="jcf-btn jcf-btn--ghost" (click)="cerrarModal()">Cancelar</button>
+        <button type="button" class="jcf-btn jcf-btn--confirmar"
+                [disabled]="!motivoCorreccionInput.trim() || cargando"
+                (click)="confirmarCorreccionManual()">
+          <mat-icon>check</mat-icon>Guardar con memoria
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>

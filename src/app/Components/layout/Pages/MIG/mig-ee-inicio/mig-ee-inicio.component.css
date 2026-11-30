@@ -1,0 +1,14 @@
+.inicio-container {
+  padding: 20px;
+}
+
+.welcome-card {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+mat-card-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

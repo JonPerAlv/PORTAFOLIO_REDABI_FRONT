@@ -1,0 +1,122 @@
+/* Específico de verificación de bajas. Lo compartido vive en assets/styles/jcf.css */
+
+.jcf-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Flujo de estados */
+.flujo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--space-5);
+}
+
+.flujo mat-icon {
+  color: var(--color-gray-400);
+}
+
+.paso {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-gray-100);
+  color: var(--color-gray-500);
+  font-family: var(--font-family-primary);
+  font-size: 0.8125rem;
+  font-weight: var(--font-semibold);
+}
+
+.paso--activo {
+  background: var(--color-success);
+  color: var(--color-white);
+  font-weight: var(--font-bold);
+}
+
+/* Detalle de la solicitud */
+.detalle {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+}
+
+.detalle-datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-6);
+}
+
+.detalle-datos:only-child {
+  grid-column: 1 / -1;
+}
+
+.detalle-nombre {
+  font-family: var(--font-family-primary);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  line-height: 1.25;
+  color: var(--color-primary-800);
+}
+
+.dato {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-gray-200);
+  font-size: 0.9375rem;
+}
+
+.dato:last-child {
+  border-bottom: none;
+}
+
+.dato-descripcion {
+  max-width: 340px;
+  text-align: right;
+}
+
+.detalle-acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-left: 1px solid var(--color-gray-200);
+  background: var(--color-gray-50);
+}
+
+/* Cola */
+.col-check {
+  width: 52px;
+}
+
+.col-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary-600);
+  cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+  .detalle {
+    grid-template-columns: 1fr;
+  }
+
+  .detalle-acciones {
+    border-left: none;
+    border-top: 1px solid var(--color-gray-200);
+  }
+
+  .dato-descripcion {
+    max-width: none;
+  }
+}
+
+.enlace-evidencia {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

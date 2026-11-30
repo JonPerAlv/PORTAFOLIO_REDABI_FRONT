@@ -1,0 +1,27 @@
+.badge-tipo {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-tipo.vigente {
+  background: #fdf2f2;
+  color: #e02424;
+  border: 1px solid #fbd5d5;
+}
+
+.badge-tipo.informativo {
+  background: #ebf5ff;
+  color: #1c64f2;
+  border: 1px solid #c3ddfd;
+}
+
+.badge-tipo.programado {
+  background: #fdf6b2;
+  color: #9f580a;
+  border: 1px solid #f7e0a3;
+}

@@ -1,0 +1,262 @@
+<div class="jcf-modulo">
+
+  <!-- Aviso temporal mientras JCF no se libera; se quita con enConstruccion en el .ts -->
+  <div class="jcf-vacio" *ngIf="enConstruccion">
+    <mat-icon>construction</mat-icon>
+    <span>
+      <b>Sección en desarrollo.</b> El padrón de Jóvenes Construyendo el Futuro todavía se
+      está construyendo y aún no está disponible para su uso. Le avisaremos cuando se libere.
+    </span>
+    <button type="button" class="jcf-btn" routerLink="/pages/Inicio">
+      <mat-icon>arrow_back</mat-icon> Volver al inicio
+    </button>
+  </div>
+
+  <!-- Esta sección es el padrón personal de un técnico. Una cuenta sin técnico asignado
+       no tiene padrón que ver: antes se le pintaba el nacional como si fuera suyo. -->
+  <div class="jcf-vacio" *ngIf="!enConstruccion && !esTecnico">
+    <mat-icon>badge</mat-icon>
+    <span>
+      Esta sección muestra el padrón de un técnico y su cuenta no tiene uno asignado.
+    </span>
+  </div>
+
+  <ng-container *ngIf="!enConstruccion && esTecnico">
+
+  <!-- Avisos del corte -->
+  <div class="jcf-nota jcf-nota--alerta aviso" *ngIf="conteos.sinValidar">
+    <mat-icon>person_alert</mat-icon>
+    <span class="aviso-texto">
+      Tiene <b>{{ conteos.sinValidar }} joven(es) sin validar</b>. Para validar a un
+      joven, asígnele su comunidad milpera con el enlace <b>Comunidad</b> de su fila.
+    </span>
+  </div>
+
+  <div class="jcf-nota jcf-nota--dorada aviso" *ngIf="conteos.bajasEnCurso">
+    <mat-icon>notifications_active</mat-icon>
+    <span class="aviso-texto">
+      Movimientos de baja en el corte: <b>{{ conteos.bajasEnCurso }}</b> registro(s) con baja
+      en curso en su padrón.
+    </span>
+  </div>
+
+  <!-- Encabezado -->
+  <div class="jcf-banner encabezado">
+    <div>
+      <h1 class="jcf-titulo">Mis Jóvenes</h1>
+    </div>
+    <div class="jcf-buscador buscador-tecnico">
+      <mat-icon>search</mat-icon>
+      <input type="text" class="jcf-input" placeholder="Buscar por nombre, CURP o folio"
+             [(ngModel)]="filtroBusqueda" (input)="onFiltroChange()">
+    </div>
+  </div>
+
+  <!-- Medidor de cupo -->
+  <div class="jcf-card jcf-card--pad cupo">
+    <span class="jcf-etiqueta">Cupo asignado</span>
+    <div class="cupo-celdas">
+      <span class="cupo-celda" *ngFor="let ocupada of celdasCupo"
+            [class.cupo-celda--ocupada]="ocupada"></span>
+    </div>
+    <span class="cupo-valor">{{ cupoActual }} / {{ cupoMaximo }}</span>
+    <!-- Un lugar por comunidad milpera activa del técnico. Puede quedar por encima del
+         cupo: hay tutores con más aprendices que comunidades desde antes de la regla. -->
+    <span class="jcf-subtitulo" *ngIf="cupoActual < cupoMaximo">
+      {{ cupoMaximo - cupoActual }} lugares libres: {{ cupoMaximo }} comunidades milperas
+      asignadas y un joven por comunidad.
+    </span>
+    <span class="jcf-subtitulo" *ngIf="cupoActual === cupoMaximo && cupoMaximo > 0">
+      Cubrió sus {{ cupoMaximo }} comunidades milperas.
+    </span>
+    <span class="jcf-subtitulo" *ngIf="cupoActual > cupoMaximo">
+      {{ cupoActual - cupoMaximo }} jóvenes por encima de sus {{ cupoMaximo }} comunidades
+      milperas.
+    </span>
+    <span class="jcf-subtitulo" *ngIf="cupoMaximo === 0 && cupoActual === 0">
+      Sin comunidades milperas asignadas todavía.
+    </span>
+  </div>
+
+  <!-- Chips de resumen -->
+  <div class="jcf-chips">
+    <span class="jcf-chip jcf-chip--guinda">Todos · {{ conteos.total }}</span>
+    <span class="jcf-chip jcf-chip--warning">Sin validar · {{ conteos.sinValidar }}</span>
+    <span class="jcf-chip jcf-chip--neutral">Perfil incompleto · {{ conteos.perfilIncompleto }}</span>
+    <span class="jcf-chip jcf-chip--info">Bajas en curso · {{ conteos.bajasEnCurso }}</span>
+  </div>
+
+  <!-- Tabla del padrón asignado -->
+  <div class="jcf-card">
+    <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+
+    <div class="jcf-vacio" *ngIf="!cargando && !aprendicesPaginados.length">
+      <mat-icon>person_search</mat-icon>
+      <span>No hay jóvenes asignados con los filtros aplicados.</span>
+    </div>
+
+    <div class="jcf-tabla-wrap" *ngIf="!cargando && aprendicesPaginados.length">
+      <table class="jcf-tabla">
+        <thead>
+          <tr>
+            <th>
+              <button type="button" class="jcf-th-orden" (click)="ordenar('nombre')">
+                Joven<mat-icon>unfold_more</mat-icon>
+              </button>
+            </th>
+            <th>Folio / CURP</th>
+            <th>Estatus STPS</th>
+            <th>Datos anexos</th>
+            <th>Comunidad</th>
+            <th class="jcf-num">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of aprendicesPaginados; trackBy: trackPorAprendiz"
+              [class.jcf-fila--alerta]="!a.comunidad">
+            <td class="jcf-fuerte">{{ a.nombre }}</td>
+            <td class="jcf-mono">{{ a.folio }} · {{ a.curp }}</td>
+            <td>
+              <span class="jcf-chip" [ngClass]="getEstadoClass(a.cEstatusOperativo)">
+                <mat-icon>{{ getEstadoIcon(a.cEstatusOperativo) }}</mat-icon>
+                {{ getEstadoLabel(a.cEstatusOperativo) }}
+              </span>
+            </td>
+            <td>
+              <span class="jcf-chip"
+                    [class.jcf-chip--success]="a.avanceAnexoB >= 100"
+                    [class.jcf-chip--warning]="a.avanceAnexoB >= 50 && a.avanceAnexoB < 100"
+                    [class.jcf-chip--guinda]="a.avanceAnexoB < 50">
+                {{ a.avanceAnexoB >= 100 ? 'Completo' : a.avanceAnexoB + '%' }}
+              </span>
+            </td>
+            <td>
+              <span *ngIf="a.comunidad">{{ a.comunidad }}</span>
+              <span class="jcf-chip jcf-chip--warning" *ngIf="!a.comunidad">Sin validar</span>
+            </td>
+            <td class="jcf-num acciones">
+              <!-- El dictamen "Es mío / No es mío" se retiró: los técnicos usaban
+                   "No es mío" como solicitud de baja, que no es lo que hace. La baja se
+                   pide con el botón de abajo. Todo joven del padrón se trata como propio. -->
+              <button type="button" class="jcf-enlace" (click)="abrirAnexoB(a)">
+                {{ a.avanceAnexoB >= 100 ? 'Ver perfil' : 'Llenar datos' }}
+              </button>
+              <button type="button" class="jcf-enlace" (click)="abrirAsignarComunidad(a)">
+                Comunidad
+              </button>
+              <button type="button" class="jcf-enlace" (click)="abrirSolicitarBaja(a)">
+                Solicitar baja
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="jcf-tabla-pie" *ngIf="!cargando && aprendicesFiltrados.length">
+      <div class="paginacion">
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+                [disabled]="paginaActual === 1" (click)="anteriorPagina()">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span>Página {{ paginaActual }} de {{ totalPaginas }}</span>
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+                [disabled]="paginaActual === totalPaginas" (click)="siguientePagina()">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Solicitudes de baja del técnico, en cualquier estado. Una solicitud pendiente
+       no cambia el estatus del joven en el padrón, así que sin esta tabla el técnico no
+       tenía dónde ver en qué va cada una. -->
+  <div class="jcf-card solicitudes" *ngIf="esTecnico && !cargando">
+    <div class="jcf-card-encabezado">
+      <span class="jcf-seccion-titulo">Mis solicitudes de baja</span>
+      <span class="jcf-tenue">{{ solicitudesBaja.length }} en total</span>
+    </div>
+
+    <div class="jcf-vacio" *ngIf="!solicitudesBaja.length">
+      <mat-icon>inbox</mat-icon>
+      <span>No ha solicitado ninguna baja.</span>
+    </div>
+
+    <div class="jcf-tabla-wrap" *ngIf="solicitudesBaja.length">
+      <table class="jcf-tabla">
+        <thead>
+          <tr>
+            <th>Joven</th>
+            <th>Motivo</th>
+            <th>Solicitada</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of solicitudesBaja; trackBy: trackPorSolicitud">
+            <td class="jcf-fuerte">{{ s.cNombreAprendiz }}</td>
+            <td>{{ s.cMotivoBaja }}</td>
+            <td>{{ s.dFechaSolicitud | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <span class="jcf-chip" [ngClass]="claseEstadoSolicitud(s)">{{ estadoSolicitud(s) }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Asignación de Comunidad Milpera -->
+  <div class="modal-overlay" *ngIf="mostrarComunidadModal" (click)="cerrarModales()">
+    <div class="jcf-card jcf-card--pad jcf-card--flotante modal-panel"
+         (click)="$event.stopPropagation()">
+      <div class="modal-encabezado">
+        <mat-icon>groups</mat-icon>
+        <span class="jcf-seccion-titulo">Comunidad Milpera</span>
+      </div>
+
+      <span class="jcf-subtitulo">
+        Joven: <b>{{ aprendizSeleccionado?.nombre }}</b>
+      </span>
+
+      <div class="jcf-nota jcf-nota--info">
+        <mat-icon>info</mat-icon>
+        <span>
+          De la comunidad asignada salen la sede, el municipio y la localidad del Perfil
+          del Joven. Solo aparecen las comunidades a su cargo.
+        </span>
+      </div>
+
+      <div class="jcf-campo">
+        <label class="jcf-etiqueta" for="comunidad">Comunidad</label>
+        <app-jcf-select id="comunidad" [opciones]="comunidadesTecnico" campoValor="iCveComunidad"
+                        [campoTexto]="etiquetaComunidad" vacio="Sin comunidad asignada"
+                        [(ngModel)]="comunidadSeleccionada"></app-jcf-select>
+      </div>
+
+      <div class="jcf-nota jcf-nota--dorada" *ngIf="!comunidadesTecnico.length">
+        <mat-icon>warning</mat-icon>
+        <span>No tiene comunidades milperas registradas a su nombre.</span>
+      </div>
+
+      <div class="modal-acciones">
+        <button type="button" class="jcf-btn jcf-btn--ghost" (click)="cerrarModales()">Cancelar</button>
+        <button type="button" class="jcf-btn jcf-btn--confirmar" [disabled]="cargando"
+                (click)="confirmarAsignarComunidad()">
+          <mat-icon>save</mat-icon>Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Perfil del Joven (Anexo B) y solicitud de baja -->
+  <app-jcf-anexo-b-modal *ngIf="mostrarAnexoBModal" [aprendiz]="aprendizSeleccionado"
+                         (guardado)="onAnexoBGuardado($event)"
+                         (cerrar)="cerrarModales()"></app-jcf-anexo-b-modal>
+  <app-jcf-solicitud-baja-modal *ngIf="mostrarBajaModal" [aprendiz]="aprendizSeleccionado"
+                                (enviada)="cargarPadron()"
+                                (cerrar)="cerrarModales()"></app-jcf-solicitud-baja-modal>
+
+  </ng-container>
+
+</div>

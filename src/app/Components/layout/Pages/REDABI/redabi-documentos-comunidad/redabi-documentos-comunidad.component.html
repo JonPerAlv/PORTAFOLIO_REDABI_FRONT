@@ -1,0 +1,109 @@
+<div class="container-fluid p-3">
+    <div class="row">
+        <!-- Mostrar si la Comunidad aún no ha sido guardada -->
+        <div class="col-12 text-center" *ngIf="!iCveComunidad || iCveComunidad == 0">
+            <mat-icon class="icon-48 text-muted">warning</mat-icon>
+            <h4 class="text-muted mt-2">Para subir documentos, primero debes guardar la Comunidad</h4>
+        </div>
+
+        <!-- Mostrar si ya existe la Comunidad -->
+        <div class="col-12" *ngIf="iCveComunidad && iCveComunidad != 0">
+            
+            <!-- Banner de bloqueo cuando el expediente está completo -->
+            <div class="alert alert-warning d-flex align-items-center mb-3 p-3 rounded"  *ngIf="bExpedienteCompletoTecnico">
+                <mat-icon class="mr-2 icon-28 text-warning" >lock</mat-icon>
+                <div>
+                    <span class="text-noto-sans-bold d-block text-warning" >Documentación de la Comunidad Completada y Bloqueada</span>
+                    <span class="text-noto-sans-regular text-13 text-warning" >El expediente fue enviado para validación. No se permiten modificaciones (subir o eliminar documentos) a menos que sea rechazado.</span>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 1: Expediente Digital de la Comunidad (Google Drive) -->
+            <mat-card class="bg-white border mb-4 p-3 shadow-sm rounded-card" >
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                    <h5 class="text-noto-sans-bold mb-0 text-primary" >
+                        <mat-icon class="align-middle me-1 text-primary" >folder</mat-icon> Expediente Digital de la Comunidad (Google Drive)
+                    </h5>
+                    <div class="d-flex align-items-center gap-2">
+                        <mat-spinner *ngIf="loading" diameter="30"></mat-spinner>
+                        <button class="text-noto-sans-bold text-white px-3 bg-primary text-white" mat-raised-button  (click)="descargarTodosZip()" [disabled]="loading || documentosSubidos.length === 0" matTooltip="Descargar todos los documentos en un ZIP">
+                            <mat-icon>archive</mat-icon> Descargar Todos (.ZIP)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Banner de advertencia dinámico durante la subida a Google Drive -->
+                <div *ngIf="loading && mensajeSubida" class="alert d-flex align-items-center mb-3 p-3 shadow-sm alert-banner-warning d-flex align-items-center mb-3 shadow-sm"
+                    >
+                    <mat-spinner diameter="24" class="mr-3 mr-12px" ></mat-spinner>
+                    <div>
+                        <strong class="d-block text-14" >{{ mensajeSubida }}</strong>
+                        <small class="text-muted">Por seguridad de la información, no cierre ni recargue esta ventana mientras se completa el guardado.</small>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered bg-white mb-0 align-middle">
+                        <thead>
+                            <tr class="bg-primary text-white">
+                                <th class="text-noto-sans-bold text-center py-2 col-w-40pct">TIPO DE DOCUMENTO</th>
+                                <th class="text-noto-sans-bold text-center py-2 col-w-15pct">ESTADO</th>
+                                <th class="text-noto-sans-bold text-center py-2 col-w-30pct">ARCHIVO</th>
+                                <th class="text-noto-sans-bold text-center py-2 col-w-15pct">ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let tipo of tiposGenerales">
+                                <td class="align-middle ps-3">
+                                    <strong class="text-14 text-dark" >{{ tipo.cDescTipoDocumento }}</strong>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <span *ngIf="idTipoDocumentoSubiendo === tipo.iCveTipoDocumentoComunidad" class="badge px-3 py-2 d-inline-flex align-items-center badge-status-pendiente">
+                                        <mat-spinner class="mr-5px" diameter="14" ></mat-spinner> GUARDANDO...
+                                    </span>
+                                    <span *ngIf="idTipoDocumentoSubiendo !== tipo.iCveTipoDocumentoComunidad && tieneDocumento(tipo.iCveTipoDocumentoComunidad)" class="badge px-3 py-2 badge-doc-success" >COMPLETADO</span>
+                                    <span *ngIf="idTipoDocumentoSubiendo !== tipo.iCveTipoDocumentoComunidad && !tieneDocumento(tipo.iCveTipoDocumentoComunidad) && !esModificatorioAnexoV(tipo)" class="badge px-3 py-2 badge-status-pendiente">PENDIENTE</span>
+                                    <span *ngIf="idTipoDocumentoSubiendo !== tipo.iCveTipoDocumentoComunidad && !tieneDocumento(tipo.iCveTipoDocumentoComunidad) && esModificatorioAnexoV(tipo)" class="badge px-3 py-2 bg-light text-dark border text-noto-sans-bold">OPCIONAL</span>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <span *ngIf="tieneDocumento(tipo.iCveTipoDocumentoComunidad)" class="text-danger text-noto-sans-bold text-13 cursor-pointer" (click)="descargar(tieneDocumento(tipo.iCveTipoDocumentoComunidad))">
+                                        <mat-icon class="align-middle me-1 text-18 icon-18 text-danger" >picture_as_pdf</mat-icon>
+                                        {{ tieneDocumento(tipo.iCveTipoDocumentoComunidad).cNombreOriginalArchivo }}
+                                    </span>
+                                    <span *ngIf="!tieneDocumento(tipo.iCveTipoDocumentoComunidad)" class="text-muted font-size-sm">Sin archivo</span>
+                                </td>
+                                <td class="align-middle text-center">
+                                    <div class="d-flex justify-content-center align-items-center gap-1">
+                                        <!-- Botón Cargar -->
+                                        <div *ngIf="!tieneDocumento(tipo.iCveTipoDocumentoComunidad)">
+                                            <button *ngIf="idTipoDocumentoSubiendo !== tipo.iCveTipoDocumentoComunidad" class="btn btn-sm text-white px-3 badge-doc-date" (click)="fileInput.click()" [disabled]="bloqueadoCarga(tipo)">
+                                                <mat-icon class="align-middle icon-sm" >upload</mat-icon> Cargar
+                                            </button>
+                                            <div *ngIf="idTipoDocumentoSubiendo === tipo.iCveTipoDocumentoComunidad" class="d-flex align-items-center text-success font-weight-bold font-size-xs">
+                                                <mat-spinner class="mr-6px" diameter="18" ></mat-spinner>
+                                                <span>Sincronizando...</span>
+                                            </div>
+                                        </div>
+                                        <input type="file" #fileInput class="d-none" (change)="onFileSelected($event, tipo)" accept=".pdf">
+
+                                        <!-- Acciones cuando está cargado -->
+                                        <button class="text-primary" *ngIf="tieneDocumento(tipo.iCveTipoDocumentoComunidad)" mat-icon-button matTooltip="Vista Previa" (click)="verPDF(tieneDocumento(tipo.iCveTipoDocumentoComunidad))">
+                                            <mat-icon class="text-20" >visibility</mat-icon>
+                                        </button>
+                                        <button *ngIf="tieneDocumento(tipo.iCveTipoDocumentoComunidad)" mat-icon-button class="text-success" matTooltip="Descargar" (click)="descargar(tieneDocumento(tipo.iCveTipoDocumentoComunidad))">
+                                            <mat-icon class="text-20" >download</mat-icon>
+                                        </button>
+                                        <button class="text-danger" *ngIf="tieneDocumento(tipo.iCveTipoDocumentoComunidad)" mat-icon-button matTooltip="Eliminar" (click)="eliminar(tieneDocumento(tipo.iCveTipoDocumentoComunidad))" [disabled]="bloqueadoEliminar(tipo)">
+                                            <mat-icon class="text-20" >delete</mat-icon>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </mat-card>
+        </div>
+    </div>
+</div>
+

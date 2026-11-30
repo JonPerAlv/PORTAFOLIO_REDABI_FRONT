@@ -1,0 +1,871 @@
+/**
+ * ============================================================================
+ * UTILIDADES Y HELPERS CSS - CLASES REUTILIZABLES
+ * ============================================================================
+ * Clases de utilidad para espaciado, colores, texto, etc.
+ */
+
+/* ===== SPACING UTILITIES ===== */
+.mt-0 { margin-top: 0 !important; }
+.mt-1 { margin-top: 0.25rem !important; }
+.mt-2 { margin-top: 0.5rem !important; }
+.mt-3 { margin-top: 1rem !important; }
+.mt-4 { margin-top: 1.5rem !important; }
+.mt-5 { margin-top: 3rem !important; }
+
+.mb-0 { margin-bottom: 0 !important; }
+.mb-1 { margin-bottom: 0.25rem !important; }
+.mb-2 { margin-bottom: 0.5rem !important; }
+.mb-3 { margin-bottom: 1rem !important; }
+.mb-4 { margin-bottom: 1.5rem !important; }
+.mb-5 { margin-bottom: 3rem !important; }
+
+.ml-0 { margin-left: 0 !important; }
+.ml-1 { margin-left: 0.25rem !important; }
+.ml-2 { margin-left: 0.5rem !important; }
+.ml-3 { margin-left: 1rem !important; }
+.ml-4 { margin-left: 1.5rem !important; }
+
+.mr-0 { margin-right: 0 !important; }
+.mr-1 { margin-right: 0.25rem !important; }
+.mr-2 { margin-right: 0.5rem !important; }
+.mr-3 { margin-right: 1rem !important; }
+.mr-4 { margin-right: 1.5rem !important; }
+
+.pt-0 { padding-top: 0 !important; }
+.pt-1 { padding-top: 0.25rem !important; }
+.pt-2 { padding-top: 0.5rem !important; }
+.pt-3 { padding-top: 1rem !important; }
+.pt-4 { padding-top: 1.5rem !important; }
+
+.pb-0 { padding-bottom: 0 !important; }
+.pb-1 { padding-bottom: 0.25rem !important; }
+.pb-2 { padding-bottom: 0.5rem !important; }
+.pb-3 { padding-bottom: 1rem !important; }
+.pb-4 { padding-bottom: 1.5rem !important; }
+
+.pl-0 { padding-left: 0 !important; }
+.pl-1 { padding-left: 0.25rem !important; }
+.pl-2 { padding-left: 0.5rem !important; }
+.pl-3 { padding-left: 1rem !important; }
+.pl-4 { padding-left: 1.5rem !important; }
+
+.pr-0 { padding-right: 0 !important; }
+.pr-1 { padding-right: 0.25rem !important; }
+.pr-2 { padding-right: 0.5rem !important; }
+.pr-3 { padding-right: 1rem !important; }
+.pr-4 { padding-right: 1.5rem !important; }
+
+/* ===== DISPLAY UTILITIES ===== */
+.d-none { display: none !important; }
+.d-block { display: block !important; }
+.d-inline { display: inline !important; }
+.d-inline-block { display: inline-block !important; }
+.d-flex { display: flex !important; }
+.d-inline-flex { display: inline-flex !important; }
+.d-grid { display: grid !important; }
+
+/* ===== FLEX UTILITIES ===== */
+.flex-row { flex-direction: row !important; }
+.flex-column { flex-direction: column !important; }
+.flex-wrap { flex-wrap: wrap !important; }
+.flex-nowrap { flex-wrap: nowrap !important; }
+.justify-start { justify-content: flex-start !important; }
+.justify-end { justify-content: flex-end !important; }
+.justify-center { justify-content: center !important; }
+.justify-between { justify-content: space-between !important; }
+.justify-around { justify-content: space-around !important; }
+.align-start { align-items: flex-start !important; }
+.align-end { align-items: flex-end !important; }
+.align-center { align-items: center !important; }
+.align-stretch { align-items: stretch !important; }
+.flex-1 { flex: 1 !important; }
+.flex-grow-1 { flex-grow: 1 !important; }
+.flex-shrink-0 { flex-shrink: 0 !important; }
+
+/* ===== GAP UTILITIES ===== */
+.gap-1 { gap: 0.25rem !important; }
+.gap-2 { gap: 0.5rem !important; }
+.gap-3 { gap: 1rem !important; }
+.gap-4 { gap: 1.5rem !important; }
+.gap-5 { gap: 3rem !important; }
+
+/* ===== TEXT UTILITIES ===== */
+.text-left { text-align: left !important; }
+.text-center { text-align: center !important; }
+.text-right { text-align: right !important; }
+.text-justify { text-align: justify !important; }
+.text-uppercase { text-transform: uppercase !important; }
+.text-lowercase { text-transform: lowercase !important; }
+.text-capitalize { text-transform: capitalize !important; }
+.font-weight-light { font-weight: 300 !important; }
+.font-weight-normal { font-weight: 400 !important; }
+.font-weight-medium { font-weight: 500 !important; }
+.font-weight-semibold { font-weight: 600 !important; }
+.font-weight-bold { font-weight: 700 !important; }
+.font-size-sm { font-size: var(--font-size-sm) !important; }
+.font-size-base { font-size: var(--font-size-base) !important; }
+.font-size-lg { font-size: var(--font-size-lg) !important; }
+.font-size-xl { font-size: var(--font-size-xl) !important; }
+
+/* ===== COLOR UTILITIES ===== */
+.text-primary { color: var(--color-guinda-primary) !important; }
+.text-secondary { color: var(--color-verde-institucional) !important; }
+.text-success { color: var(--color-exito) !important; }
+.text-danger { color: var(--color-error) !important; }
+.text-warning { color: var(--color-advertencia) !important; }
+.text-info { color: var(--color-info) !important; }
+.text-muted { color: var(--color-gris-600) !important; }
+.text-white { color: var(--color-blanco) !important; }
+.text-dark { color: var(--color-gris-900) !important; }
+
+.bg-primary { background-color: var(--color-guinda-primary) !important; }
+.bg-secondary { background-color: var(--color-verde-institucional) !important; }
+.bg-success { background-color: var(--color-exito) !important; }
+.bg-danger { background-color: var(--color-error) !important; }
+.bg-warning { background-color: var(--color-advertencia) !important; }
+.bg-info { background-color: var(--color-info) !important; }
+.bg-light { background-color: var(--color-gris-100) !important; }
+.bg-dark { background-color: var(--color-gris-900) !important; }
+.bg-white { background-color: var(--color-blanco) !important; }
+
+/* ===== WIDTH & HEIGHT UTILITIES ===== */
+.w-25 { width: 25% !important; }
+.w-50 { width: 50% !important; }
+.w-75 { width: 75% !important; }
+.w-100 { width: 100% !important; }
+.w-auto { width: auto !important; }
+.h-25 { height: 25% !important; }
+.h-50 { height: 50% !important; }
+.h-75 { height: 75% !important; }
+.h-100 { height: 100% !important; }
+.h-auto { height: auto !important; }
+
+/* ===== BORDER UTILITIES ===== */
+.border { border: 1px solid var(--color-gris-300) !important; }
+.border-0 { border: 0 !important; }
+.border-top { border-top: 1px solid var(--color-gris-300) !important; }
+.border-bottom { border-bottom: 1px solid var(--color-gris-300) !important; }
+.border-left { border-left: 1px solid var(--color-gris-300) !important; }
+.border-right { border-right: 1px solid var(--color-gris-300) !important; }
+.rounded { border-radius: var(--border-radius-md) !important; }
+.rounded-sm { border-radius: var(--border-radius-sm) !important; }
+.rounded-lg { border-radius: var(--border-radius-lg) !important; }
+.rounded-circle { border-radius: 50% !important; }
+.rounded-0 { border-radius: 0 !important; }
+
+/* ===== SHADOW UTILITIES ===== */
+.shadow-none { box-shadow: none !important; }
+.shadow-sm { box-shadow: var(--shadow-sm) !important; }
+.shadow { box-shadow: var(--shadow-md) !important; }
+.shadow-lg { box-shadow: var(--shadow-lg) !important; }
+
+/* ===== OVERFLOW UTILITIES ===== */
+.overflow-hidden { overflow: hidden !important; }
+.overflow-visible { overflow: visible !important; }
+.overflow-scroll { overflow: scroll !important; }
+.overflow-x-auto { overflow-x: auto !important; }
+
+/* ===== POSITION UTILITIES ===== */
+.position-static { position: static !important; }
+.position-relative { position: relative !important; }
+.position-absolute { position: absolute !important; }
+.position-fixed { position: fixed !important; }
+.position-sticky { position: sticky !important; }
+
+/* ===== CURSOR UTILITIES ===== */
+.cursor-pointer { cursor: pointer !important; }
+.cursor-default { cursor: default !important; }
+.cursor-not-allowed { cursor: not-allowed !important; }
+
+/* ===== VISIBILITY UTILITIES ===== */
+.visible { visibility: visible !important; }
+.invisible { visibility: hidden !important; }
+.opacity-0 { opacity: 0 !important; }
+.opacity-25 { opacity: 0.25 !important; }
+.opacity-50 { opacity: 0.5 !important; }
+.opacity-75 { opacity: 0.75 !important; }
+.opacity-100 { opacity: 1 !important; }
+
+/* ===== LOADING & OVERLAY ===== */
+.overlay-loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.overlay-content {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* ===== RESPONSIVE UTILITIES ===== */
+@media (max-width: 576px) {
+  .d-sm-none { display: none !important; }
+  .d-sm-block { display: block !important; }
+  .d-sm-flex { display: flex !important; }
+}
+
+@media (max-width: 768px) {
+  .d-md-none { display: none !important; }
+  .d-md-block { display: block !important; }
+  .d-md-flex { display: flex !important; }
+}
+
+@media (max-width: 992px) {
+  .d-lg-none { display: none !important; }
+  .d-lg-block { display: block !important; }
+  .d-lg-flex { display: flex !important; }
+}
+
+@media (max-width: 1200px) {
+  .d-xl-none { display: none !important; }
+  .d-xl-block { display: block !important; }
+  .d-xl-flex { display: flex !important; }
+}
+
+/* ===== TRUNCATE TEXT ===== */
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text-truncate-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.text-truncate-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ===== NO SELECT ===== */
+.user-select-none {
+  user-select: none;
+}
+
+/* ===== POINTER EVENTS ===== */
+.pointer-events-none {
+  pointer-events: none !important;
+}
+
+.pointer-events-auto {
+  pointer-events: auto !important;
+}
+
+/* ============================================================================
+ * MAT-ICON SIZE UTILITIES - Tamaños consistentes para iconos Material
+ * ============================================================================ */
+
+/* Tamaño por defecto para mat-icon (20px) */
+mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+}
+
+/* Tamaños específicos */
+mat-icon.icon-sm {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  line-height: 16px !important;
+}
+
+mat-icon.icon-md {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+}
+
+mat-icon.icon-lg {
+  font-size: 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  line-height: 24px !important;
+}
+
+mat-icon.icon-xl {
+  font-size: 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+}
+
+/* Iconos en botones */
+button mat-icon,
+.mat-button mat-icon,
+.mat-raised-button mat-icon,
+.mat-stroked-button mat-icon,
+.mat-flat-button mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 1 !important;
+  vertical-align: middle;
+  overflow: visible !important;
+}
+
+/* Iconos en mat-icon-button */
+.mat-icon-button mat-icon {
+  font-size: 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  line-height: 24px !important;
+}
+
+/* Iconos en mat-mini-fab */
+.mat-mini-fab mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+}
+
+/* Iconos de prefix y suffix en form fields */
+.mat-form-field-prefix mat-icon,
+.mat-form-field-suffix mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+}
+
+/* Iconos de dimensiones específicas */
+mat-icon.icon-24 {
+  font-size: 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  line-height: 24px !important;
+}
+
+mat-icon.icon-28 {
+  font-size: 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+}
+
+mat-icon.icon-36 {
+  font-size: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+}
+
+mat-icon.icon-44 {
+  font-size: 44px !important;
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+}
+
+mat-icon.icon-48 {
+  font-size: 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  line-height: 48px !important;
+}
+
+/* Colores institucionales específicos */
+.text-mostaza,
+.text-gold {
+  color: #a57f2c !important;
+}
+
+.text-guinda {
+  color: #611323 !important;
+}
+
+.text-verde {
+  color: #1e5b4f !important;
+}
+
+/* Bordes institucionales */
+.border-left-primary {
+  border-left: 5px solid #611323 !important;
+}
+
+.border-left-secondary {
+  border-left: 5px solid #1e5b4f !important;
+}
+
+.border-left-warning {
+  border-left: 5px solid #ff9800 !important;
+}
+
+.border-left-mostaza {
+  border-left: 4px solid #a57f2c !important;
+}
+
+/* Banners institucionales de alerta */
+.alert-banner-warning {
+  border-radius: 8px !important;
+  border-left: 5px solid #ff9800 !important;
+  background-color: #fff8e1 !important;
+  color: #856404 !important;
+  padding: 12px 16px !important;
+}
+
+.alert-banner-info {
+  border-radius: 8px !important;
+  border-left: 5px solid #0288d1 !important;
+  background-color: #e1f5fe !important;
+  color: #01579b !important;
+  padding: 12px 16px !important;
+}
+
+.alert-banner-success {
+  border-radius: 8px !important;
+  border-left: 5px solid #2e7d32 !important;
+  background-color: #e8f5e9 !important;
+  color: #1b5e20 !important;
+  padding: 12px 16px !important;
+}
+
+mat-icon.icon-11 {
+  font-size: 11px !important;
+  width: 11px !important;
+  height: 11px !important;
+  line-height: 11px !important;
+}
+
+mat-icon.icon-12 {
+  font-size: 12px !important;
+  width: 12px !important;
+  height: 12px !important;
+  line-height: 12px !important;
+}
+
+mat-icon.icon-13 {
+  font-size: 13px !important;
+  width: 13px !important;
+  height: 13px !important;
+  line-height: 13px !important;
+}
+
+mat-icon.icon-14 {
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  line-height: 14px !important;
+}
+
+mat-icon.icon-15 {
+  font-size: 15px !important;
+  width: 15px !important;
+  height: 15px !important;
+  line-height: 15px !important;
+}
+
+mat-icon.icon-16 {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+  line-height: 16px !important;
+}
+
+mat-icon.icon-18 {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  line-height: 18px !important;
+}
+
+mat-icon.icon-20 {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+}
+
+mat-icon.icon-24 {
+  font-size: 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  line-height: 24px !important;
+}
+
+mat-icon.icon-28 {
+  font-size: 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  line-height: 28px !important;
+}
+
+mat-icon.icon-32 {
+  font-size: 32px !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+}
+
+mat-icon.icon-36 {
+  font-size: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  line-height: 36px !important;
+}
+
+mat-icon.icon-40 {
+  font-size: 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+}
+
+mat-icon.icon-48 {
+  font-size: 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  line-height: 48px !important;
+}
+
+mat-icon.icon-56 {
+  font-size: 56px !important;
+  width: 56px !important;
+  height: 56px !important;
+  line-height: 56px !important;
+}
+
+mat-icon.icon-64 {
+  font-size: 64px !important;
+  width: 64px !important;
+  height: 64px !important;
+  line-height: 64px !important;
+}
+
+/* Tipografías numéricas fijas estándar */
+.text-10 { font-size: 10px !important; }
+.text-11 { font-size: 11px !important; }
+.text-12 { font-size: 12px !important; }
+.text-13 { font-size: 13px !important; }
+.text-13-5 { font-size: 13.5px !important; }
+.text-14 { font-size: 14px !important; }
+.text-15 { font-size: 15px !important; }
+.text-16 { font-size: 16px !important; }
+.text-18 { font-size: 18px !important; }
+.text-20 { font-size: 20px !important; }
+.text-24 { font-size: 24px !important; }
+.text-28 { font-size: 28px !important; }
+.text-32 { font-size: 32px !important; }
+
+/* Micro-espaciados */
+.mr-2px { margin-right: 2px !important; }
+.mr-4px { margin-right: 4px !important; }
+.mr-5px { margin-right: 5px !important; }
+.mr-6px { margin-right: 6px !important; }
+.mr-8px { margin-right: 8px !important; }
+.mr-12px { margin-right: 12px !important; }
+
+/* Colores institucionales reutilizables */
+.text-vino { color: #611323 !important; }
+.text-verde { color: #1e5b4f !important; }
+.text-oro { color: #a57f2c !important; }
+.text-dorado-claro { color: #edd899 !important; }
+.text-azul-doc { color: #004085 !important; }
+.text-morado { color: #6f42c1 !important; }
+
+/* Badges suaves y pasteles para métricas y dashboards */
+.badge-soft-verde { background: rgba(30, 91, 79, 0.1) !important; color: #1e5b4f !important; }
+.badge-soft-vino { background: rgba(97, 19, 35, 0.1) !important; color: #611323 !important; }
+.badge-soft-ambar { background: rgba(217, 119, 6, 0.1) !important; color: #d97706 !important; }
+.badge-soft-oro { background: rgba(165, 127, 44, 0.12) !important; color: #a57f2c !important; }
+.badge-soft-azul { background: rgba(33, 150, 243, 0.1) !important; color: #0284c7 !important; }
+.badge-soft-naranja { background: rgba(234, 88, 12, 0.1) !important; color: #ea580c !important; }
+
+.badge-kpi-success {
+  background: #e6f4ea !important;
+  color: #137333 !important;
+  font-weight: 700 !important;
+  font-size: 0.75rem !important;
+}
+
+.badge-kpi-danger {
+  background: #fce8e6 !important;
+  color: #c5221f !important;
+  font-weight: 700 !important;
+  font-size: 0.75rem !important;
+}
+
+.kpi-progress-track {
+  height: 5px !important;
+  border-radius: 4px !important;
+  background: #e2e8f0 !important;
+}
+
+.kpi-progress-bar-verde {
+  background: #1e5b4f !important;
+  border-radius: 4px !important;
+}
+
+.kpi-progress-bar-vino {
+  background: #611323 !important;
+  border-radius: 4px !important;
+}
+
+.text-xs,
+.font-size-xs {
+  font-size: 0.75rem !important; /* 12px */
+}
+
+.text-xxs,
+.font-size-xxs {
+  font-size: 0.6875rem !important; /* 11px */
+}
+
+.vertical-align-middle {
+  vertical-align: middle !important;
+}
+
+.cursor-help {
+  cursor: help !important;
+}
+
+.justify-items-center {
+  justify-items: center !important;
+}
+
+/* Alturas y anchos fijos auxiliares */
+.h-6px { height: 6px !important; }
+.h-8px { height: 8px !important; }
+.h-48px { height: 48px !important; }
+.h-54px { height: 54px !important; }
+.w-50px { width: 50px !important; }
+.w-70px { width: 70px !important; }
+.w-80px { width: 80px !important; }
+.w-100px { width: 100px !important; }
+.w-110px { width: 110px !important; }
+.w-130px { width: 130px !important; }
+.w-140px { width: 140px !important; }
+.w-150px { width: 150px !important; }
+.w-250px { width: 250px !important; }
+.w-300px { width: 300px !important; }
+.w-320px { width: 320px !important; }
+
+.max-w-300 { max-width: 300px !important; }
+.max-w-320 { max-width: 320px !important; }
+.max-w-400 { max-width: 400px !important; }
+.max-w-420 { max-width: 420px !important; }
+.max-w-500 { max-width: 500px !important; }
+.max-w-520 { max-width: 520px !important; }
+.max-w-50vw { max-width: 50vw !important; }
+
+
+
+.min-h-400 { min-height: 400px !important; }
+.min-h-500 { min-height: 500px !important; }
+
+.cursor-pointer { cursor: pointer !important; }
+.font-monospace { font-family: monospace !important; }
+.fst-italic { font-style: italic !important; }
+.lh-sm { line-height: 1.2 !important; }
+.position-relative { position: relative !important; }
+.overflow-visible { overflow: visible !important; }
+.z-index-10 { z-index: 10 !important; }
+.opacity-90 { opacity: 0.9 !important; }
+.flex-auto-min-0 { min-width: 0 !important; flex: 1 1 auto !important; }
+
+.spinner-3rem { width: 3rem !important; height: 3rem !important; }
+
+/* Bordes y acentos laterales */
+.border-left-verde-accent { border-left: 5px solid #1e3d2f !important; }
+.border-left-azul-accent { border-left: 5px solid #2b6cb0 !important; }
+.border-left-rosa-accent { border-left: 5px solid #b83280 !important; }
+.card-border-right-vino { border-right: 5px solid #611323 !important; border-radius: 12px !important; }
+
+/* Contenedores y tracks de progreso */
+.progress-track-xs { height: 6px !important; border-radius: 3px !important; }
+.progress-track-sm { height: 8px !important; border-radius: 4px !important; background-color: #e2e8f0 !important; }
+
+/* Badges específicos */
+.badge-coord-preview {
+  margin-top: -5px !important;
+  padding: 5px !important;
+  background: #f8f9fa !important;
+  border-radius: 5px !important;
+  border: 1px solid #e9ecef !important;
+}
+
+.badge-slate-pill {
+  background-color: #e2e8f0 !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+}
+
+.banner-alerta-cream {
+  background-color: #fdf8e6 !important;
+  border-top: 2px solid #e6d194 !important;
+}
+
+.banner-alerta-oro-accent {
+  background-color: #fdfbf7 !important;
+  border: 1px solid #ebd9b4 !important;
+  border-left: 4px solid #a57f2c !important;
+}
+
+.page-bg-gradient {
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+  min-height: 90vh !important;
+}
+
+.bg-blue-soft {
+  background: #e3f2fd !important;
+}
+
+.header-dictamen-ee {
+  color: #fff !important;
+  background-color: #1e5b4f !important;
+}
+
+.header-dictamen-nc {
+  color: #fff !important;
+  background-color: #611323 !important;
+}
+
+.bg-vino-header {
+  background-color: #611323 !important;
+}
+
+.rounded-top-card {
+  border-top-left-radius: 12px !important;
+  border-top-right-radius: 12px !important;
+}
+
+/* Micro badges y chips */
+.badge-micro {
+  font-size: 0.68rem !important;
+  padding: 2px 6px !important;
+}
+
+.text-blue { color: #2563eb !important; }
+.text-pink { color: #db2777 !important; }
+.text-azul { color: #0284c7 !important; }
+.text-naranja { color: #ea580c !important; }
+.text-slate-light { color: #cbd5e1 !important; }
+.text-slate { color: #475569 !important; }
+.text-muted-light { color: #aaa !important; }
+.text-info-dark { color: #0c5460 !important; }
+
+
+.min-w-280 { min-width: 280px !important; }
+.max-w-220 { max-width: 220px !important; }
+.max-w-600 { max-width: 600px !important; }
+.w-140px { width: 140px !important; }
+.w-450px { width: 450px !important; }
+.h-32px { height: 32px !important; }
+.h-34px { height: 34px !important; }
+
+.icon-avatar-38-vino {
+  width: 38px !important;
+  height: 38px !important;
+  background: rgba(97, 19, 35, 0.08) !important;
+  color: #611323 !important;
+}
+
+.badge-info-pill {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  padding: 8px 14px !important;
+  font-size: 0.8rem !important;
+  border-radius: 20px !important;
+}
+
+.badge-code-dark {
+  background-color: #212529 !important;
+  color: #ffffff !important;
+  font-size: 0.82rem !important;
+  font-family: monospace !important;
+  padding: 5px 9px !important;
+  border-radius: 4px !important;
+  display: inline-block !important;
+}
+
+.badge-chip-pink {
+  color: #d63384 !important;
+  background-color: #f8f9fa !important;
+  padding: 2px 6px !important;
+  border-radius: 4px !important;
+  font-weight: 600 !important;
+}
+
+.border-dashed-8 {
+  border: 1px dashed #ccc !important;
+  border-radius: 8px !important;
+}
+
+.transition-transform {
+  transition: transform 0.2s ease !important;
+}
+
+.transition-base {
+  transition: all 0.3s ease !important;
+}
+
+.badge-corner-top-right {
+  position: absolute !important;
+  top: -5px !important;
+  right: 5px !important;
+  z-index: 10 !important;
+  font-weight: bold !important;
+}
+
+.map-container-250 {
+  height: 250px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  position: relative !important;
+}
+
+.bg-modal-backdrop-soft {
+  background: rgba(0, 0, 0, 0.5) !important;
+}
+
+.bg-slate-900 {
+  background-color: #0f172a !important;
+}
+
+.fs-15 {
+  font-size: 0.95rem !important;
+}
+
+.img-thumbnail-45 {
+  width: 45px !important;
+  height: 45px !important;
+  object-fit: cover !important;
+}
+
+.progress-track-18 {
+  height: 18px !important;
+  border-radius: 9px !important;
+}
+
+.h-220px { height: 220px !important; }
+.img-preview-260 { max-height: 260px !important; object-fit: cover !important; }
+.img-contain-210 { max-height: 210px !important; object-fit: contain !important; }
+
+
+
+
+
+

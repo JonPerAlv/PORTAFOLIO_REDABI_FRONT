@@ -1,0 +1,34 @@
+<div class="welcome-redabi-dashboard">
+  <!-- Panel Principal: Bienvenida e Identidad -->
+  <div class="welcome-left-panel" style="background-image: url('assets/images/fondoBienvenida.jpg');">
+    <div class="welcome-left-body">
+      <div class="welcome-text-content">
+        <div class="welcome-badge">EL MAÍZ ES LA RAÍZ</div>
+        
+        <h1 class="welcome-user-title">Bienvenido, {{ nombreUsuario }}</h1>
+        
+        <div class="welcome-session-details">
+          <div class="session-detail-item">
+            <span class="detail-label">ENTIDAD DE LA SESIÓN</span>
+            <span class="detail-value text-noto-sans-bold">{{ cDescEntidadFederativa || 'Estado de México' }}</span>
+          </div>
+          <div class="session-detail-item">
+            <span class="detail-label">ROL</span>
+            <span class="detail-value text-noto-sans-bold">Técnico de campo</span>
+          </div>
+        </div>
+        
+        <div class="welcome-actions-row">
+          <button class="action-btn ask-maiztro text-noto-sans-bold" (click)="abrirElMaiztro()">
+            <mat-icon>chat_bubble_outline</mat-icon>
+            <span>Pregúntale a El Maiztro</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="maiz-character-wrapper">
+        <img src="assets/images/LogoMascotaBienvenida.png" alt="El Maíz es la Raíz" class="maiz-character-img">
+      </div>
+    </div>
+  </div>
+</div>

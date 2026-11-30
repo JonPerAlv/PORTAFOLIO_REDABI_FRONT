@@ -1,0 +1,354 @@
+<div class="jcf-modulo">
+
+  <!-- Encabezado -->
+  <div class="jcf-banner encabezado">
+    <div>
+      <h1 class="jcf-titulo">Carga de padrones</h1>
+      <span class="jcf-subtitulo">
+        Sube los archivos tal como se descargaron del portal. No editar el contenido.
+      </span>
+    </div>
+    <div class="encabezado-acciones">
+      <span class="jcf-chip jcf-chip--neutral">Corte {{ fechaCorteDeclarada | date:'dd/MM/yyyy' }}</span>
+    </div>
+  </div>
+
+  <!-- Zonas de carga -->
+  <div class="zonas">
+
+    <!-- Jóvenes -->
+    <div class="zona" [class.zona--cargada]="archivoJovenes"
+         (dragover)="onDragOver($event)" (drop)="onDropNacional($event, 'jovenes')"
+         (click)="archivoJovenes ? null : inputJov.click()">
+      <input #inputJov type="file" hidden accept=".xlsx,.xls,.csv"
+             (change)="onFileNacional($event, 'jovenes')">
+
+      <ng-container *ngIf="!archivoJovenes">
+        <mat-icon class="zona-icono">upload_file</mat-icon>
+        <span class="jcf-etiqueta">Jóvenes · hoja Aprendiz JCF</span>
+        <span class="zona-texto">Arrastre el .xlsx o <b>elija archivo</b></span>
+        <span class="zona-pie">Archivo nacional</span>
+      </ng-container>
+
+      <ng-container *ngIf="archivoJovenes">
+        <mat-icon class="zona-icono zona-icono--ok">check_circle</mat-icon>
+        <span class="jcf-etiqueta">Jóvenes · hoja Aprendiz JCF</span>
+        <span class="zona-texto">{{ archivoJovenes.nombre }}</span>
+        <span class="zona-pie">
+          {{ archivoJovenes.filasCount.toLocaleString() }} filas · {{ archivoJovenes.tamanoKb }} KB
+        </span>
+        <button type="button" class="jcf-enlace"
+                (click)="$event.stopPropagation(); removerNacional('jovenes')">Quitar</button>
+      </ng-container>
+    </div>
+
+    <!-- Tutores -->
+    <div class="zona" [class.zona--cargada]="archivoTutores"
+         (dragover)="onDragOver($event)" (drop)="onDropNacional($event, 'tutores')"
+         (click)="archivoTutores ? null : inputTut.click()">
+      <input #inputTut type="file" hidden accept=".xlsx,.xls,.csv"
+             (change)="onFileNacional($event, 'tutores')">
+
+      <ng-container *ngIf="!archivoTutores">
+        <mat-icon class="zona-icono">upload_file</mat-icon>
+        <span class="jcf-etiqueta">Tutores · hoja Tutores JCF</span>
+        <span class="zona-texto">Arrastre el .xlsx o <b>elija archivo</b></span>
+        <span class="zona-pie">Archivo nacional</span>
+      </ng-container>
+
+      <ng-container *ngIf="archivoTutores">
+        <mat-icon class="zona-icono zona-icono--ok">check_circle</mat-icon>
+        <span class="jcf-etiqueta">Tutores · hoja Tutores JCF</span>
+        <span class="zona-texto">{{ archivoTutores.nombre }}</span>
+        <span class="zona-pie">
+          {{ archivoTutores.filasCount.toLocaleString() }} filas · {{ archivoTutores.tamanoKb }} KB
+        </span>
+        <button type="button" class="jcf-enlace"
+                (click)="$event.stopPropagation(); removerNacional('tutores')">Quitar</button>
+      </ng-container>
+    </div>
+
+    <!-- Planes por estado: resumen -->
+    <div class="zona zona--planes">
+      <mat-icon class="zona-icono">folder_shared</mat-icon>
+      <span class="jcf-etiqueta">Planes de actividades · 1 por entidad</span>
+      <span class="zona-texto">Un archivo por estado, más abajo</span>
+      <div class="jcf-chips zona-chips">
+        <span class="jcf-chip" *ngFor="let p of planesEstado"
+              [class.jcf-chip--success]="p.archivo"
+              [class.jcf-chip--neutral]="!p.archivo">
+          <mat-icon *ngIf="p.archivo">check</mat-icon>
+          {{ p.estado ? p.estado.cNombreEstado : 'Sin estado' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de corte y acciones -->
+  <div class="jcf-card jcf-card--pad barra-corte">
+    <div class="jcf-campo">
+      <span class="jcf-etiqueta">Fecha de corte declarada</span>
+      <!-- Editable: el archivo de la STPS suele llegar días después del corte al que
+           corresponde, y hasta ahora la pantalla asumía el día en que se subía. -->
+      <input type="date" class="barra-fecha"
+             [(ngModel)]="fechaCorteDeclarada" name="fechaCorteDeclarada"
+             [max]="hoyISO" />
+    </div>
+
+    <div class="jcf-campo barra-snapshot">
+      <span class="jcf-etiqueta">Último snapshot procesado</span>
+      <span class="barra-valor" *ngIf="ultimoSnapshot">
+        Corte {{ (ultimoSnapshot.dFechaCorte || ultimoSnapshot.dFechaRegistro) | date:'dd/MM/yyyy' }} ·
+        {{ ultimoSnapshot.iTotalAprendicesSnapshot | number }} jóvenes ·
+        cerrado el {{ ultimoSnapshot.dFechaRegistro | date:'dd/MM/yyyy HH:mm' }}
+      </span>
+      <span class="barra-valor jcf-tenue" *ngIf="!ultimoSnapshot">
+        Todavía no se congela ningún padrón oficial.
+      </span>
+    </div>
+
+    <div class="barra-acciones">
+      <button type="button" class="jcf-btn jcf-btn--ghost" (click)="reiniciarFormulario()">
+        Limpiar archivos cargados
+      </button>
+      <button type="button" class="jcf-btn jcf-btn--azul"
+              [disabled]="!puedeReconciliar || reconciliando"
+              (click)="reconciliarTodo(false)">
+        <mat-spinner *ngIf="reconciliando" diameter="18"></mat-spinner>
+        <mat-icon *ngIf="!reconciliando">sync</mat-icon>
+        {{ reconciliando ? 'Procesando…' : 'Preprocesar' }}
+      </button>
+      <button type="button" class="jcf-btn jcf-btn--confirmar"
+              [disabled]="!puedeReconciliar || reconciliando"
+              (click)="reconciliarTodo(true)">
+        <mat-icon>play_arrow</mat-icon>Confirmar padrón
+      </button>
+    </div>
+  </div>
+
+  <div class="jcf-nota jcf-nota--info" *ngIf="!puedeReconciliar">
+    <mat-icon>info</mat-icon>
+    <span>
+      Para preprocesar o confirmar el padrón hay que cargar primero los archivos de
+      <b>Jóvenes</b> y <b>Tutores</b>. Los planes por estado son opcionales.
+    </span>
+  </div>
+
+  <!-- Planes por estado -->
+  <div class="jcf-card jcf-card--pad planes">
+    <div class="planes-encabezado">
+      <div>
+        <span class="jcf-seccion-titulo">Planes de actividades por estado</span>
+        <span class="jcf-subtitulo">Un archivo de planes por cada entidad federativa.</span>
+      </div>
+      <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm" (click)="agregarPlan()">
+        <mat-icon>add</mat-icon>Agregar estado
+      </button>
+    </div>
+
+    <div class="plan-fila" *ngFor="let plan of planesEstado; let i = index">
+      <div class="jcf-campo plan-estado">
+        <label class="jcf-etiqueta">Estado {{ i + 1 }}</label>
+        <mat-form-field appearance="outline" class="plan-select">
+          <mat-select [(value)]="plan.estado" [compareWith]="compareEstado"
+                      [disabled]="cargandoCatalogo" placeholder="Entidad federativa">
+            <mat-option *ngFor="let e of catalogoEstados" [value]="e"
+                        [disabled]="estadoOcupadoEnPlan(plan.id, e)">
+              {{ e.cNombreEstado }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="zona zona--plan" [class.zona--cargada]="plan.archivo"
+           [class.zona--inactiva]="!plan.estado"
+           (dragover)="onDragOver($event)" (drop)="onDropPlan($event, plan)"
+           (click)="plan.estado && inputPlan.click()">
+        <input #inputPlan type="file" hidden accept=".xlsx,.xls,.csv"
+               (change)="onFilePlan($event, plan)">
+
+        <ng-container *ngIf="!plan.archivo">
+          <mat-icon class="zona-icono zona-icono--sm">upload_file</mat-icon>
+          <span class="zona-texto">
+            {{ plan.estado ? 'Arrastre el .xlsx o elija archivo' : 'Seleccione primero el estado' }}
+          </span>
+        </ng-container>
+
+        <ng-container *ngIf="plan.archivo">
+          <mat-icon class="zona-icono zona-icono--sm zona-icono--ok">check_circle</mat-icon>
+          <span class="zona-texto">{{ plan.archivo.nombre }}</span>
+          <span class="zona-pie">{{ plan.archivo.filasCount.toLocaleString() }} filas</span>
+          <button type="button" class="jcf-enlace"
+                  (click)="$event.stopPropagation(); removerPlan(plan)">Quitar</button>
+        </ng-container>
+      </div>
+
+      <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm plan-eliminar"
+              [disabled]="planesEstado.length <= 1" (click)="eliminarPlan(plan.id)">
+        <mat-icon>delete_outline</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Snapshots y cargas anteriores: consulta, no operación diaria. Van colapsados. -->
+  <details class="detalle-cargas">
+    <summary class="jcf-seccion-titulo"><mat-icon>history</mat-icon>Ver detalle de las cargas</summary>
+
+  <!-- Snapshots oficiales -->
+  <div class="jcf-card">
+    <div class="jcf-card-encabezado">
+      <span class="jcf-seccion-titulo">Snapshots oficiales del padrón</span>
+      <span class="jcf-espacio"></span>
+      <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+              (click)="cargarSnapshotsOficiales()">
+        <mat-icon>refresh</mat-icon>Actualizar
+      </button>
+    </div>
+
+    <div class="jcf-vacio" *ngIf="!snapshotsOficiales.length">
+      <mat-icon>collections_bookmark</mat-icon>
+      <span>Todavía no se ha cerrado ningún corte. Un snapshot se congela al confirmar
+            el padrón, no al subir un archivo a staging.</span>
+    </div>
+
+    <div class="jcf-tabla-wrap" *ngIf="snapshotsOficiales.length">
+      <table class="jcf-tabla">
+        <thead>
+          <!-- Sólo lo que jcf.JCF_Snapshots guarda de verdad: clave, tipo y fecha del
+               cierre. Archivo, filas y totales salían de la bitácora de cargas y de un
+               COUNT del momento de la consulta, no del corte. -->
+          <tr>
+            <th>Snapshot</th>
+            <th>Estatus</th>
+            <th>Fecha de corte</th>
+            <th class="jcf-num">Jóvenes</th>
+            <th class="jcf-num">Tutores</th>
+            <th class="jcf-num">Bajas</th>
+            <th>Cerrado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let s of snapshotsOficiales; trackBy: trackPorSnapshot">
+            <td class="jcf-fuerte">#{{ s.iCveSnapshot }}</td>
+            <td>
+              <span class="jcf-chip"
+                    [ngClass]="s.bEsOficialVigente ? 'jcf-chip--success' : 'jcf-chip--neutral'">
+                {{ s.bEsOficialVigente ? 'Corte vigente' : 'Histórico' }}
+              </span>
+            </td>
+            <td>{{ (s.dFechaCorte || s.dFechaRegistro) | date:'dd/MM/yyyy' }}</td>
+            <td class="jcf-num">{{ s.iTotalAprendicesSnapshot | number }}</td>
+            <td class="jcf-num">{{ s.iTotalTutoresSnapshot | number }}</td>
+            <!-- Las bajas de la corrida viajan en iTotalFilas: el DTO no tiene un campo
+                 propio para ellas y ése quedó libre al cambiar de tabla. -->
+            <td class="jcf-num">{{ s.iTotalFilas | number }}</td>
+            <td>{{ s.dFechaRegistro | date:'dd/MM/yyyy HH:mm' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Cargas anteriores -->
+  <div class="jcf-card">
+    <div class="jcf-card-encabezado">
+      <span class="jcf-seccion-titulo">Cargas anteriores</span>
+      <span class="jcf-espacio"></span>
+      <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+              (click)="cargarCargasAnterioresDB()">
+        <mat-icon>refresh</mat-icon>Actualizar
+      </button>
+    </div>
+
+    <div class="jcf-vacio" *ngIf="!cargasAnteriores.length">
+      <mat-icon>inbox</mat-icon>
+      <span>No hay lotes de carga registrados aún.</span>
+    </div>
+
+    <div class="lote" *ngFor="let g of cargasAgrupadasPorCorte; trackBy: trackPorCorte">
+      <div class="lote-encabezado">
+        <mat-icon>inventory_2</mat-icon>
+        <div>
+          <!-- La fecha llega en ISO desde el SP; el agrupador usa esa cadena como llave y
+               aquí se muestra en el formato de siempre. "Sin fecha de corte" pasa tal cual. -->
+          <span class="jcf-fuerte">Corte {{ (g.corte | date:'dd/MM/yyyy') || g.corte }}</span>
+          <span class="jcf-tenue"> · {{ g.archivos.length }} archivo(s)</span>
+        </div>
+      </div>
+
+      <div class="jcf-tabla-wrap">
+        <table class="jcf-tabla">
+          <thead>
+            <tr>
+              <th>Archivo</th>
+              <th>Tipo</th>
+              <th>SHA-256</th>
+              <th class="jcf-num">Filas</th>
+              <th>Estatus</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let c of g.archivos">
+              <td class="jcf-fuerte">{{ c.archivo }}</td>
+              <td>{{ c.tipo }}</td>
+              <td class="jcf-mono">{{ c.hash }}</td>
+              <td class="jcf-num">{{ c.filas }}</td>
+              <td>
+                <span class="jcf-chip"
+                      [ngClass]="c.chipClass === 'chip-rejected' ? 'jcf-chip--guinda'
+                                : c.chipClass === 'chip-processing' ? 'jcf-chip--warning'
+                                : 'jcf-chip--success'">{{ c.estado }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  </details>
+
+</div>
+
+<!-- Modal de layout inválido -->
+<div class="modal-overlay" *ngIf="mostrarLayoutModal" (click)="cerrarLayoutModal()">
+  <div class="jcf-modulo modal-panel jcf-card jcf-card--pad jcf-card--flotante"
+       (click)="$event.stopPropagation()">
+    <div class="modal-encabezado">
+      <mat-icon>error</mat-icon>
+      <div>
+        <span class="jcf-seccion-titulo">Layout inválido · {{ layoutError?.tipo | uppercase }}</span>
+        <span class="jcf-subtitulo">{{ layoutError?.nombreArchivo }}</span>
+      </div>
+    </div>
+
+    <p class="jcf-subtitulo">
+      El archivo no cumple con el layout oficial de la STPS. Verifique que no haya columnas
+      renombradas y que el archivo corresponda al tipo seleccionado.
+    </p>
+
+    <div class="comparativa">
+      <div class="comparativa-col">
+        <span class="jcf-etiqueta">Esperadas ({{ layoutError?.columnasEsperadas?.length }})</span>
+        <span class="jcf-chip jcf-chip--neutral"
+              *ngFor="let c of layoutError?.columnasEsperadas">{{ c }}</span>
+      </div>
+      <div class="comparativa-col">
+        <span class="jcf-etiqueta">Encontradas ({{ layoutError?.columnasEncontradas?.length }})</span>
+        <span class="jcf-chip jcf-chip--info"
+              *ngFor="let c of layoutError?.columnasEncontradas">{{ c }}</span>
+        <span class="jcf-tenue" *ngIf="!layoutError?.columnasEncontradas?.length">
+          Sin encabezados detectados
+        </span>
+      </div>
+      <div class="comparativa-col" *ngIf="layoutError?.columnasFaltantes?.length">
+        <span class="jcf-etiqueta">Faltantes ({{ layoutError?.columnasFaltantes?.length }})</span>
+        <span class="jcf-chip jcf-chip--guinda"
+              *ngFor="let c of layoutError?.columnasFaltantes">{{ c }}</span>
+      </div>
+    </div>
+
+    <div class="modal-acciones">
+      <button type="button" class="jcf-btn" (click)="cerrarLayoutModal()">Entendido</button>
+    </div>
+  </div>
+</div>

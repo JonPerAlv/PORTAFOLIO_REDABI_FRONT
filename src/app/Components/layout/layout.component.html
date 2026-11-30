@@ -1,0 +1,530 @@
+﻿<mat-toolbar class="main-toolbar">
+  <button mat-icon-button (click)="toggleSidenav()" [matTooltip]="isSidenavOpen ? 'Cerrar Menú' : 'Abrir Menú'"
+    class="menu-toggle-btn" [class.menu-closed]="!isSidenavOpen">
+    <img src="assets/icons/menu-toggle.svg" alt="Menú" class="menu-toggle-custom-icon" />
+  </button>
+
+  <div class="brand" [routerLink]="getInicioRoute()" style="cursor: pointer;">
+    <img src="assets/images/iconSIMAIZ.png" alt="REDMAÍZ" class="brand-logo-small"
+         style="width: 36px !important; height: 36px !important; min-width: 36px !important; max-width: 36px !important; max-height: 36px !important; border-radius: 50% !important; background-color: #ffffff !important; padding: 4px !important; box-sizing: border-box !important; object-fit: contain !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important; display: inline-block !important; vertical-align: middle !important;">
+    <span class="brand-text">REDMAÍZ</span>
+  </div>
+
+  <span class="spacer"></span>
+
+  <!-- Desktop Menu -->
+  <div class="desktop-user" *ngIf="!isMobile">
+    <div class="user-info">
+      <span class="header-svg-icon icon-usuario" style="margin-right: 6px;"></span>
+      <span class="user-name text-noto-sans-regular">{{cUsuario}}</span>
+      <span class="user-separator">|</span>
+      <span class="user-role text-noto-sans-bold">{{cDescRol}}</span>
+      <span class="user-separator" *ngIf="cDescEntidadFederativa">|</span>
+      <span class="user-location text-noto-sans-bold" *ngIf="cDescEntidadFederativa">{{cDescEntidadFederativa}}</span>
+    </div>
+    <button mat-icon-button (click)="toggleDrawerAvisos()" matTooltip="Notificaciones" class="settings-btn notices-header-btn" style="margin-right: 8px; position: relative;">
+      <mat-icon>notifications</mat-icon>
+      <span class="custom-header-badge" *ngIf="cantidadBadgeCampana > 0">{{ cantidadBadgeCampana }}</span>
+    </button>
+    <button mat-icon-button [matMenuTriggerFor]="userSettingsMenu" matTooltip="Configuración" class="settings-btn">
+      <span class="header-svg-icon icon-settings" style="width: 20px; height: 20px; min-width: 20px;"></span>
+    </button>
+    <button mat-icon-button (click)="cerrarSesion()" matTooltip="Cerrar Sesión" class="logout-btn">
+      <mat-icon>logout</mat-icon>
+    </button>
+  </div>
+
+  <!-- User Settings Menu -->
+  <mat-menu #userSettingsMenu="matMenu" class="user-settings-menu" xPosition="before">
+    <div class="settings-menu-header">
+      <mat-icon class="header-icon">account_circle</mat-icon>
+      <div class="header-text">
+        <div class="header-title">Mi Cuenta</div>
+        <div class="header-subtitle">{{cUsuario}}</div>
+      </div>
+    </div>
+    <button mat-menu-item routerLink="MIG_DatosUsuario" class="settings-menu-item">
+      <span class="nav-svg-icon icon-usuario" style="background-color: #611323; width: 18px; height: 18px; margin-right: 12px;"></span>
+      <span class="item-label">Datos de Usuario</span>
+    </button>
+    <button mat-menu-item *ngIf="esTecnico()" routerLink="REDABI_DatosTecnico" class="settings-menu-item">
+      <span class="nav-svg-icon icon-datos-tecnico" style="background-color: #611323; width: 18px; height: 18px; margin-right: 12px;"></span>
+      <span class="item-label">Datos Técnico</span>
+    </button>
+    <mat-divider class="subtle-divider"></mat-divider>
+    <button mat-menu-item (click)="cerrarSesion()" class="settings-menu-item logout-item">
+      <mat-icon class="item-icon">logout</mat-icon>
+      <span class="item-label">Cerrar Sesión</span>
+    </button>
+  </mat-menu>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu-trigger" *ngIf="isMobile">
+    <button mat-icon-button [matMenuTriggerFor]="mobileMenu" #menuTrigger="matMenuTrigger" class="user-btn-mobile"
+      (click)="$event.stopPropagation()">
+      <mat-icon>account_circle</mat-icon>
+    </button>
+
+    <mat-menu #mobileMenu="matMenu" class="mobile-menu-panel" [overlapTrigger]="false" hasBackdrop="true">
+      <div class="mobile-user-info" (click)="$event.stopPropagation()">
+        <mat-icon>person</mat-icon>
+        <span>{{cUsuario}}</span>
+      </div>
+      <mat-divider></mat-divider>
+      <div class="mobile-user-details" (click)="$event.stopPropagation()">
+        <div>{{cDescRol}}</div>
+        <div *ngIf="cDescEntidadFederativa">{{cDescEntidadFederativa}}</div>
+      </div>
+      <mat-divider></mat-divider>
+      <button mat-menu-item routerLink="MIG_DatosUsuario" class="settings-item">
+        <mat-icon>badge</mat-icon>
+        <span class="text-noto-sans-regular">Mis Datos</span>
+      </button>
+      <mat-divider></mat-divider>
+      <button mat-menu-item (click)="cerrarSesion()" class="logout-item">
+        <mat-icon>logout</mat-icon>
+        <span>Cerrar Sesión</span>
+      </button>
+    </mat-menu>
+  </div>
+</mat-toolbar>
+
+<mat-sidenav-container class="main-container">
+  <mat-sidenav #sidenav opened="false" [mode]="isMobile ? 'over' : 'side'" class="main-sidenav">
+    <mat-nav-list class="nav-list premium-nav-list" (click)="closeSidenavOnMobile()">
+      <!-- Inicio -->
+      <mat-list-item [routerLink]="getInicioRoute()" routerLinkActive="active" class="nav-item">
+        <span matListItemIcon class="nav-svg-icon icon-inicio"></span>
+        <span matListItemTitle class="nav-title">INICIO</span>
+      </mat-list-item>
+
+      <mat-list-item routerLink="REDABI_DatosTecnico" *ngIf="esTecnico()" routerLinkActive="active"
+        class="nav-item">
+        <span matListItemIcon class="nav-svg-icon icon-datos-tecnico"></span>
+        <span matListItemTitle class="nav-title">Mis Datos Técnico</span>
+      </mat-list-item>
+
+      <!-- Oficinas Centrales (rol 23): seguimiento, solo consulta -->
+      <mat-list-item routerLink="REDABI_OCCuellosBotella" *ngIf="this.ValidarSubMenu('REDABI_OCCuellosBotella')"
+        routerLinkActive="active" class="nav-item">
+        <mat-icon matListItemIcon>filter_alt</mat-icon>
+        <span matListItemTitle class="nav-title">Cuellos de botella</span>
+      </mat-list-item>
+
+      <mat-list-item routerLink="REDABI_OCTecnicos" *ngIf="this.ValidarSubMenu('REDABI_OCTecnicos')"
+        routerLinkActive="active" class="nav-item">
+        <mat-icon matListItemIcon>engineering</mat-icon>
+        <span matListItemTitle class="nav-title">Técnicos</span>
+      </mat-list-item>
+
+      <mat-divider class="nav-divider"></mat-divider>
+
+      <!-- Grupo JCF: Jóvenes Construyendo el Futuro -->
+      <!-- Cada sección con su rol: encargada, enlace estatal o técnico tutor. El
+           administrador ve todo. Qué ve cada rol lo decide MIG_RolOperacion. -->
+      <mat-expansion-panel class="menu-panel" [expanded]="true" *ngIf="this.ValidarSubMenu('JCF_Inicio') || this.ValidarSubMenu('JCF_CargaComponent') || this.ValidarSubMenu('JCF_ExcepcionesComponent') || this.ValidarSubMenu('JCF_TableroNacionalComponent') || this.ValidarSubMenu('JCF_PadronTutoresComponent') || this.ValidarSubMenu('JCF_PadronJovenesComponent') || this.ValidarSubMenu('JCF_TableroEnlaceComponent') || this.ValidarSubMenu('JCF_VerificarBajasComponent') || this.ValidarSubMenu('JCF_PadronTecnicoComponent') || this.ValidarSubMenu('JCF_TramitarBajasComponent') || this.ValidarSubMenu('JCF_PadronBajasComponent')">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="menu-header">
+            <span class="nav-svg-icon icon-jovenes"></span>
+            <span class="menu-title">JÓVENES CONSTRUYENDO EL FUTURO (JCF)</span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <mat-nav-list class="submenu-list">
+          <mat-list-item routerLink="JCF_Inicio" *ngIf="this.ValidarSubMenu('JCF_Inicio')" routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-inicio"></span>
+            <span class="submenu-title">Inicio</span>
+          </mat-list-item>
+
+          <!-- Opciones Encargada / Admin -->
+          <mat-list-item routerLink="JCF_CargaComponent" *ngIf="this.ValidarSubMenu('JCF_CargaComponent')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>upload_file</mat-icon>
+            <span class="submenu-title">Carga de Archivos STPS</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="JCF_ExcepcionesComponent" *ngIf="this.ValidarSubMenu('JCF_ExcepcionesComponent')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>rule</mat-icon>
+            <span class="submenu-title">Excepciones de Vinculación</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="JCF_TableroNacionalComponent" *ngIf="this.ValidarSubMenu('JCF_TableroNacionalComponent')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>monitoring</mat-icon>
+            <span class="submenu-title">Tablero Nacional</span>
+          </mat-list-item>
+
+          <!-- Opciones Enlace Estatal -->
+          <mat-list-item routerLink="JCF_TableroEnlaceComponent" *ngIf="this.ValidarSubMenu('JCF_TableroEnlaceComponent')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>analytics</mat-icon>
+            <span class="submenu-title">Tablero de mi Entidad</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="JCF_VerificarBajasComponent" *ngIf="this.ValidarSubMenu('JCF_VerificarBajasComponent')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>fact_check</mat-icon>
+            <span class="submenu-title">Verificar Solicitudes de Baja</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="JCF_TramitarBajasComponent" *ngIf="this.ValidarSubMenu('JCF_TramitarBajasComponent')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>assignment_turned_in</mat-icon>
+            <span class="submenu-title">Tramitar Bajas Verificadas</span>
+          </mat-list-item>
+
+          <!-- Padrones: subgrupo colapsable -->
+          <mat-expansion-panel class="submenu-panel" *ngIf="this.ValidarSubMenu('JCF_PadronTutoresComponent') || this.ValidarSubMenu('JCF_PadronJovenesComponent') || this.ValidarSubMenu('JCF_PadronBajasComponent')">
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                <mat-icon class="submenu-icon">folder_shared</mat-icon>
+                <span>Padrones</span>
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <mat-nav-list class="nested-nav-list">
+              <mat-list-item routerLink="JCF_PadronTutoresComponent" *ngIf="this.ValidarSubMenu('JCF_PadronTutoresComponent')" routerLinkActive="active" class="submenu-item">
+                <span matListItemIcon class="nav-svg-icon icon-datos-tecnico"></span>
+                <span class="submenu-title">Padrón de Tutores</span>
+              </mat-list-item>
+
+              <mat-list-item routerLink="JCF_PadronJovenesComponent" *ngIf="this.ValidarSubMenu('JCF_PadronJovenesComponent')" routerLinkActive="active" class="submenu-item">
+                <span matListItemIcon class="nav-svg-icon icon-gestion-comunidad"></span>
+                <span class="submenu-title">Padrón de Jóvenes</span>
+              </mat-list-item>
+
+              <mat-list-item routerLink="JCF_PadronBajasComponent" *ngIf="this.ValidarSubMenu('JCF_PadronBajasComponent')" routerLinkActive="active" class="submenu-item">
+                <mat-icon matListItemIcon>inventory</mat-icon>
+                <span class="submenu-title">Padrón de Bajas</span>
+              </mat-list-item>
+            </mat-nav-list>
+          </mat-expansion-panel>
+
+          <!-- Opciones Técnico / Tutor -->
+          <mat-list-item routerLink="JCF_PadronTecnicoComponent" *ngIf="this.ValidarSubMenu('JCF_PadronTecnicoComponent')" routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-usuario"></span>
+            <span class="submenu-title">Mis Jóvenes</span>
+          </mat-list-item>
+        </mat-nav-list>
+      </mat-expansion-panel>
+
+      <!-- Grupo 1: Expediente y Operación -->
+      <mat-expansion-panel class="menu-panel" [expanded]="true" *ngIf="this.ValidarSubMenu('REDABI_ListaTecnicos') || this.ValidarSubMenu('REDABI_ListaComunidades') || this.ValidarSubMenu('REDABI_RastreoDocumental') || this.ValidarSubMenu('REDABI_Revisiones') || this.ValidarSubMenu('REDABI_TransferenciaProductores') || this.ValidarSubMenu('REDABI_ReportesCompartidos') || this.ValidarSubMenu('REDABI_ValidacionDocumental') || this.ValidarSubMenu('Reportes') || this.ValidarSubMenu('DescargaFormatos') || this.ValidarSubMenu('NotebookConsultas') || this.ValidarSubMenu('NotebookConsultasEstatal')">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="menu-header">
+            <span class="nav-svg-icon icon-registro-comunidad"></span>
+            <span class="menu-title">REGISTRO COMUNIDAD MILPERAS Y PROD</span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <mat-nav-list class="submenu-list">
+          <mat-list-item routerLink="REDABI_ListaTecnicos" *ngIf="this.ValidarSubMenu('REDABI_ListaTecnicos')"
+            routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-gestion-tecnicos"></span>
+            <span class="submenu-title ">Gestión de Técnicos</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_ListaComunidades" *ngIf="this.ValidarSubMenu('REDABI_ListaComunidades')"
+            routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-gestion-comunidad"></span>
+            <span class="submenu-title">Gestión de Comunidades</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_RastreoDocumental" *ngIf="this.ValidarSubMenu('REDABI_RastreoDocumental')"
+            routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-documental-rastreo"></span>
+            <span class="submenu-title">Rastreo Documental</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_Revisiones" *ngIf="this.ValidarSubMenu('REDABI_Revisiones')"
+            routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>fact_check</mat-icon>
+            <span class="submenu-title">Revisiones</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_TransferenciaProductores" *ngIf="this.ValidarSubMenu('REDABI_TransferenciaProductores')"
+            routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>swap_horiz</mat-icon>
+            <span class="submenu-title">Transferencia de Productores</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_ValidacionDocumental" *ngIf="this.ValidarSubMenu('REDABI_ValidacionDocumental')"
+            routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-documental-rastreo"></span>
+            <span class="submenu-title">Validación Documental</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="Reportes" *ngIf="this.ValidarSubMenu('Reportes')"
+            routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>assessment</mat-icon>
+            <span class="submenu-title">Reportes</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_ReportesCompartidos" *ngIf="this.ValidarSubMenu('REDABI_ReportesCompartidos')"
+            routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>assessment</mat-icon>
+            <span class="submenu-title">Reportes Compartidos</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="DescargaFormatos" *ngIf="this.ValidarSubMenu('DescargaFormatos')"
+            routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-formatos"></span>
+            <span class="submenu-title">Descarga tus formatos</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="NotebookConsultas" *ngIf="this.ValidarSubMenu('NotebookConsultas')"
+            routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>psychology</mat-icon>
+            <span class="submenu-title">Consulta de Asistente IA</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="NotebookConsultasEstatal" *ngIf="this.ValidarSubMenu('NotebookConsultasEstatal')"
+            routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>psychology</mat-icon>
+            <span class="submenu-title">Consulta de Asistente IA</span>
+          </mat-list-item>
+        </mat-nav-list>
+      </mat-expansion-panel>
+
+      <!-- Grupo: Supervisión Territorial (Indicadores Maíz #137 / #139) -->
+      <mat-expansion-panel class="menu-panel" [expanded]="true" *ngIf="this.ValidarSubMenu('REDABI_IndicadoresMaiz')">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="menu-header">
+            <mat-icon class="menu-icon">grass</mat-icon>
+            <span class="menu-title">DATOS DE MI MODULO</span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <mat-nav-list class="submenu-list">
+          <mat-list-item routerLink="REDABI_IndicadoresMaiz" *ngIf="this.ValidarSubMenu('REDABI_IndicadoresMaiz')"
+            routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>eco</mat-icon>
+            <span class="submenu-title">Indicadores Maíz</span>
+          </mat-list-item>
+        </mat-nav-list>
+      </mat-expansion-panel>
+
+      <!-- Grupo: Supervisión Territorial y Avance Vegetativo -->
+      <!-- <mat-expansion-panel class="menu-panel" [expanded]="true">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="menu-header">
+            <mat-icon class="menu-icon">grass</mat-icon>
+            <span class="menu-title">SUPERVISIÓN Y CAMPO (MÓDULO 5)</span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <mat-nav-list class="submenu-list">
+          <mat-list-item routerLink="REDABI_BitacoraTecnico" routerLinkActive="active" class="submenu-item" *ngIf="esTecnico() || esAdministrador() || this.ValidarSubMenu('REDABI_BitacoraTecnico') || this.ValidarSubMenu('pages/REDABI_BitacoraTecnico')">
+            <mat-icon matListItemIcon>edit_note</mat-icon>
+            <span class="submenu-title">Registrar Bitácora Semanal</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_BitacoraConsulta" routerLinkActive="active" class="submenu-item" *ngIf="esAdministrador() || esJcfEnlace() || this.ValidarSubMenu('REDABI_BitacoraConsulta') || this.ValidarSubMenu('pages/REDABI_BitacoraConsulta')">
+            <mat-icon matListItemIcon>assessment</mat-icon>
+            <span class="submenu-title">Tablero de Bitácoras</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_SeguimientoVegetativo" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>grass</mat-icon>
+            <span class="submenu-title">Desarrollo Vegetativo</span>
+          </mat-list-item>
+        </mat-nav-list>
+      </mat-expansion-panel> -->
+
+      <!-- Grupo 2: Administración -->
+      <mat-expansion-panel class="menu-panel" *ngIf="this.ValidarSubMenu('AdminUsuarios') || this.ValidarSubMenu('AdminRoles') || this.ValidarSubMenu('REDABI_PeriodosCaptura') || this.ValidarSubMenu('CargaMasivaTecnicos') || this.ValidarSubMenu('AdminCatDinamico') || this.ValidarSubMenu('AdminAvisos') || this.ValidarSubMenu('Avisos') || this.ValidarSubMenu('REDABI_Historial') || this.ValidarSubMenu('REDABI_TransferenciaComunidades') || this.ValidarSubMenu('AdminDriveConfig') || this.ValidarSubMenu('REDABI_Configuracion') || this.ValidarSubMenu('AdminAsignacionCZ')">
+        <mat-expansion-panel-header>
+          <mat-panel-title class="menu-header">
+            <span class="nav-svg-icon icon-settings"></span>
+            <span class="menu-title">ADMINISTRACIÓN</span>
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <mat-nav-list class="submenu-list">
+          <mat-list-item routerLink="AdminUsuarios" *ngIf="this.ValidarSubMenu('AdminUsuarios')"
+            routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-usuario"></span>
+            <span class="submenu-title">Gestión de Usuarios</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="AdminRoles" *ngIf="this.ValidarSubMenu('AdminRoles')" routerLinkActive="active"
+            class="submenu-item">
+            <mat-icon matListItemIcon>security</mat-icon>
+            <span class="submenu-title">Roles de Usuario</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_Historial" *ngIf="this.ValidarSubMenu('REDABI_Historial')" routerLinkActive="active"
+            class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-historial"></span>
+            <span class="submenu-title">Rastreo de Errores (Logs)</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_PeriodosCaptura" *ngIf="this.ValidarSubMenu('REDABI_PeriodosCaptura')"
+            routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-calendario"></span>
+            <span class="submenu-title">Periodos de Captura</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="CargaMasivaTecnicos" *ngIf="this.ValidarSubMenu('CargaMasivaTecnicos')"
+            routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>upload_file</mat-icon>
+            <span class="submenu-title">Carga Masiva de Técnicos</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="AdminCatDinamico" *ngIf="this.ValidarSubMenu('AdminCatDinamico')" routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-settings"></span>
+            <span class="submenu-title">Catálogos del Sistema</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="AdminAvisos" *ngIf="this.ValidarSubMenu('AdminAvisos') || this.ValidarSubMenu('Avisos')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>campaign</mat-icon>
+            <span class="submenu-title">Avisos y Alertas</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="AdminAsignacionCZ" *ngIf="this.ValidarSubMenu('AdminAsignacionCZ')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>map</mat-icon>
+            <span class="submenu-title">Asignación de municipios</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="AdminDriveConfig" *ngIf="this.ValidarSubMenu('AdminDriveConfig')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>cloud_queue</mat-icon>
+            <span class="submenu-title">Unidades de Google Drive</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_TransferenciaComunidades" *ngIf="this.ValidarSubMenu('REDABI_TransferenciaComunidades')" routerLinkActive="active" class="submenu-item">
+            <span matListItemIcon class="nav-svg-icon icon-gestion-comunidad"></span>
+            <span class="submenu-title">Transferencia de Comunidades</span>
+          </mat-list-item>
+
+          <mat-list-item routerLink="REDABI_Configuracion" *ngIf="this.ValidarSubMenu('REDABI_Configuracion')" routerLinkActive="active" class="submenu-item">
+            <mat-icon matListItemIcon>tune</mat-icon>
+            <span class="submenu-title">Configuración del Sistema</span>
+          </mat-list-item>
+        </mat-nav-list>
+      </mat-expansion-panel>
+
+    </mat-nav-list>
+
+    <!-- Footer -->
+    <div class="sidenav-footer text-noto-sans-bold">
+      <span>v{{appVersion}}</span>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="main-content">
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+  </mat-sidenav-content>
+
+  <!-- Right Drawer for Notices/Alerts -->
+  <mat-sidenav #drawerAvisos position="end" mode="over" class="drawer-avisos" style="width: 360px; max-width: 90vw; box-shadow: -2px 0px 8px rgba(0,0,0,0.15);">
+    <div style="display: flex; flex-direction: column; height: 100%; color: #1e293b;">
+      <div style="padding: 16px; border-bottom: 1px solid var(--color-secondary-200); display: flex; justify-content: space-between; align-items: center; background: var(--color-white, #ffffff);">
+        <span class="text-noto-sans-bold" style="font-size: 1.1rem; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+          <mat-icon style="color: #611232;">campaign</mat-icon> NOTIFICACIONES
+        </span>
+        <button mat-icon-button (click)="toggleDrawerAvisos()" matTooltip="Cerrar Notificaciones" style="background-color: #611232; color: #ffffff; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: none; cursor: pointer;">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px; color: #ffffff; display: flex; align-items: center; justify-content: center;">close</mat-icon>
+        </button>
+      </div>
+
+      <div style="flex: 1; overflow-y: auto; padding: 16px;">
+        <!-- Error discreto si falla API -->
+        <div *ngIf="errorCargaNotificaciones" class="alert alert-warning p-2 mb-3" style="font-size: 0.78rem; border-radius: 6px; background-color: #fffbeb; border: 1px solid #fef3c7; color: #92400e;">
+          No se pudieron cargar tus notificaciones. Se reintentará solo.
+        </div>
+
+        <!-- SECCION: PARA TI -->
+        <div *ngIf="notificacionesParaTi && notificacionesParaTi.length > 0" style="margin-bottom: 24px;">
+          <div class="text-noto-sans-bold" style="font-size: 0.75rem; color: #1e293b; letter-spacing: 0.5px; margin-bottom: 10px;">
+            PARA TI ({{notificacionesParaTi.length}})
+          </div>
+
+          <div *ngFor="let item of notificacionesParaTi; trackBy: trackByNotificacion" 
+               class="notif-card" 
+               [ngClass]="obtenerColorClass(item)">
+            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 4px; font-weight: 700;">
+              <span>{{ obtenerEtiquetaTipo(item) }}</span>
+              <span style="color: #475569;">{{ item.dFechaEvento | date:'dd/MM/yyyy' }}</span>
+            </div>
+
+            <h4 class="text-noto-sans-bold" style="margin: 0 0 4px 0; font-size: 0.88rem; color: #0f172a; line-height: 1.3;">
+              {{ item.cTitulo }}
+            </h4>
+
+            <p *ngIf="item.cMensaje" style="margin: 0 0 8px 0; font-size: 0.8rem; color: #475569; line-height: 1.3;">
+              {{ item.cMensaje }}
+            </p>
+
+            <!-- Notificación de Acción -->
+            <div *ngIf="item.bRequiereAccion" style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+              <a (click)="navegarNotificacion(item)" style="font-size: 0.8rem; font-weight: 700; color: #611232; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                {{ item.cTextoBoton || (item.cTipo === 'OBSERVACION' ? 'Ir a corregir' : 'Ver en Revisiones') }} &rarr;
+              </a>
+              <span style="font-size: 0.7rem; color: #64748b; font-style: italic;">
+                Sale sola al atenderse
+              </span>
+            </div>
+
+            <!-- Notificación Informativa con Manita: lleva a su ruta; el texto viene del tipo (cTextoBoton) -->
+            <a *ngIf="!item.bRequiereAccion && item.cRuta" (click)="navegarNotificacion(item)" style="font-size: 0.8rem; font-weight: 700; color: #611232; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+              {{ item.cTextoBoton || 'Ver en Revisiones' }} &rarr;
+            </a>
+            <div *ngIf="!item.bRequiereAccion" style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(0,0,0,0.1);">
+              <span style="font-size: 0.72rem; color: #475569;">¿Te sirvió? Responde para quitarla:</span>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn-manita btn-manita-up" (click)="responderNotificacion(item, 1)" aria-label="Manita arriba" matTooltip="Útil">
+                  <mat-icon style="font-size: 16px; width: 16px; height: 16px;">thumb_up</mat-icon>
+                </button>
+                <button type="button" class="btn-manita btn-manita-down" (click)="responderNotificacion(item, -1)" aria-label="Manita abajo" matTooltip="No útil">
+                  <mat-icon style="font-size: 16px; width: 16px; height: 16px;">thumb_down</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="hayMasNotificaciones" style="text-align: center; margin-top: 10px;">
+            <button type="button" class="btn btn-outline-secondary btn-sm font-weight-bold w-100" 
+                    (click)="cargarMasNotificaciones()" [disabled]="cargandoMasNotificaciones">
+              {{ cargandoMasNotificaciones ? 'Cargando...' : 'Ver más notificaciones' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- SECCION: AVISOS GENERALES -->
+        <div *ngIf="avisosGeneralesPendientes && avisosGeneralesPendientes.length > 0" style="margin-bottom: 20px;">
+          <div class="text-noto-sans-bold" style="font-size: 0.75rem; color: #475569; letter-spacing: 0.5px; margin-bottom: 10px;">
+            AVISOS GENERALES ({{avisosGeneralesPendientes.length}})
+          </div>
+
+          <div *ngFor="let av of avisosGeneralesPendientes; trackBy: trackByAviso" 
+               class="notif-card notif-aviso-general">
+            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; margin-bottom: 4px; font-weight: 700; color: #475569;">
+              <span>Aviso general</span>
+              <span style="color: #475569;">{{ av.dFechaRegistro | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <h4 class="text-noto-sans-bold" style="margin: 0 0 6px 0; font-size: 0.88rem; color: #0f172a;">{{ av.cTitulo }}</h4>
+            <p style="margin: 0; font-size: 0.8rem; color: #334155; line-height: 1.4; white-space: pre-line;">{{ av.cContenido }}</p>
+
+            <!-- Manita de confirmación de aviso general -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dashed rgba(0,0,0,0.1);">
+              <span style="font-size: 0.72rem; color: #475569;">Responde para quitarlo:</span>
+              <div style="display: flex; gap: 6px;">
+                <button type="button" class="btn-manita btn-manita-up" (click)="responderAvisoGeneral(av, 1)" aria-label="Confirmar aviso" matTooltip="De enterado">
+                  <mat-icon style="font-size: 16px; width: 16px; height: 16px;">thumb_up</mat-icon>
+                </button>
+                <button type="button" class="btn-manita btn-manita-down" (click)="responderAvisoGeneral(av, -1)" aria-label="Aviso con duda" matTooltip="Con duda o desacuerdo">
+                  <mat-icon style="font-size: 16px; width: 16px; height: 16px;">thumb_down</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estado Vacío -->
+        <div *ngIf="(!notificacionesParaTi || notificacionesParaTi.length === 0) && (!avisosGeneralesPendientes || avisosGeneralesPendientes.length === 0) && !cargandoNotificaciones" 
+             style="text-align: center; color: #475569; padding: 40px 10px;">
+          <mat-icon style="font-size: 44px; width: 44px; height: 44px; color: #cbd5e1;">notifications_off</mat-icon>
+          <h5 class="text-noto-sans-bold mt-2" style="font-size: 0.95rem; color: #334155;">No tienes notificaciones pendientes</h5>
+          <p style="font-size: 0.8rem; color: #64748b; margin: 0;">Las cerradas quedan en el historial</p>
+        </div>
+      </div>
+    </div>
+  </mat-sidenav>
+</mat-sidenav-container>

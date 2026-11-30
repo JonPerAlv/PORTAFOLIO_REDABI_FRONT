@@ -1,0 +1,163 @@
+<div class="oc-inicio">
+
+  <!-- Bienvenida -->
+  <section class="oc-bienvenida" aria-label="Bienvenida"
+           style="background-image: linear-gradient(135deg, rgba(253, 251, 247, 0.94) 0%, rgba(247, 242, 234, 0.92) 50%, rgba(238, 229, 217, 0.90) 100%), url('assets/images/fondoBienvenida.jpg');">
+    <div class="oc-bienvenida-texto">
+      <span class="oc-insignia"><mat-icon aria-hidden="true">grain</mat-icon>Componente “El Maíz es la Raíz” | Oficinas Centrales</span>
+      <h1 class="oc-titulo">{{ saludo }}<ng-container *ngIf="nombre">, {{ nombre }}</ng-container></h1>
+      <div class="oc-sesion">
+        <div *ngFor="let s of sesion; trackBy: trackPorIndice">
+          <span class="oc-sesion-etiqueta">{{ s.etiqueta }}</span>
+          <span class="oc-sesion-valor">{{ s.valor }}</span>
+        </div>
+      </div>
+      <div class="oc-botones">
+        <button type="button" class="oc-boton-principal" (click)="abrirAvisos()">
+          <mat-icon aria-hidden="true">campaign</mat-icon>Avisos y alertas
+        </button>
+        <app-oc-actualizar [iCveEntidadFederativa]="sel" (actualizado)="cargar()"></app-oc-actualizar>
+      </div>
+      <nav *ngIf="atajos.length" class="oc-atajos" aria-label="Ir a">
+        <span class="oc-atajos-etiqueta">IR A:</span>
+        <a *ngFor="let a of atajos; trackBy: trackPorRuta" class="oc-atajo" [routerLink]="'/pages/' + a.ruta">
+          <mat-icon aria-hidden="true">{{ a.icono }}</mat-icon>{{ a.etiqueta }}
+        </a>
+      </nav>
+    </div>
+    <img src="assets/images/LogoMascotaBienvenida.png" alt="El Maíz es la Raíz" class="oc-mascota">
+  </section>
+
+  <app-loading-spinner *ngIf="cargando" message="Cargando cifras del corte…"></app-loading-spinner>
+  <div *ngIf="error" class="oc-aviso" role="alert">
+    No se pudieron cargar las cifras del corte.
+    <button type="button" class="oc-boton-secundario" (click)="cargar()">Reintentar</button>
+  </div>
+
+  <ng-container *ngIf="!cargando && !error">
+
+    <!-- Cinco cifras -->
+    <div class="oc-kpis">
+      <app-stat-card *ngFor="let k of kpis; trackBy: trackPorIndice"
+                     [label]="k.etiqueta" [value]="k.valor" [detail]="k.nota" icon=""></app-stat-card>
+    </div>
+
+    <!-- Reportes de coordinación: el back acota al estado del usuario si lo tiene -->
+    <section aria-labelledby="oc-reportes-legacy">
+      <h2 id="oc-reportes-legacy" class="oc-h2 mb-2">Reportes (legacy)</h2>
+      <app-reportes-descarga></app-reportes-descarga>
+    </section>
+
+    <!-- Avance por estado -->
+    <section class="oc-tarjeta">
+      <div>
+        <h2 class="oc-h2">Avance por estado</h2>
+        <p class="oc-texto">De más rezagado a más avanzado.</p>
+      </div>
+      <div class="oc-tabla-caja">
+        <table class="oc-tabla">
+          <thead><tr>
+            <th scope="col">Estado</th><th scope="col">Comunidades / meta</th><th scope="col">Listas para tarjeta</th>
+            <th scope="col">Padrón SADER</th><th scope="col">Técnicos sin ninguna lista</th><th scope="col">En revisión</th>
+          </tr></thead>
+          <tbody>
+            <tr *ngFor="let r of filas; trackBy: trackPorCve" [class.oc-fila-elegida]="r.iCve === sel">
+              <th scope="row">{{ r.cEstado }}</th>
+              <td>{{ r.com }} / {{ r.meta }} <span class="oc-gris">({{ r.pctMeta }})</span></td>
+              <td><app-oc-chip [nivel]="r.nListas" [texto]="r.pctListas"></app-oc-chip> <span class="oc-gris">{{ r.listas }}</span></td>
+              <td><app-oc-chip [nivel]="r.nPadron" [texto]="r.pctPadron"></app-oc-chip></td>
+              <td><app-oc-chip [nivel]="r.nTecSin" [texto]="r.pctTecSin"></app-oc-chip> <span class="oc-gris">{{ r.tecSin }} de {{ r.tec }}</span></td>
+              <td>{{ r.enRevision }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="oc-leyenda">
+        <app-oc-chip *ngFor="let n of leyenda" [nivel]="n"></app-oc-chip>
+        <span>{{ textoUmbrales }}</span>
+      </div>
+    </section>
+
+    <!-- Mapa -->
+    <section class="oc-tarjeta">
+      <div class="oc-fila-titulo">
+        <div>
+          <h2 class="oc-h2">Mapa</h2>
+          <p class="oc-texto">{{ fijo ? 'Su estado, con el mismo semáforo.' : 'Toque un estado para ver su ficha.' }}</p>
+        </div>
+        <div role="group" aria-label="Indicador del mapa" class="oc-indicadores">
+          <button type="button" class="oc-pastilla" [class.oc-pastilla-activa]="indicador === 'listas'"
+                  [attr.aria-pressed]="indicador === 'listas'" (click)="elegirIndicador('listas')">Comunidades listas</button>
+          <button type="button" class="oc-pastilla" [class.oc-pastilla-activa]="indicador === 'padron'"
+                  [attr.aria-pressed]="indicador === 'padron'" (click)="elegirIndicador('padron')">Padrón SADER</button>
+        </div>
+      </div>
+      <div class="oc-mapa">
+        <div class="oc-mapa-lienzo">
+          <app-mapa-estados-direccion [colores]="colores" [elegido]="sel" (estadoElegido)="elegirEstado($event)"></app-mapa-estados-direccion>
+        </div>
+        <div class="oc-mapa-leyenda">
+          <strong>{{ indicador === 'listas' ? 'Comunidades listas para tarjeta' : 'Productores en padrón SADER' }}</strong>
+          <span class="oc-texto">{{ indicador === 'listas'
+            ? 'Porcentaje de la meta de comunidades que ya cumple todo para el trámite.'
+            : 'Porcentaje de los productores activos que ya cumplen el padrón.' }}</span>
+          <div *ngFor="let r of rangos; trackBy: trackPorIndice" class="oc-rango"><app-oc-chip [nivel]="r.nivel"></app-oc-chip>{{ r.texto }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ficha -->
+    <section class="oc-ficha-seccion">
+      <div class="oc-fila-titulo">
+        <h2 class="oc-h2">Ficha de {{ nombreSel }}</h2>
+        <button *ngIf="sel !== null && !fijo" type="button" class="oc-boton-secundario" (click)="elegirEstado(null)">
+          <mat-icon aria-hidden="true">public</mat-icon>Volver a todo el país
+        </button>
+      </div>
+      <article class="oc-ficha" [attr.aria-label]="fichaTitulo">
+        <header class="oc-ficha-cabeza">
+          <div>
+            <h3>{{ fichaTitulo }}</h3>
+            <span>{{ fichaCorte }}</span>
+          </div>
+          <!-- Espacio para la descarga: los reportes se definen aparte. -->
+          <button type="button" class="oc-ficha-descarga" disabled title="Próximamente">
+            <mat-icon aria-hidden="true">download</mat-icon>Descargar detalle (Excel)
+          </button>
+        </header>
+        <div class="oc-ficha-bloques">
+          <div *ngFor="let b of bloques; trackBy: trackPorIndice">
+            <h4>{{ b.titulo }}</h4>
+            <div *ngFor="let f of b.filas; trackBy: trackPorIndice" class="oc-ficha-fila">
+              <span>{{ f.etiqueta }}</span>
+              <strong>{{ f.valor }}</strong>
+              <span class="oc-ficha-nota">
+                <app-oc-chip *ngIf="f.nivel" [nivel]="f.nivel"></app-oc-chip>{{ f.nota }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <footer class="oc-ficha-pie">
+          <div class="oc-ficha-ritmo">
+            <span class="oc-ficha-rotulo">Ritmo de la última semana</span>
+            <span>{{ ritmo }}</span>
+            <span *ngIf="textoDias"><app-oc-chip *ngIf="nRitmo" [nivel]="nRitmo"></app-oc-chip> {{ textoDias }}</span>
+          </div>
+          <svg *ngIf="linea" viewBox="0 0 300 60" role="img" [attr.aria-label]="ariaSerie" class="oc-serie">
+            <path [attr.d]="area" fill="#f3e6e9"></path>
+            <path [attr.d]="linea" fill="none" stroke="#611323" stroke-width="2"></path>
+          </svg>
+          <span class="oc-texto">Revisiones: <strong>{{ revisiones }}</strong></span>
+        </footer>
+      </article>
+    </section>
+
+    <!-- Descargas: espacio reservado; los reportes se definen aparte. -->
+    <section aria-label="Descargas" class="oc-descargas">
+      <button *ngFor="let d of descargas; trackBy: trackPorIndice" type="button" class="oc-descarga" disabled title="Próximamente">
+        <span class="oc-descarga-icono"><mat-icon aria-hidden="true">{{ d.icono }}</mat-icon></span>
+        <span><strong>{{ d.titulo }}</strong><small>{{ d.nota }} · próximamente</small></span>
+      </button>
+    </section>
+  </ng-container>
+</div>

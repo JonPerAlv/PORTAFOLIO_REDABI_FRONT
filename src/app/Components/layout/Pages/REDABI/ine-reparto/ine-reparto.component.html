@@ -1,0 +1,171 @@
+<div class="reparto">
+
+  <!-- ================= Aviso de alcance ================= -->
+  <div class="nota-alcance">
+    <mat-icon>groups</mat-icon>
+    <span>
+      Solo se asignarán identificaciones a los productores <strong>ya dados de alta en esta
+      comunidad milpera</strong>. Si falta alguien, regístrelo primero en la carga masiva de
+      constancias de CURP.
+    </span>
+  </div>
+
+  <div class="estado-padron" *ngIf="cargandoPadron">Cargando padrón de la comunidad…</div>
+  <div class="estado-padron" *ngIf="!cargandoPadron && padron.length > 0">
+    Padrón cargado: <strong>{{ padron.length }}</strong> productor(es) en la comunidad.
+  </div>
+
+  <div class="alerta-error" *ngIf="errorGlobal">
+    <mat-icon>error_outline</mat-icon><span>{{ errorGlobal }}</span>
+  </div>
+
+  <!-- ================= Zona de carga ================= -->
+  <label class="zona"
+    [class.zona-activa]="arrastrando"
+    [class.zona-inhabilitada]="padron.length === 0"
+    (dragover)="alArrastrar($event, true)"
+    (dragleave)="alArrastrar($event, false)"
+    (drop)="alSoltar($event)">
+
+    <input type="file" accept="application/pdf,.pdf" multiple hidden
+      [disabled]="padron.length === 0"
+      (change)="alElegirArchivos($event)" />
+
+    <mat-icon class="zona-icono">badge</mat-icon>
+    <span class="zona-titulo">Seleccione o arrastre las identificaciones en PDF</span>
+    <span class="zona-ayuda">
+      Hasta {{ maxArchivosLote }} por lote. Se leen de tres en tres y cada una se asigna sola
+      al productor que le corresponde.
+    </span>
+  </label>
+
+  <!-- ================= Avance ================= -->
+  <div class="avance" *ngIf="avance.total > 0" role="status" aria-live="polite">
+    <span><strong>{{ avance.total }}</strong> en el lote</span>
+    <span class="pastilla pastilla-ok">{{ avance.asignados }} asignadas</span>
+    <span class="pastilla pastilla-revision">{{ avance.enRevision }} en revisión</span>
+    <span class="pastilla pastilla-archivada" *ngIf="avance.subidos > 0">
+      {{ avance.subidos }} archivadas
+    </span>
+    <span class="trabajando" *ngIf="analizando">Leyendo…</span>
+  </div>
+
+  <!-- ================= Tabla ================= -->
+  <div class="tabla-envoltorio" *ngIf="filas.length > 0">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th class="col-marca">
+            <input type="checkbox"
+              [checked]="listasParaArchivar.length > 0 && listasParaArchivar.length === filas.length"
+              (change)="alternarTodas($any($event.target).checked)"
+              [attr.aria-label]="'Marcar todas'" />
+          </th>
+          <th>Archivo</th>
+          <th>Productor al que se enviará</th>
+          <th class="col-via">Reconocido por</th>
+          <th class="col-ajuste">Encaje</th>
+          <th class="col-acciones"></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let fila of filas; trackBy: trackPorId" [class]="claseFila(fila)">
+
+          <td class="col-marca">
+            <input type="checkbox"
+              [(ngModel)]="fila.seleccionado"
+              [disabled]="fila.cargando || fila.subido || fila.iCveProductorElegido <= 0"
+              [attr.aria-label]="'Archivar ' + fila.archivo.name" />
+          </td>
+
+          <td class="celda-archivo">
+            <div class="nombre-archivo">{{ fila.archivo.name }}</div>
+
+            <div class="progreso" *ngIf="fila.cargando">
+              <div class="progreso-barra" [style.width.%]="fila.progreso"></div>
+            </div>
+            <div class="fase" *ngIf="fila.cargando">{{ fila.faseTexto }}</div>
+
+            <div class="mensaje-error" *ngIf="fila.error">{{ fila.error }}</div>
+            <div class="mensaje-error" *ngIf="fila.errorSubida">{{ fila.errorSubida }}</div>
+            <div class="mensaje-aviso" *ngIf="fila.aviso">{{ fila.aviso }}</div>
+          </td>
+
+          <td>
+            <select class="selector-productor"
+              [(ngModel)]="fila.iCveProductorElegido"
+              [disabled]="fila.cargando || fila.subido"
+              (ngModelChange)="alCambiarProductor(fila)">
+              <option [ngValue]="0">— Sin asignar —</option>
+              <option *ngFor="let p of padron; trackBy: trackPorProductor" [ngValue]="p.iCveProductor">
+                {{ nombreDe(p) }} · {{ p.cCURP }}
+              </option>
+            </select>
+          </td>
+
+          <td class="col-via">{{ etiquetaVia(fila) }}</td>
+
+          <td class="col-ajuste">
+            <span *ngIf="fila.emparejamiento && fila.iCveProductorElegido > 0 && !fila.corregidoAMano">
+              {{ ajuste(fila) }}%
+            </span>
+            <span *ngIf="fila.corregidoAMano">—</span>
+          </td>
+
+          <td class="col-acciones">
+            <button type="button" class="boton-icono"
+              (click)="abrirVistaPrevia(fila)"
+              [title]="'Ver ' + fila.archivo.name"
+              [attr.aria-label]="'Ver ' + fila.archivo.name">
+              <mat-icon>visibility</mat-icon>
+            </button>
+
+            <mat-icon class="icono-archivada" *ngIf="fila.subido" title="Archivada">check_circle</mat-icon>
+            <span class="subiendo" *ngIf="fila.subiendo">Archivando…</span>
+
+            <button type="button" class="boton-icono boton-quitar"
+              *ngIf="!fila.subido && !fila.subiendo"
+              (click)="quitar(fila)"
+              [title]="'Quitar ' + fila.archivo.name"
+              [attr.aria-label]="'Quitar ' + fila.archivo.name">
+              <mat-icon>close</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ================= Acciones ================= -->
+  <div class="acciones" *ngIf="filas.length > 0">
+    <button type="button" class="boton-secundario" (click)="limpiar()" [disabled]="analizando || archivando">
+      Vaciar lista
+    </button>
+
+    <button type="button" class="boton-principal"
+      (click)="aceptarSeleccionadas()"
+      [disabled]="analizando || archivando || listasParaArchivar.length === 0">
+      <mat-icon>drive_folder_upload</mat-icon>
+      Archivar {{ listasParaArchivar.length }} identificación(es)
+    </button>
+  </div>
+
+  <!-- ================= Vista previa del documento ================= -->
+  <div class="capa-modal" *ngIf="filaVistaPrevia" (click)="cerrarVistaPrevia()">
+    <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <header class="modal-cabecera">
+        <h3>{{ filaVistaPrevia.archivo.name }}</h3>
+        <button type="button" class="boton-icono" (click)="cerrarVistaPrevia()" aria-label="Cerrar">
+          <mat-icon>close</mat-icon>
+        </button>
+      </header>
+
+      <iframe class="modal-documento"
+        *ngIf="urlVistaPrevia"
+        [src]="urlVistaPrevia"
+        [title]="'Vista previa de ' + filaVistaPrevia.archivo.name"></iframe>
+    </div>
+  </div>
+
+</div>

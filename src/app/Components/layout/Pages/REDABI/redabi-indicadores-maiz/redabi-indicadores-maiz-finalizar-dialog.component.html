@@ -1,0 +1,27 @@
+<div class="im-fin-enc">
+  <span class="im-fin-ico"><mat-icon>task_alt</mat-icon></span>
+  <h3>
+    ¿Finalizar el instrumento?
+    <small>REVISE EL RESUMEN</small>
+  </h3>
+</div>
+
+<div class="im-fin-cuerpo">
+  <dl class="resumen-fin">
+    <div *ngFor="let f of data.filas">
+      <dt>{{ f.etiqueta }}</dt>
+      <dd>{{ f.valor }}</dd>
+    </div>
+  </dl>
+  <p class="aviso-fin">
+    <mat-icon>lock</mat-icon>
+    Al finalizar, el instrumento queda bloqueado. Para corregirlo después habrá que usar «Editar».
+  </p>
+</div>
+
+<div class="im-fin-pie">
+  <button type="button" class="im-btn im-btn-borde" (click)="cancelar()">Seguir capturando</button>
+  <button type="button" class="im-btn im-btn-verde" (click)="confirmar()">
+    <mat-icon>check_circle</mat-icon> Finalizar
+  </button>
+</div>

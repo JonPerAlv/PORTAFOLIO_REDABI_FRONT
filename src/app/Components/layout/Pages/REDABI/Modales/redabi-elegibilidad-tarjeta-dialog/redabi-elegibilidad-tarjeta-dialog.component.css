@@ -1,0 +1,90 @@
+/**
+ * Redabi Elegibilidad Tarjeta Dialog Component Styles
+ * Usa el sistema de diseño global REDMAÍZ (variables.css, headers.css, controls.css, tables.css)
+ */
+
+.dialog-title-main {
+  font-family: 'NotoSans-Bold', sans-serif;
+  font-size: 1.1rem;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.badge-comunidad {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff !important;
+  font-size: 11px;
+}
+
+.status-badge-icon {
+  font-size: 13px !important;
+  width: 13px !important;
+  height: 13px !important;
+  line-height: 13px !important;
+  vertical-align: middle;
+}
+
+.btn-dialog-header-action {
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: var(--radius-md, 6px) !important;
+  color: #ffffff !important;
+  padding: 4px 12px !important;
+}
+
+.btn-dialog-header-action:hover {
+  background: rgba(255, 255, 255, 0.15) !important;
+}
+
+.banner-status-icon {
+  font-size: 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+
+.icon-error-lg {
+  font-size: 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+}
+
+.kpi-mini-card {
+  min-width: 105px;
+}
+
+.border-left-success {
+  border-left: 5px solid var(--color-exito, #1e7a46) !important;
+}
+
+.border-left-danger {
+  border-left: 5px solid var(--color-error, #dc2626) !important;
+}
+
+.table-check-icon {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+}
+
+.table-danger-light {
+  background-color: #fff9f9;
+}
+
+.table-danger-light:hover {
+  background-color: #fef2f2 !important;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .kpi-mini-card {
+    min-width: calc(33.33% - 8px);
+  }
+}

@@ -1,0 +1,31 @@
+<div class="im-dlg-enc">
+  <span class="im-dlg-ico"><mat-icon>photo_camera</mat-icon></span>
+  <h3>
+    Cómo tomar la foto de las mazorcas
+    <small>PASO {{ pasoActual + 1 }} DE {{ pasos.length }}</small>
+  </h3>
+  <button type="button" class="im-btn im-btn-borde im-btn-chico" (click)="cerrar()" aria-label="Cerrar el tutorial">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<div class="im-dlg-cuerpo">
+  <div class="tuto-paso" #pasoContenedor aria-live="polite" *ngIf="paso">
+    <div class="tuto-svg-wrap" [innerHTML]="paso.svg"></div>
+    <h4>{{ paso.titulo }}</h4>
+    <p>{{ paso.texto }}</p>
+  </div>
+  <div class="tuto-puntos" aria-hidden="true">
+    <i *ngFor="let p of pasos; let i = index" [class.on]="i <= pasoActual"></i>
+  </div>
+</div>
+
+<div class="im-dlg-pie">
+  <button type="button" class="im-btn im-btn-borde" [disabled]="pasoActual === 0" (click)="anterior()">
+    <mat-icon>arrow_back</mat-icon> Anterior
+  </button>
+  <button type="button" class="im-btn im-btn-primario im-btn-sig" [class.esperando]="esperando" [disabled]="esperando" (click)="siguiente()">
+    <span class="llenado"></span>
+    <span class="texto-btn">{{ esUltimo ? 'Entendido, subir la foto' : 'Siguiente' }}</span>
+  </button>
+</div>

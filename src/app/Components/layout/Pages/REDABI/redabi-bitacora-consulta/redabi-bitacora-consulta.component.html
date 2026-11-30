@@ -1,0 +1,205 @@
+<div class="container-fluid p-3">
+  <!-- Cabecera -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="font-weight-bold text-success mb-0">
+        <mat-icon class="align-middle mr-1">analytics</mat-icon> Consulta y Supervisión Territorial de Bitácoras
+      </h3>
+      <small class="text-muted">Filtros multinivel por Entidad Federativa, Municipio, Técnico Responsable y Dashboard Censal de Asistencia</small>
+    </div>
+    <div>
+      <button class="btn btn-outline-success font-weight-bold shadow-sm" (click)="exportarExcel()">
+        <mat-icon class="align-middle">file_download</mat-icon> Exportar a Excel (.csv)
+      </button>
+    </div>
+  </div>
+
+  <!-- Dashboard Visual KPI Censal -->
+  <div class="row g-3 mb-3" *ngIf="bitacoras.length > 0">
+    <!-- Card Total Eventos -->
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm bg-white p-3 border-start border-4 border-primary">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small font-weight-bold text-uppercase">Eventos Registrados</div>
+            <div class="fs-3 font-weight-bold text-dark">{{ totalEventos }}</div>
+          </div>
+          <mat-icon class="fs-1 text-primary">event_note</mat-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Total Asistentes -->
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm bg-white p-3 border-start border-4 border-success">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small font-weight-bold text-uppercase">Total Asistentes Censados</div>
+            <div class="fs-3 font-weight-bold text-success">{{ totalAsistentes }}</div>
+          </div>
+          <mat-icon class="fs-1 text-success">groups</mat-icon>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card Proporción Censal H/M -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm bg-white p-3 border-start border-4 border-info">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <div class="text-muted small font-weight-bold text-uppercase">Desglose por Género</div>
+          <span class="small font-weight-bold text-dark">👨 {{ totalHombres }} ({{ porcentajeHombres }}%) | 👩 {{ totalMujeres }} ({{ porcentajeMujeres }}%)</span>
+        </div>
+        <!-- Progress Bar Censal -->
+        <div class="progress progress-track-18">
+          <div class="progress-bar bg-primary" role="progressbar" [style.width.%]="porcentajeHombres" matTooltip="Hombres asistidos">
+            👨 {{ porcentajeHombres }}%
+          </div>
+          <div class="progress-bar bg-danger" role="progressbar" [style.width.%]="porcentajeMujeres" matTooltip="Mujeres asistidas">
+            👩 {{ porcentajeMujeres }}%
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel de Filtros -->
+  <mat-card class="p-3 mb-3 shadow-sm border-0">
+    <h6 class="font-weight-bold text-dark mb-2">Filtros de Búsqueda Territorial</h6>
+    <div class="row g-2">
+      <!-- Entidad Federativa -->
+      <div class="col-md-3">
+        <label class="form-label font-weight-bold">Entidad Federativa</label>
+        <select class="form-select" [(ngModel)]="filtroEntidad" (change)="onEntidadChange()">
+          <option [ngValue]="null">-- Todas las Entidades --</option>
+          <option *ngFor="let ent of listaEntidades" [ngValue]="ent.iCveEntidadFederativa">{{ ent.cDescEntidadFederativa }}</option>
+        </select>
+      </div>
+
+      <!-- Municipio -->
+      <div class="col-md-3">
+        <label class="form-label font-weight-bold">Municipio</label>
+        <select class="form-select" [(ngModel)]="filtroMunicipio" [disabled]="!filtroEntidad">
+          <option [ngValue]="null">-- Todos los Municipios --</option>
+          <option *ngFor="let mun of listaMunicipios" [ngValue]="mun.iCveMunicipio">{{ mun.cDescMunicipio }}</option>
+        </select>
+      </div>
+
+      <!-- Técnico Operativo -->
+      <div class="col-md-3">
+        <label class="form-label font-weight-bold">Técnico Responsable</label>
+        <select class="form-select" [(ngModel)]="filtroTecnico">
+          <option [ngValue]="null">-- Todos los Técnicos --</option>
+          <option *ngFor="let tec of listaTecnicos" [ngValue]="tec.iCveTecnico">{{ tec.cNombre }} {{ tec.cPrimerApellido }}</option>
+        </select>
+      </div>
+
+      <!-- Tipo de Actividad -->
+      <div class="col-md-3">
+        <label class="form-label font-weight-bold">Tipo de Evento / Actividad</label>
+        <select class="form-select" [(ngModel)]="filtroTipoActividad">
+          <option [ngValue]="null">-- Todos los Tipos --</option>
+          <option *ngFor="let act of tiposActividad" [ngValue]="act.iCveTipoActividad">{{ act.cDescTipoActividad }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end mt-3 gap-2">
+      <button class="btn btn-outline-secondary btn-sm" (click)="limpiarFiltros()">Limpiar Filtros</button>
+      <button class="btn btn-success btn-sm font-weight-bold px-4" (click)="consultarBitacoras()" [disabled]="loading">
+        <mat-icon class="align-middle">search</mat-icon> {{ loading ? 'Buscando...' : 'Aplicar Filtros' }}
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- Tabla Concentrada de Bitácoras -->
+  <mat-card class="p-3 shadow-sm border-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="bg-light">
+          <tr>
+            <th>Folio</th>
+            <th>Fecha</th>
+            <th>Ubicación / Comunidad</th>
+            <th>Técnico</th>
+            <th>Tipo de Actividad</th>
+            <th>Asistencia (H / M / Total)</th>
+            <th>Evidencia</th>
+            <th>Estatus</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="bitacoras.length === 0">
+            <td colspan="9" class="text-center text-muted p-4">No se encontraron bitácoras con los filtros seleccionados.</td>
+          </tr>
+          <tr *ngFor="let b of bitacoras">
+            <td><b class="text-success">BIT-{{ b.iCveBitacora | number:'5.0-0' }}</b></td>
+            <td>{{ b.dFechaActividad | date:'dd/MM/yyyy' }}</td>
+            <td>
+              <div><b>{{ b.cNombreComunidad }}</b></div>
+              <small class="text-muted">{{ b.cDescMunicipio }}, {{ b.cDescEntidadFederativa }}</small>
+            </td>
+            <td>{{ b.cNombreTecnico }}</td>
+            <td><span class="badge bg-secondary">{{ b.cDescTipoActividad }}</span></td>
+            <td>
+              <span>👨 {{ b.iConteoHombres }} | 👩 {{ b.iConteoMujeres }} | </span>
+              <b class="text-success">{{ b.iConteoTotal }} total</b>
+            </td>
+            <td>
+              <a *ngIf="b.cEvidenciaFotograficaUrl" [href]="getImagenUrl(b.cEvidenciaFotograficaUrl)" target="_blank">
+                <img [src]="getImagenUrl(b.cEvidenciaFotograficaUrl)" class="rounded border shadow-sm img-thumbnail-45" alt="Evidencia" />
+              </a>
+              <span *ngIf="!b.cEvidenciaFotograficaUrl" class="text-muted small">Sin foto</span>
+            </td>
+            <td>
+              <!-- Badges de Validación Estatal -->
+              <span class="badge bg-warning text-dark" *ngIf="b.cEstatusValidacion === 'PENDIENTE'">⏳ PENDIENTE</span>
+              <span class="badge bg-success" *ngIf="b.cEstatusValidacion === 'APROBADO'">✅ APROBADO</span>
+              <span class="badge bg-danger" *ngIf="b.cEstatusValidacion === 'RECHAZADO'" [matTooltip]="b.cObservacionesEstatal">❌ RECHAZADO</span>
+            </td>
+            <td>
+              <div class="btn-group btn-group-sm">
+                <!-- Botón Ficha PDF -->
+                <button class="btn btn-outline-success" (click)="descargarFichaPdf(b)" matTooltip="Descargar Ficha PDF Membretada">
+                  <mat-icon class="icon-sm">picture_as_pdf</mat-icon> PDF
+                </button>
+                <!-- Botón Aprobar -->
+                <button class="btn btn-success" *ngIf="b.cEstatusValidacion !== 'APROBADO'" (click)="abrirModalValidacion(b, 'APROBADO')" matTooltip="Aprobar Bitácora">
+                  <mat-icon class="icon-sm">check</mat-icon>
+                </button>
+                <!-- Botón Rechazar -->
+                <button class="btn btn-danger" *ngIf="b.cEstatusValidacion !== 'RECHAZADO'" (click)="abrirModalValidacion(b, 'RECHAZADO')" matTooltip="Rechazar con observaciones">
+                  <mat-icon class="icon-sm">close</mat-icon>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </mat-card>
+</div>
+
+<!-- Modal de Validación / Observaciones de la Bitácora -->
+<div class="modal fade show d-block bg-modal-backdrop-soft" *ngIf="mostrarModalValidacion" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header text-white py-2" [ngClass]="estatusAccion === 'APROBADO' ? 'bg-success' : 'bg-danger'">
+        <h5 class="modal-title font-weight-bold mb-0">
+          {{ estatusAccion === 'APROBADO' ? 'Aprobar Bitácora' : 'Rechazar Bitácora' }} #{{ bitacoraSeleccionada?.iCveBitacora }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cerrarModalValidacion()"></button>
+      </div>
+      <div class="modal-body p-3">
+        <p class="mb-2">Indica observaciones o comentarios para el técnico operativo (opcional para aprobación, obligatorio para rechazo):</p>
+        <textarea class="form-control" rows="4" [(ngModel)]="cObservacionesEstatal" placeholder="Escribe las observaciones de supervisión territorial..."></textarea>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary" (click)="cerrarModalValidacion()">Cancelar</button>
+        <button type="button" class="btn font-weight-bold" [ngClass]="estatusAccion === 'APROBADO' ? 'btn-success' : 'btn-danger'" (click)="ejecutarValidacion()">
+          Confirmar {{ estatusAccion }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

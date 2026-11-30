@@ -1,0 +1,538 @@
+/* ============================================================
+   LOGIN REDMAÍZ - Sistema de Diseño Oficial
+   Ficha técnica: presentacion-01.jpg
+   Colores:
+   - Pantone 7421 C: #611323 (Granate oscuro / Vino principal)
+   - Pantone 7420 C: #9b2247 (Vino claro / Guinda)
+   - Pantone 7402 C: #e6d194 (Crema dorado)
+   - Pantone 1255 C: #a57f2c (Dorado mostaza)
+   - Pantone 626 C:  #1e5b4f (Verde esmeralda)
+   - Pantone 627 C:  #002f2a (Verde petróleo oscuro)
+   Tipografía: Noto Sans Light / Regular / Semibold / Bold
+   ============================================================ */
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.login-wrapper {
+  display: flex;
+  height: 100%;
+  height: 100dvh;
+  min-height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background-color: #ffffff;
+  font-family: 'NotoSans-Regular', 'Noto Sans', sans-serif;
+}
+
+/* ============================================================
+   PANEL IZQUIERDO (Identidad y Marca)
+   Referencia: 51.2% del ancho (medido sobre presentacion-01)
+   ============================================================ */
+.login-brand {
+  position: relative;
+  flex: 0 0 51.2%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 3rem 2.5rem;
+  background: url('/assets/images/fondoIzquierdo.png') center center / cover no-repeat, #f6f6f4;
+}
+
+.brand-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 62%;
+  max-width: 620px;
+}
+
+.brand-logo-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.brand-logo {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.brand-logo:hover {
+  transform: scale(1.02);
+}
+
+.brand-title {
+  font-family: var(--font-family-primary);
+  font-size: clamp(2rem, 3.5vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #3b474a; /* Charcoal institucional (Mesa de trabajo 17) */
+  margin: 1.75rem 0 2.25rem 0;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1;
+}
+
+.brand-features {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  max-width: 340px;
+}
+
+.brand-feature {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  background: rgba(0, 0, 0, 0.045);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  padding: 0.75rem 1.15rem;
+  color: #3b474a;
+  font-family: var(--font-family-primary);
+  font-size: clamp(0.85rem, 0.95vw, 1rem);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s ease;
+}
+
+.brand-feature:hover {
+  background: rgba(0, 0, 0, 0.07);
+  transform: translateX(2px);
+}
+
+.brand-feature .feature-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* ============================================================
+   PANEL DERECHO (Formulario de Acceso)
+   Referencia: columna de contenido de 440px sobre 1920
+   ============================================================ */
+.login-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  padding: 3rem 2.5rem;
+  overflow-y: auto;
+  max-height: 100%;
+}
+
+.login-form-wrap {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-header {
+  text-align: left;
+  margin-bottom: 2.25rem;
+}
+
+.logoLogin {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.form-title-group {
+  margin-bottom: 1.75rem;
+  text-align: left;
+}
+
+.form-badge {
+  display: inline-block;
+  border: 1.5px solid var(--color-redmaiz-dorado);
+  color: var(--color-redmaiz-vino-oscuro);
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 0.35rem 1.15rem;
+  border-radius: 9999px;
+  margin-bottom: 1rem;
+  font-family: var(--font-family-primary);
+}
+
+.form-title {
+  font-size: clamp(1.6rem, 2.1vw, 2.35rem);
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 0.4rem 0;
+  font-family: var(--font-family-primary);
+  letter-spacing: -0.3px;
+  line-height: 1.15;
+}
+
+.form-subtitle {
+  font-size: 0.92rem;
+  color: #64748b;
+  margin: 0;
+  font-family: var(--font-family-primary);
+}
+
+/* Formulario */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0.35rem;
+}
+
+.field-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1e293b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.4rem;
+  padding-left: 1px;
+  font-family: var(--font-family-primary);
+}
+
+.full-width {
+  width: 100%;
+}
+
+/* Material Outline Inputs Customization */
+::ng-deep .login-form-wrap .mat-mdc-form-field-flex {
+  background-color: #ffffff !important;
+  align-items: center;
+}
+
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--outlined .mat-mdc-form-field-infix {
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  min-height: 46px !important;
+}
+
+::ng-deep .login-form-wrap .mat-mdc-form-field-input-control.mat-mdc-input-element {
+  font-size: 0.95rem !important;
+  font-family: var(--font-family-primary) !important;
+}
+
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__leading,
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__notch,
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__trailing {
+  border-color: #cbd5e1 !important;
+  border-width: 1px !important;
+}
+
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--outlined:hover .mdc-notched-outline .mdc-notched-outline__leading,
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--outlined:hover .mdc-notched-outline .mdc-notched-outline__notch,
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--outlined:hover .mdc-notched-outline .mdc-notched-outline__trailing {
+  border-color: var(--color-redmaiz-dorado) !important;
+}
+
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--focused .mdc-notched-outline .mdc-notched-outline__leading,
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--focused .mdc-notched-outline .mdc-notched-outline__notch,
+::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--focused .mdc-notched-outline .mdc-notched-outline__trailing {
+  border-color: var(--color-redmaiz-vino-oscuro) !important;
+  border-width: 1.5px !important;
+}
+
+::ng-deep .login-form-wrap .mat-mdc-form-field-subscript-wrapper {
+  margin-top: 0px !important;
+  min-height: 16px !important;
+  font-size: 0.72rem !important;
+}
+
+.field-suffix-icon {
+  color: #64748b;
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  line-height: 20px !important;
+}
+
+.field-icon-btn {
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+/* Botón de Ingresar (referencia: rectángulo redondeado, no pastilla) */
+.btn-ingresar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 54px;
+  margin-top: 1.5rem;
+  background-color: var(--color-redmaiz-vino-oscuro); /* Pantone 7421 C */
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border: none;
+  border-radius: 12px !important;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 10px rgba(97, 19, 35, 0.22);
+  font-family: var(--font-family-primary);
+}
+
+.btn-ingresar:hover:not([disabled]) {
+  background-color: var(--color-redmaiz-vino-claro);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(97, 19, 35, 0.32);
+}
+
+.btn-ingresar:active:not([disabled]) {
+  transform: translateY(0);
+}
+
+.btn-ingresar[disabled] {
+  background-color: #b79199;
+  box-shadow: none;
+  cursor: not-allowed;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.btn-ingresar .btn-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.btn-spinner {
+  display: inline-block;
+}
+
+.loading-bar {
+  margin-top: 0.75rem;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* 2FA Form */
+.form-2fa .form-instructions {
+  font-size: 0.85rem;
+  color: #475569;
+  margin: 0 0 0.5rem 0;
+  line-height: 1.4;
+}
+
+.spam-warning-box {
+  margin-top: 6px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  background-color: #fff9e6;
+  border-left: 3px solid var(--color-redmaiz-dorado);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  color: #4a3810;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spam-warning-box mat-icon {
+  color: var(--color-redmaiz-dorado);
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.secondary-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+.btn-secondary-action {
+  color: var(--color-redmaiz-vino-oscuro) !important;
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .login-wrapper {
+    flex-direction: column;
+    height: 100%;
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .login-brand {
+    flex: 0 0 auto;
+    padding: 1.5rem 1.25rem 0.75rem 1.25rem;
+    background-size: cover;
+  }
+
+  .brand-content {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .brand-logo-container {
+    max-width: 160px;
+  }
+
+  .brand-title {
+    font-size: 1.5rem;
+    margin: 0.35rem 0 0.5rem 0;
+  }
+
+  /* Ocultar tarjetas de características en celular para que el formulario y botón de ingreso sean inmediatamente visibles */
+  .brand-features {
+    display: none !important;
+  }
+
+  .login-panel {
+    flex: 1 0 auto;
+    padding: 1rem 1.25rem calc(3.5rem + env(safe-area-inset-bottom, 24px)) 1.25rem;
+    align-items: flex-start;
+    overflow-y: visible;
+  }
+
+  .login-form-wrap {
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .form-header {
+    margin-bottom: 0.85rem;
+    text-align: center;
+  }
+
+  .logoLogin {
+    max-height: 44px;
+    width: auto;
+    margin: 0 auto;
+  }
+
+  .form-title-group {
+    margin-bottom: 1rem;
+    text-align: center;
+  }
+
+  .form-badge {
+    margin-bottom: 0.4rem;
+    padding: 0.25rem 0.9rem;
+    font-size: 0.68rem;
+  }
+
+  .form-title {
+    font-size: 1.35rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .form-subtitle {
+    font-size: 0.82rem;
+  }
+
+  .field-group {
+    margin-bottom: 0.25rem;
+  }
+
+  .field-label {
+    font-size: 0.74rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .btn-ingresar {
+    height: 48px;
+    margin-top: 1rem;
+    font-size: 0.95rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-brand {
+    padding: 0.85rem 1rem 0.35rem 1rem;
+  }
+
+  .brand-logo-container {
+    max-width: 130px;
+  }
+
+  .brand-title {
+    font-size: 1.3rem;
+    margin: 0.2rem 0 0.3rem 0;
+  }
+
+  .login-panel {
+    padding: 0.6rem 1rem calc(4rem + env(safe-area-inset-bottom, 24px)) 1rem;
+  }
+
+  .form-header {
+    margin-bottom: 0.5rem;
+  }
+
+  .logoLogin {
+    max-height: 38px;
+  }
+
+  .form-title-group {
+    margin-bottom: 0.75rem;
+  }
+
+  .form-title {
+    font-size: 1.2rem;
+  }
+
+  .form-subtitle {
+    font-size: 0.8rem;
+  }
+
+  .field-group {
+    margin-bottom: 0.2rem;
+  }
+
+  .field-label {
+    font-size: 0.7rem;
+    margin-bottom: 0.2rem;
+  }
+
+  ::ng-deep .login-form-wrap .mat-mdc-text-field-wrapper.mdc-text-field--outlined .mat-mdc-form-field-infix {
+    min-height: 40px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+
+  .btn-ingresar {
+    height: 46px;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+  }
+}
+

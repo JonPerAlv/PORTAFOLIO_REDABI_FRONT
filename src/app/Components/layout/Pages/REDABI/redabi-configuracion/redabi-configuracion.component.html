@@ -1,0 +1,117 @@
+<div class="page-header premium-header">
+    <div class="header-overlay"></div>
+    <div class="header-content-wrapper">
+        <div class="header-text-group">
+            <h2 class="premium-title">Configuración Dinámica REDABI</h2>
+            <div class="title-underline"></div>
+            <p class="premium-subtitle">Ajustes globales y parámetros del sistema</p>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid py-4 animate-premium-slide-up">
+    <mat-card class="premium-card p-4">
+        <!-- Barra de búsqueda y acciones -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <mat-icon color="primary">tune</mat-icon>
+                <h4 class="mb-0 fw-bold">Parámetros Operativos del Sistema</h4>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <mat-form-field appearance="outline" class="mb-0" style="min-width: 280px;">
+                    <mat-label>Buscar parámetro...</mat-label>
+                    <input matInput (keyup)="aplicarFiltro($event)" placeholder="Ej. PRODUCTORES">
+                    <mat-icon matSuffix>search</mat-icon>
+                </mat-form-field>
+
+                <button mat-stroked-button color="primary" (click)="cargarConfiguraciones()" [disabled]="cargando" matTooltip="Recargar parámetros">
+                    <mat-icon>refresh</mat-icon> Recargar
+                </button>
+            </div>
+        </div>
+
+        <mat-progress-bar mode="indeterminate" *ngIf="cargando"></mat-progress-bar>
+
+        <!-- Tabla de Configuraciones -->
+        <div class="table-responsive">
+            <table mat-table [dataSource]="dataSource" matSort class="w-100 mat-elevation-z1">
+
+                <!-- Clave Column -->
+                <ng-container matColumnDef="cClave">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="fw-bold"> Clave / Parámetro </th>
+                    <td mat-cell *matCellDef="let element">
+                        <code class="text-primary fw-bold">{{element.cClave}}</code>
+                    </td>
+                </ng-container>
+
+                <!-- Valor Column -->
+                <ng-container matColumnDef="cValor">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="fw-bold text-center"> Valor </th>
+                    <td mat-cell *matCellDef="let element" class="text-center">
+                        <ng-container *ngIf="element.cTipoDato === 'BOOLEAN'; else valorNormal">
+                            <span *ngIf="element.cValor === '1' || element.cValor === 'true'" class="badge bg-success text-white px-3 py-2 fs-6 fw-bold">
+                                1 (Habilitado)
+                            </span>
+                            <span *ngIf="element.cValor === '0' || element.cValor === 'false'" class="badge bg-danger text-white px-3 py-2 fs-6 fw-bold">
+                                0 (Deshabilitado)
+                            </span>
+                        </ng-container>
+                        <ng-template #valorNormal>
+                            <span class="badge bg-light text-dark border px-3 py-2 fs-6 fw-bold">{{element.cValor}}</span>
+                        </ng-template>
+                    </td>
+                </ng-container>
+
+                <!-- Tipo de Dato Column -->
+                <ng-container matColumnDef="cTipoDato">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="fw-bold text-center"> Tipo </th>
+                    <td mat-cell *matCellDef="let element" class="text-center">
+                        <span class="badge bg-secondary">{{element.cTipoDato}}</span>
+                    </td>
+                </ng-container>
+
+                <!-- Descripción Column -->
+                <ng-container matColumnDef="cDescripcion">
+                    <th mat-header-cell *matHeaderCellDef class="fw-bold"> Descripción </th>
+                    <td mat-cell *matCellDef="let element">
+                        <span class="text-muted">{{element.cDescripcion || 'Sin descripción'}}</span>
+                    </td>
+                </ng-container>
+
+                <!-- Fecha Modificación Column -->
+                <ng-container matColumnDef="dFechaModificacion">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header class="fw-bold text-center"> Última Modificación </th>
+                    <td mat-cell *matCellDef="let element" class="text-center text-muted small">
+                        {{element.dFechaModificacion ? (element.dFechaModificacion | date:'dd/MM/yyyy HH:mm') : 'Original'}}
+                    </td>
+                </ng-container>
+
+                <!-- Acciones Column -->
+                <ng-container matColumnDef="acciones">
+                    <th mat-header-cell *matHeaderCellDef class="fw-bold text-center"> Acciones </th>
+                    <td mat-cell *matCellDef="let element" class="text-center">
+                        <button *ngIf="element.bModificablePorAdmin" mat-icon-button color="primary" (click)="editarConfiguracion(element)" matTooltip="Editar parámetro">
+                            <mat-icon>edit</mat-icon>
+                        </button>
+                        <span *ngIf="!element.bModificablePorAdmin" class="text-muted small">
+                            <mat-icon style="font-size: 18px; vertical-align: middle;" matTooltip="Protegido por sistema">lock</mat-icon>
+                        </span>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="columnasTabla"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnasTabla;" class="table-row-hover"></tr>
+
+                <!-- Row shown when there is no matching data. -->
+                <tr class="mat-row" *matNoDataRow>
+                    <td class="mat-cell text-center py-4" colspan="6">
+                        <span class="text-muted">No se encontraron parámetros que coincidan con la búsqueda.</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <mat-paginator [pageSizeOptions]="[5, 10, 25]" showFirstLastButtons aria-label="Seleccionar página de parámetros"></mat-paginator>
+    </mat-card>
+</div>

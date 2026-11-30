@@ -1,0 +1,1612 @@
+/**
+ * ============================================================================
+ * ESTILOS DE CONTROLES - BOTONES, FORMULARIOS, BADGES
+ * Sistema de Diseño Moderno v2.0
+ * ============================================================================
+ */
+
+/* =======================
+   BOTONES BASE
+   ======================= */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6);
+    font-family: var(--font-family-primary);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    line-height: 1;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.btn:focus-visible {
+    outline: 2px solid var(--color-primary-500);
+    outline-offset: 2px;
+}
+
+/* =======================
+   BOTONES POR TIPO
+   ======================= */
+
+/* Primary */
+.btn-primary {
+    background-color: var(--color-primary-600);
+    color: var(--color-white);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: var(--color-primary-700);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Secondary */
+.btn-secondary {
+    background-color: var(--color-secondary-600);
+    color: var(--color-white);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-secondary-700);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* Outline */
+.btn-outline {
+    background-color: transparent;
+    border-color: var(--color-primary-600);
+    color: var(--color-primary-600);
+}
+
+.btn-outline:hover:not(:disabled) {
+    background-color: var(--color-primary-600);
+    color: var(--color-white);
+}
+
+/* =======================
+   BOTONES DE ACCIÓN
+   ======================= */
+
+.btn-crear,
+.btn-agregar,
+.btn-nuevo {
+    background-color: #1e5b4f !important;
+    color: var(--color-white) !important;
+}
+
+.btn-crear:hover:not(:disabled),
+.btn-agregar:hover:not(:disabled),
+.btn-nuevo:hover:not(:disabled) {
+    background-color: #154239 !important;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-actualizar,
+.btn-guardar,
+.btn-save {
+    background-color: #611323 !important;
+    color: var(--color-white) !important;
+}
+
+.btn-actualizar:hover:not(:disabled),
+.btn-guardar:hover:not(:disabled),
+.btn-save:hover:not(:disabled) {
+    background-color: #7a182d !important;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-cancelar,
+.btn-close {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+.btn-cancelar:hover:not(:disabled),
+.btn-close:hover:not(:disabled) {
+    background-color: #e2e8f0 !important;
+    color: #1e293b !important;
+    border-color: #94a3b8 !important;
+}
+
+.btn-limpiar,
+.btn-clear {
+    background-color: var(--color-warning) !important;
+    color: var(--color-gray-900) !important;
+}
+
+.btn-limpiar:hover:not(:disabled),
+.btn-clear:hover:not(:disabled) {
+    background-color: var(--color-warning-dark) !important;
+}
+
+.btn-eliminar,
+.btn-delete,
+.btn-remove {
+    background-color: var(--color-danger) !important;
+    color: var(--color-white) !important;
+}
+
+.btn-eliminar:hover:not(:disabled),
+.btn-delete:hover:not(:disabled),
+.btn-remove:hover:not(:disabled) {
+    background-color: var(--color-danger-dark) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-exportar,
+.btn-export {
+    background-color: var(--color-info) !important;
+    color: var(--color-white) !important;
+}
+
+.btn-exportar:hover:not(:disabled),
+.btn-export:hover:not(:disabled) {
+    background-color: var(--color-info-dark) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-buscar,
+.btn-search {
+    background-color: var(--color-secondary-600) !important;
+    color: var(--color-white) !important;
+}
+
+.btn-buscar:hover:not(:disabled),
+.btn-search:hover:not(:disabled) {
+    background-color: var(--color-secondary-700) !important;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+}
+
+/* =======================
+   BOTONES TAMAÑOS
+   ======================= */
+
+.btn-sm {
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-xs);
+}
+
+.btn-lg {
+    padding: var(--space-4) var(--space-8);
+    font-size: var(--text-base);
+}
+
+.btn-icon {
+    padding: var(--space-2);
+    min-width: 36px;
+    min-height: 36px;
+}
+
+.btn_icon_circulo {
+    border-radius: var(--radius-full) !important;
+    color: var(--color-white) !important;
+    padding: var(--space-2);
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =======================
+   BOTONES COLORES CUSTOM
+   ======================= */
+
+.btn-color-gris {
+    background: var(--color-gray-600) !important;
+    color: var(--color-white);
+}
+
+.btn-color-gris:hover:not(:disabled) {
+    background: var(--color-gray-700) !important;
+}
+
+.btn-color-azul {
+    background: var(--color-info) !important;
+    color: var(--color-white);
+}
+
+.btn-color-azul:hover:not(:disabled) {
+    background: var(--color-info-dark) !important;
+}
+
+.btn-color-verde {
+    background: var(--color-primary-600) !important;
+    color: var(--color-white);
+}
+
+.btn-color-verde:hover:not(:disabled) {
+    background: var(--color-primary-700) !important;
+}
+
+/* =======================
+   BOTONES CUSTOM
+   ======================= */
+
+.custom-button-add {
+    background-color: var(--color-primary-600) !important;
+    border-radius: var(--radius-full) !important;
+    color: var(--color-white) !important;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+}
+
+.custom-button-add:hover:not(:disabled) {
+    background-color: var(--color-primary-700) !important;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+.custom-button-quitar {
+    background-color: var(--color-danger) !important;
+    border-radius: var(--radius-full) !important;
+    color: var(--color-white) !important;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+}
+
+.custom-button-quitar:hover:not(:disabled) {
+    background-color: var(--color-danger-dark) !important;
+    transform: scale(1.1);
+    box-shadow: var(--shadow-md);
+}
+
+/* =======================
+   FORMULARIOS
+   ======================= */
+
+.form-group {
+    margin-bottom: var(--space-6);
+}
+
+.form-label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-weight: var(--font-medium);
+    font-size: var(--text-sm);
+    color: var(--color-gray-700);
+}
+
+.form-label-required::after {
+    content: " *";
+    color: var(--color-danger);
+}
+
+.form-control {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--font-family-primary);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--color-gray-900);
+    background-color: var(--color-white);
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-md);
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-control:focus {
+    border-color: var(--color-primary-500);
+    outline: 0;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+}
+
+/* =======================
+   READONLY HINT - Campo de solo lectura
+   ======================= */
+
+.readonly-hint {
+  color: #9e9e9e !important;
+  font-size: 11px !important;
+  font-style: italic;
+}
+
+.form-control:disabled {
+    background-color: var(--color-gray-100);
+    cursor: not-allowed;
+}
+
+.form-control::placeholder {
+    color: var(--color-gray-400);
+}
+
+.form-control-error {
+    border-color: var(--color-danger) !important;
+}
+
+.form-control-error:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+.form-help {
+    font-size: var(--text-xs);
+    color: var(--color-gray-500);
+    margin-top: var(--space-1);
+}
+
+.form-error {
+    font-size: var(--text-xs);
+    color: var(--color-danger);
+    margin-top: var(--space-1);
+}
+
+/* ============================================================================
+   SISTEMA DE CONTROLES COMPACTOS REDMAÍZ (100% ZOOM)
+   Escala proporcional a la especificación institucional (láminas 1 a 6)
+   ============================================================================ */
+
+/* Inputs & Form Fields MDC compactos */
+.mat-mdc-form-field {
+    width: 100%;
+    font-size: 0.85rem;
+    font-family: var(--font-family-primary);
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+    background-color: var(--color-white) !important;
+}
+
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined {
+    padding-left: 12px;
+    padding-right: 12px;
+}
+
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined .mat-mdc-form-field-infix {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    min-height: 38px !important;
+}
+
+.mat-mdc-text-field-wrapper .mat-mdc-form-field-input-control {
+    font-size: 0.85rem !important;
+    font-family: var(--font-family-primary) !important;
+}
+
+/* Subscript y mensajes de error compactos (evita que los inputs empujen verticalmente la pantalla) */
+.mat-mdc-form-field-subscript-wrapper {
+    min-height: 16px !important;
+    font-size: 0.72rem !important;
+    margin-top: 1px !important;
+    padding: 0 4px !important;
+}
+
+.mat-mdc-form-field-bottom-align::before {
+    display: none !important;
+}
+
+/* Iconos de sufijo / prefijo */
+.mat-mdc-form-field-icon-suffix,
+.mat-mdc-form-field-icon-prefix {
+    padding: 0 4px !important;
+}
+
+.mat-mdc-form-field-icon-suffix .mat-icon,
+.mat-mdc-form-field-icon-prefix .mat-icon {
+    font-size: 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    line-height: 18px !important;
+}
+
+/* Bordes y estados de mat-form-field */
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__leading,
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__notch,
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined .mdc-notched-outline .mdc-notched-outline__trailing {
+    border-color: #cbd5e1 !important;
+    border-width: 1px !important;
+}
+
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined:hover .mdc-notched-outline .mdc-notched-outline__leading,
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined:hover .mdc-notched-outline .mdc-notched-outline__notch,
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined:hover .mdc-notched-outline .mdc-notched-outline__trailing {
+    border-color: var(--color-redmaiz-dorado) !important;
+}
+
+.mat-mdc-text-field-wrapper.mdc-text-field--focused .mdc-notched-outline .mdc-notched-outline__leading,
+.mat-mdc-text-field-wrapper.mdc-text-field--focused .mdc-notched-outline .mdc-notched-outline__notch,
+.mat-mdc-text-field-wrapper.mdc-text-field--focused .mdc-notched-outline .mdc-notched-outline__trailing {
+    border-color: var(--color-redmaiz-vino-oscuro) !important;
+    border-width: 1.5px !important;
+}
+
+textarea.mat-input-element {
+    min-height: 100px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-md);
+    padding: var(--space-3);
+    resize: vertical;
+}
+
+textarea.mat-input-element:focus {
+    border-color: var(--color-primary-500);
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.15);
+}
+
+.pInputText {
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+/* Select */
+.mat-mdc-select {
+    width: 100%;
+}
+
+/* Checkbox & Radio */
+.mat-mdc-checkbox,
+.mat-mdc-radio-button {
+    margin-right: var(--space-4);
+}
+
+/* =======================
+   BADGES
+   ======================= */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    line-height: 1;
+    border-radius: var(--radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.badge-primary {
+    background-color: var(--color-primary-100);
+    color: var(--color-primary-800);
+}
+
+.badge-secondary {
+    background-color: var(--color-gray-100);
+    color: var(--color-gray-700);
+}
+
+.badge-success {
+    background-color: var(--color-success-light);
+    color: var(--color-success-dark);
+}
+
+.badge-warning {
+    background-color: var(--color-warning-light);
+    color: var(--color-warning-dark);
+}
+
+.badge-danger {
+    background-color: var(--color-danger-light);
+    color: var(--color-danger-dark);
+}
+
+.badge-info {
+    background-color: var(--color-info-light);
+    color: var(--color-info-dark);
+}
+
+.badgeBoton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding: var(--space-1);
+    background-color: var(--color-secondary-300);
+    color: var(--color-secondary-700);
+    border-radius: var(--radius-sm);
+    font-weight: var(--font-bold);
+    font-size: var(--text-xs);
+}
+
+/* =======================
+   ICONOS
+   ======================= */
+
+.icon-sm {
+    font-size: var(--text-sm) !important;
+    width: var(--text-sm) !important;
+    height: var(--text-sm) !important;
+}
+
+.icon-md {
+    font-size: var(--text-base) !important;
+    width: var(--text-base) !important;
+    height: var(--text-base) !important;
+}
+
+.icon-lg {
+    font-size: var(--text-xl) !important;
+    width: var(--text-xl) !important;
+    height: var(--text-xl) !important;
+}
+
+.icon-xl {
+    font-size: var(--text-2xl) !important;
+    width: var(--text-2xl) !important;
+    height: var(--text-2xl) !important;
+}
+
+/* ============================================================
+   BOTONES INSTITUCIONALES REDMAÍZ (Formato Pastilla / Pill)
+   ============================================================ */
+
+/* Botón de acción principal institucional (Pantone 7421 C - #611323) */
+.btn-redmaiz-primary,
+.btn-pill-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 40px;
+    padding: 0 1.5rem;
+    background-color: var(--color-redmaiz-vino-oscuro) !important;
+    color: #ffffff !important;
+    font-family: var(--font-family-primary) !important;
+    font-size: 0.875rem !important;
+    font-weight: 700 !important;
+    border: none !important;
+    border-radius: 9999px !important;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(97, 19, 35, 0.22);
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.btn-redmaiz-primary:hover:not(:disabled),
+.btn-pill-primary:hover:not(:disabled) {
+    background-color: var(--color-redmaiz-vino-claro) !important;
+    box-shadow: 0 4px 14px rgba(97, 19, 35, 0.32);
+    transform: translateY(-1px);
+}
+
+.btn-redmaiz-primary:disabled,
+.btn-pill-primary:disabled {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+}
+
+/* Botón verde institucional REDMAÍZ (Pantone 626 C - #1e5b4f) */
+.btn-redmaiz-verde,
+.btn-pill-verde {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 40px;
+    padding: 0 1.25rem;
+    background-color: var(--color-redmaiz-verde) !important;
+    color: #ffffff !important;
+    font-family: var(--font-family-primary) !important;
+    font-size: 0.875rem !important;
+    font-weight: 700 !important;
+    border: none !important;
+    border-radius: 9999px !important;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(30, 91, 79, 0.2);
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.btn-redmaiz-verde:hover:not(:disabled),
+.btn-pill-verde:hover:not(:disabled) {
+    background-color: var(--color-redmaiz-verde-oscuro) !important;
+    transform: translateY(-1px);
+}
+
+/* Botón blanco tipo pastilla con texto oscuro (ej. "Volver al inicio") */
+.btn-pill-light {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 38px;
+    padding: 0 1.25rem;
+    background-color: #ffffff !important;
+    color: #1a1a1a !important;
+    font-family: var(--font-family-primary) !important;
+    font-size: 0.8125rem !important;
+    font-weight: 700 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 9999px !important;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-pill-light:hover:not(:disabled) {
+    background-color: #f8fafc !important;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* ============================================================
+   BADGES INSTITUCIONALES REDMAÍZ
+   ============================================================ */
+
+/* Badge borde dorado institucional (ej. "ACCESO AL SISTEMA") */
+.badge-gold-outline,
+.badge-acceso-sistema {
+    display: inline-block;
+    border: 1.5px solid var(--color-redmaiz-dorado);
+    color: var(--color-redmaiz-vino-oscuro);
+    background: transparent;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 0.25rem 0.9rem;
+    border-radius: 9999px;
+    font-family: var(--font-family-primary);
+    white-space: nowrap;
+}
+
+/* Badge de estado activo en tablas */
+.badge-status-activa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-redmaiz-vino-oscuro);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.8rem;
+    border-radius: 9999px;
+    font-family: var(--font-family-primary);
+}
+
+/* ============================================================================
+   BADGES DE ESTADO SEMÁNTICO EN TABLAS Y VISTAS (SISTEMA DE DISEÑO REDMAÍZ)
+   Regla de contraste: 
+   - Fondos claros SIEMPRE llevan texto en color oscuro saturado correspondiente.
+   - Fondos oscuros/sólidos SIEMPRE llevan texto blanco puro (#ffffff).
+   - NUNCA combinar fondo pastel/claro con texto blanco.
+   ============================================================================ */
+
+/**
+ * .badge-status-enviado / .badge-enviado
+ * USO: Indica expediente o documentación enviada/cargada en su totalidad.
+ * VISUAL: Fondo menta claro (#e6f4ec), texto Verde Gobierno (#1e5b4f), borde verde (#86efac).
+ * CUMPLE: WCAG AA y AAA con ratio de contraste superior a 6:1.
+ */
+.badge-status-enviado,
+.badge-enviado {
+    background-color: #e6f4ec !important;
+    color: #1e5b4f !important;
+    border: 1px solid #86efac !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    padding: 3px 12px !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    letter-spacing: 0.03em;
+}
+
+/**
+ * .badge-status-pendiente / .badge-pendiente
+ * USO: Indica expediente, trámite o documento que aún no ha sido completado/enviado.
+ * VISUAL: Fondo ámbar claro (#fef3c7), texto ocre oscuro (#92400e), borde (#fde68a).
+ * CUMPLE: Alta legibilidad y contraste frente al fondo de tabla blanco o crema.
+ */
+.badge-status-pendiente,
+.badge-pendiente {
+    background-color: #fef3c7 !important;
+    color: #92400e !important;
+    border: 1px solid #fde68a !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    padding: 3px 12px !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    letter-spacing: 0.03em;
+}
+
+/**
+ * .badge-status-completa / .badge-completa
+ * USO: Indica comunidad bloqueada o validación completa a nivel institucional.
+ * VISUAL: Pastilla sólida Verde Gobierno (#1e5b4f) con texto blanco puro (#ffffff).
+ */
+.badge-status-completa,
+.badge-completa {
+    background-color: #1e5b4f !important;
+    color: #ffffff !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    padding: 3px 12px !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    letter-spacing: 0.03em;
+}
+
+/**
+ * .badge-aprobado
+ * USO: Documento o dictamen aprobado/validado con éxito.
+ * VISUAL: Fondo menta claro (#e6f4ec), texto verde oscuro (#136b47), borde (#a3e0c0).
+ */
+.badge-aprobado {
+    background-color: #e6f4ec !important;
+    color: #136b47 !important;
+    border: 1px solid #a3e0c0 !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    padding: 3px 12px !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    letter-spacing: 0.03em;
+}
+
+/**
+ * .badge-observado
+ * USO: Documento con observaciones o rechazado que requiere corrección.
+ * VISUAL: Fondo salmón/rojo claro (#fdeceb), texto rojo oscuro (#b91c1c), borde (#f87171).
+ */
+.badge-observado {
+    background-color: #fdeceb !important;
+    color: #b91c1c !important;
+    border: 1px solid #f87171 !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    padding: 3px 12px !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    letter-spacing: 0.03em;
+}
+
+/**
+ * .badge-en-proceso
+ * USO: Documento o expediente en proceso de revisión o captura técnica.
+ * VISUAL: Fondo azul claro (#e8f0fe), texto azul oscuro (#1a56db), borde (#93c5fd).
+ */
+.badge-en-proceso {
+    background-color: #e8f0fe !important;
+    color: #1a56db !important;
+    border: 1px solid #93c5fd !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    padding: 3px 12px !important;
+    border-radius: 9999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    letter-spacing: 0.03em;
+}
+
+/* ============================================================================
+   ESTILOS GENERALES DE BOTONES SEGÚN LA ACCIÓN (SISTEMA DE DISEÑO REDMAÍZ)
+   Todas las pantallas, tarjetas, modales y tablas utilizan esta misma regla global:
+   
+   1. .btn-action-primary   -> Confirmar / Guardar / Validar (Granate Institucional #611323)
+   2. .btn-action-new       -> Crear / Registrar / Agregar (Verde Institucional #1e5b4f)
+   3. .btn-action-back      -> Volver / Regresar (Blanco con borde y texto oscuro)
+   4. .btn-action-cancel    -> Cancelar / Cerrar / Descartar (Gris neutro suave #f1f5f9)
+   5. .btn-action-edit      -> Editar en filas de tabla (Círculo sutil Granate)
+   6. .btn-action-delete    -> Eliminar en filas de tabla (Círculo sutil Rojo)
+   7. .btn-action-view      -> Ver / Detalle en filas de tabla (Círculo sutil Azul)
+   8. .btn-action-restore   -> Restaurar / Reactivar en tabla (Círculo sutil Verde)
+   9. .btn-action-pdf       -> Descargar / Exportar Reporte PDF (Vino #7a182d)
+   10. .btn-action-word     -> Descargar Formato Word/DOCX (Verde #1e5b4f)
+   11. .btn-action-secondary-> Acciones secundarias o Guardado Borrador (Slate #475569)
+   ============================================================================ */
+
+/**
+ * 1. BOTÓN PRINCIPAL / CONFIRMAR / GUARDAR / ACTUALIZAR
+ * USO: Botón de acción primordial en formularios, modales y guardado definitivo de cambios.
+ * VISUAL: Granate Pantone 7421 C (#611323) con degradado institucional sutil, texto blanco en Noto Sans Bold.
+ */
+.btn-action-primary,
+.btn-save,
+.btn-submit,
+.btn-confirmar,
+.btn-guardar,
+.btn-validar,
+.btn-actualizar,
+.btn-premium-save {
+    background: linear-gradient(135deg, #611323 0%, #7a182d 100%) !important;
+    background-color: #611323 !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    border: none !important;
+    height: 40px !important;
+    padding: 0 1.5rem !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.8125rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(97, 19, 35, 0.28) !important;
+    transition: all 0.25s ease !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+}
+
+.btn-action-primary:hover:not(:disabled),
+.btn-save:hover:not(:disabled),
+.btn-submit:hover:not(:disabled),
+.btn-confirmar:hover:not(:disabled),
+.btn-guardar:hover:not(:disabled),
+.btn-validar:hover:not(:disabled),
+.btn-actualizar:hover:not(:disabled),
+.btn-premium-save:hover:not(:disabled) {
+    background: linear-gradient(135deg, #7a182d 0%, #8b2036 100%) !important;
+    box-shadow: 0 6px 16px rgba(97, 19, 35, 0.38) !important;
+    transform: translateY(-1px) !important;
+    filter: brightness(1.05);
+}
+
+.btn-action-primary:disabled,
+.btn-save:disabled,
+.btn-confirmar:disabled,
+.btn-guardar:disabled,
+.btn-actualizar:disabled,
+.btn-premium-save:disabled {
+    background: #cbd5e1 !important;
+    color: #94a3b8 !important;
+    box-shadow: none !important;
+    cursor: not-allowed !important;
+    opacity: 0.7 !important;
+    transform: none !important;
+}
+
+/**
+ * 2. BOTÓN CREAR / NUEVO / AGREGAR
+ * USO: Para iniciar un nuevo registro, agregar elemento a una lista o abrir modal de alta.
+ * VISUAL: Verde Gobierno (#1e5b4f) con hover (#154239), texto blanco en Noto Sans Bold.
+ */
+.btn-action-new,
+.btn-new,
+.btn-create,
+.btn-agregar,
+.btn-nuevo,
+.btn-crear {
+    background: linear-gradient(135deg, #1e5b4f 0%, #164e43 100%) !important;
+    background-color: #1e5b4f !important;
+    color: #ffffff !important;
+    border-radius: 10px !important;
+    border: none !important;
+    height: 40px !important;
+    padding: 0 1.5rem !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.8125rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(30, 91, 79, 0.28) !important;
+    transition: all 0.25s ease !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+}
+
+.btn-action-new:hover:not(:disabled),
+.btn-new:hover:not(:disabled),
+.btn-create:hover:not(:disabled),
+.btn-agregar:hover:not(:disabled),
+.btn-nuevo:hover:not(:disabled),
+.btn-crear:hover:not(:disabled) {
+    background: linear-gradient(135deg, #257062 0%, #1e5b4f 100%) !important;
+    box-shadow: 0 6px 16px rgba(30, 91, 79, 0.38) !important;
+    transform: translateY(-1px) !important;
+    filter: brightness(1.05);
+}
+
+/**
+ * 3. BOTÓN CANCELAR / CERRAR / DESCARTAR
+ * USO: Botón secundario y neutro en modales, diálogos y formularios para cerrar o cancelar.
+ * VISUAL: Gris suave (#f1f5f9), borde sutil (#cbd5e1), texto neutro (#475569). Nunca color vino ni verde.
+ */
+mat-dialog-actions button[mat-dialog-close]:not(.btn-action-primary):not(.btn-premium-save):not(.btn-action-new),
+.mat-mdc-dialog-actions button[mat-dialog-close]:not(.btn-action-primary):not(.btn-premium-save):not(.btn-action-new),
+.btn-action-cancel,
+.btn-cancel,
+.btn-cancelar,
+.btn-close,
+.btn-pill-cancel,
+.btn-premium-cancel {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    height: 40px !important;
+    padding: 0 1.25rem !important;
+    font-family: 'NotoSans-Regular', sans-serif !important;
+    font-weight: 600 !important;
+    font-size: 0.8125rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: all 0.2s ease !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+}
+
+mat-dialog-actions button[mat-dialog-close]:hover:not(:disabled),
+.mat-mdc-dialog-actions button[mat-dialog-close]:hover:not(:disabled),
+.btn-action-cancel:hover:not(:disabled),
+.btn-cancel:hover:not(:disabled),
+.btn-cancelar:hover:not(:disabled),
+.btn-close:hover:not(:disabled),
+.btn-pill-cancel:hover:not(:disabled),
+.btn-premium-cancel:hover:not(:disabled) {
+    background-color: #e2e8f0 !important;
+    color: #1e293b !important;
+    border-color: #94a3b8 !important;
+}
+
+/**
+ * 4. BOTÓN VOLVER / REGRESAR
+ * USO: Para regresar a la pantalla anterior o salir de una vista sin guardar.
+ * VISUAL: Fondo blanco limpio (#ffffff), borde tenue (#cbd5e1), texto oscuro (#1e293b).
+ */
+.btn-action-back,
+.btn-back,
+.btn-volver,
+.btn-regresar {
+    background-color: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 10px !important;
+    height: 40px !important;
+    padding: 0 1.25rem !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.8125rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
+    transition: all 0.2s ease !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+}
+
+.btn-action-back:hover:not(:disabled),
+.btn-back:hover:not(:disabled),
+.btn-volver:hover:not(:disabled),
+.btn-regresar:hover:not(:disabled) {
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1) !important;
+    transform: translateY(-1px) !important;
+}
+
+/**
+ * 5. BOTONES DE ACCIÓN EN FILAS DE TABLAS (ICON ACTIONS)
+ * USO: Acciones directas por fila en tablas de datos y catálogos.
+ * VISUAL: Botones circulares con fondo sutil y color representativo, efecto zoom al pasar el cursor.
+ */
+.btn-action-edit {
+    color: #611323 !important;
+    background: rgba(97, 19, 35, 0.08) !important;
+    border-radius: 50% !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.25s ease !important;
+    border: none !important;
+}
+
+.btn-action-edit:hover:not(:disabled) {
+    background: rgba(97, 19, 35, 0.18) !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 2px 8px rgba(97, 19, 35, 0.2) !important;
+}
+
+.btn-action-delete {
+    color: #ef4444 !important;
+    background: #fee2e2 !important;
+    border-radius: 50% !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.25s ease !important;
+    border: none !important;
+}
+
+.btn-action-delete:hover:not(:disabled) {
+    background: #fecaca !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.25) !important;
+}
+
+.btn-action-view {
+    color: #0284c7 !important;
+    background: #e0f2fe !important;
+    border-radius: 50% !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.25s ease !important;
+    border: none !important;
+}
+
+.btn-action-view:hover:not(:disabled) {
+    background: #bae6fd !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25) !important;
+}
+
+.btn-action-restore {
+    color: #10b981 !important;
+    background: #d1fae5 !important;
+    border-radius: 50% !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.25s ease !important;
+    border: none !important;
+}
+
+.btn-action-restore:hover:not(:disabled) {
+    background: #a7f3d0 !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25) !important;
+}
+
+.btn-action-download {
+    color: #1e5b4f !important;
+    background: rgba(30, 91, 79, 0.1) !important;
+    border-radius: 50% !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.25s ease !important;
+    border: none !important;
+}
+
+.btn-action-download:hover:not(:disabled) {
+    background: rgba(30, 91, 79, 0.2) !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 2px 8px rgba(30, 91, 79, 0.25) !important;
+}
+
+.btn-action-download:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/**
+ * 6. BOTÓN EXPORTAR / DESCARGAR PDF
+ * USO: Descarga o previsualización de anexos, formatos oficiales y cédulas en PDF.
+ * VISUAL: Vino institucional (#7a182d), texto blanco, hover granate (#611323).
+ */
+.btn-action-pdf,
+.btn-pdf {
+    background-color: #7a182d !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    height: 40px !important;
+    padding: 0 1.25rem !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.8125rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(122, 24, 45, 0.25);
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-action-pdf:hover:not(:disabled),
+.btn-pdf:hover:not(:disabled) {
+    background-color: #611323 !important;
+    box-shadow: 0 4px 12px rgba(122, 24, 45, 0.35);
+    transform: translateY(-1px);
+}
+
+/**
+ * 7. BOTÓN EXPORTAR / DESCARGAR WORD (DOCX)
+ * USO: Descarga de formatos editables de validación territorial o anexos en Word.
+ * VISUAL: Verde institucional (#1e5b4f), texto blanco, hover (#154239).
+ */
+.btn-action-word,
+.btn-word,
+.btn-docx {
+    background-color: #1e5b4f !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    height: 40px !important;
+    padding: 0 1.25rem !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.8125rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(30, 91, 79, 0.25);
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-action-word:hover:not(:disabled),
+.btn-word:hover:not(:disabled),
+.btn-docx:hover:not(:disabled) {
+    background-color: #154239 !important;
+    box-shadow: 0 4px 12px rgba(30, 91, 79, 0.35);
+    transform: translateY(-1px);
+}
+
+/**
+ * 7.1 BOTÓN EXPORTAR / DESCARGAR EXCEL (XLSX / CSV)
+ * USO: Descarga de reportes tabulares en Excel o CSV.
+ * VISUAL: Verde Excel (#107c41), texto blanco, hover (#0c5a30).
+ */
+.btn-action-excel,
+.btn-action-csv,
+.btn-excel,
+.btn-csv {
+    background-color: #107c41 !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    height: 40px !important;
+    padding: 0 1.25rem !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.8125rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(16, 124, 65, 0.25);
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-action-excel:hover:not(:disabled),
+.btn-action-csv:hover:not(:disabled),
+.btn-excel:hover:not(:disabled),
+.btn-csv:hover:not(:disabled) {
+    background-color: #0c5a30 !important;
+    box-shadow: 0 4px 12px rgba(16, 124, 65, 0.35);
+    transform: translateY(-1px);
+}
+
+.btn-action-excel:disabled,
+.btn-action-csv:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+/**
+ * 8. BOTÓN SECUNDARIO / BORRADOR
+ * USO: Guardado preliminar como borrador o acciones alternas sin confirmar.
+ * VISUAL: Slate neutro (#475569), texto blanco, hover (#334155).
+ */
+.btn-action-secondary,
+.btn-borrador {
+    background-color: #475569 !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 10px !important;
+    height: 40px !important;
+    padding: 0 1.25rem !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 0.8125rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(71, 85, 105, 0.2);
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-action-secondary:hover:not(:disabled),
+.btn-borrador:hover:not(:disabled) {
+    background-color: #334155 !important;
+    box-shadow: 0 4px 12px rgba(71, 85, 105, 0.3);
+    transform: translateY(-1px);
+}
+
+/* ============================================================================
+   ESTANDARIZACIÓN DE PIE / ACCIONES EN DIÁLOGOS Y MODALES
+   USO: Para unificar el footer de todo Angular Material Dialog (<mat-dialog-actions>).
+   VISUAL: Fondo blanco limpio (#ffffff), borde superior sutil (#e2e8f0), alineado a la derecha con gap de 12px.
+   ============================================================================ */
+.mat-mdc-dialog-actions,
+mat-dialog-actions {
+    background-color: #ffffff !important;
+    padding: 14px 24px !important;
+    border-top: 1px solid #e2e8f0 !important;
+    margin: 0 !important;
+    gap: 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+}
+
+/* ============================================================================
+   ICONOS EN BOTONES DE ACCIÓN: PREVENIR RECORTE ("MOCHO") Y CENTRADO ÓPTIMO
+   ============================================================================ */
+.btn-action-primary mat-icon,
+.btn-action-new mat-icon,
+.btn-action-back mat-icon,
+.btn-action-cancel mat-icon,
+.btn-action-pdf mat-icon,
+.btn-action-word mat-icon,
+.btn-action-excel mat-icon,
+.btn-action-csv mat-icon,
+.btn-action-secondary mat-icon,
+.btn-action-primary .mat-icon,
+.btn-action-new .mat-icon,
+.btn-action-back .mat-icon,
+.btn-action-cancel .mat-icon,
+.btn-action-pdf .mat-icon,
+.btn-action-word .mat-icon,
+.btn-action-excel .mat-icon,
+.btn-action-csv .mat-icon,
+.btn-action-secondary .mat-icon {
+    font-size: 20px !important;
+    width: 20px !important;
+    height: 20px !important;
+    line-height: 1 !important;
+    overflow: visible !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    vertical-align: middle !important;
+}
+
+/* ============================================================================
+   RESPONSIVIDAD DE BOTONES Y CONTROLES EN PANTALLAS CHICAS Y CELULARES
+   ============================================================================ */
+@media (max-width: 768px) {
+    .mat-mdc-dialog-actions,
+    mat-dialog-actions {
+        padding: 10px 14px !important;
+        flex-wrap: wrap !important;
+        justify-content: stretch !important;
+        gap: 8px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .btn-action-primary,
+    .btn-action-new,
+    .btn-action-back,
+    .btn-action-cancel,
+    .btn-action-pdf,
+    .btn-action-word,
+    .btn-action-secondary {
+        height: 36px !important;
+        padding: 0 1rem !important;
+        font-size: 0.75rem !important;
+        gap: 0.35rem !important;
+    }
+
+    .btn-action-primary .mat-icon,
+    .btn-action-new .mat-icon,
+    .btn-action-back .mat-icon,
+    .btn-action-cancel .mat-icon,
+    .btn-action-pdf .mat-icon,
+    .btn-action-word .mat-icon,
+    .btn-action-secondary .mat-icon {
+        font-size: 18px !important;
+        width: 18px !important;
+        height: 18px !important;
+    }
+}
+
+/* ============================================================================
+   BOTONES ICONO DENSOS Y PILLS REUTILIZABLES
+   ============================================================================ */
+.btn-icon-dense {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    padding: 0 !important;
+    line-height: 24px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.btn-icon-dense-28 {
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    padding: 0 !important;
+    line-height: 28px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.btn-pill {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    border-radius: 16px !important;
+    padding: 2px 12px !important;
+    min-width: auto !important;
+    line-height: 24px !important;
+    height: 28px !important;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0 !important;
+    color: #64748b !important;
+    transition: all 0.2s ease !important;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+}
+
+.btn-pill:hover {
+    background-color: #f1f5f9 !important;
+    color: #1e293b !important;
+    border-color: #cbd5e1 !important;
+}
+
+.btn-pill.active {
+    background-color: #611323 !important;
+    border-color: #611323 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 2px 6px rgba(97, 19, 35, 0.25) !important;
+}
+
+.btn-pill.pill-success.active {
+    background-color: #15803d !important;
+    border-color: #15803d !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25) !important;
+}
+
+.btn-pill.pill-warning.active {
+    background-color: #b45309 !important;
+    border-color: #b45309 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(180, 83, 9, 0.25) !important;
+}
+
+.btn-pill.pill-danger.active {
+    background-color: #b91c1c !important;
+    border-color: #b91c1c !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(185, 28, 28, 0.25) !important;
+}
+
+
+/* Botones de navegación en Steppers / Asistentes */
+.btn-stepper-nav {
+    border-radius: 8px !important;
+    padding: 6px 24px !important;
+}
+
+.btn-stepper-submit {
+    border-radius: 8px !important;
+    padding: 6px 32px !important;
+}
+
+/* Botón icono denso para cerrar diálogos y ventanas */
+.btn-action-close-dense {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    padding: 0 !important;
+}
+
+/* Badges e insignias de estatus */
+.badge-pill-vino {
+    background-color: #611323 !important;
+    color: #ffffff !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    border-radius: 20px !important;
+}
+
+.badge-pill-ambar {
+    background-color: #d97706 !important;
+    color: #ffffff !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    border-radius: 20px !important;
+}
+
+.badge-pill-azul {
+    background-color: #0284c7 !important;
+    color: #ffffff !important;
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    border-radius: 20px !important;
+}
+
+.badge-doc-success {
+    background-color: #d4edda !important;
+    color: #155724 !important;
+    border: 1px solid #c3e6cb !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: 4px !important;
+    padding: 2px 6px !important;
+}
+
+.badge-doc-date {
+    background-color: #198754 !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    padding: 2px 6px !important;
+}
+
+.badge-status-completado {
+    background-color: #198754 !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+}
+
+.badge-status-pendiente-tag {
+    background-color: #dc3545 !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+}
+
+.badge-status-guardando {
+    background-color: #ffc107 !important;
+    color: #000000 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+}
+
+.badge-verde-militar {
+    background-color: #1e5b4f !important;
+    color: #ffffff !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+}
+
+.badge-rojo-oscuro {
+    background-color: #611323 !important;
+    color: #ffffff !important;
+    font-family: 'NotoSans-Bold', sans-serif !important;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+}
+
+.badge-sub-nivel {
+    background-color: #ffffff !important;
+    font-size: 9px !important;
+    padding: 1px 6px !important;
+}
+
+.btn-action-expediente {
+    width: auto !important;
+    border-radius: 8px !important;
+    padding: 4px 12px !important;
+    font-size: 0.75rem !important;
+}
+
+.badge-dictamen-ee {
+    background-color: #e6f4ec !important;
+    border: 1px solid #1e5b4f !important;
+}
+
+.badge-dictamen-nc {
+    background-color: #fcecef !important;
+    border: 1px solid #611323 !important;
+}
+
+.btn-action-oro {
+    color: #a57f2c !important;
+    background: rgba(165, 127, 44, 0.1) !important;
+}
+
+
+
+

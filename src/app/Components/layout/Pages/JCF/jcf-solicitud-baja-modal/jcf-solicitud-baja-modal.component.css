@@ -1,0 +1,118 @@
+/* Solicitud de baja del técnico. Lo compartido vive en assets/styles/jcf.css */
+
+/* Empieza debajo de la barra superior: mat-sidenav-content abre su propio contexto
+   con z-index 1, así que el z-index del modal no la puede rebasar y la barra tapaba
+   el encabezado. Mismo arreglo que jcf-anexo-b-modal. */
+.modal-overlay {
+  position: fixed;
+  inset: 64px 0 0 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: var(--space-4);
+  overflow-y: auto;
+  background: rgba(28, 28, 28, .45);
+}
+
+.modal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 980px;
+  padding: var(--space-4);
+  background: var(--color-gray-50);
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, .12);
+}
+
+.solicitud-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  background: linear-gradient(135deg, #611323 0%, #7a182d 100%);
+  color: var(--color-white);
+}
+
+.solicitud-encabezado .jcf-subtitulo { color: rgba(255, 255, 255, .85); }
+
+.solicitud-encabezado > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.solicitud-titulo {
+  font-family: var(--font-family-primary);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  line-height: 1.25;
+  color: var(--color-white);
+}
+
+.solicitud-cuerpo {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: var(--space-6);
+  padding: var(--space-6);
+}
+
+.solicitud-pie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--color-gray-200);
+  background: var(--color-gray-50);
+}
+
+.solicitud-acciones {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* Historial */
+.historial-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.flujo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.flujo mat-icon {
+  color: var(--color-gray-400);
+}
+
+.paso {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-50);
+  color: var(--color-primary-800);
+  font-family: var(--font-family-primary);
+  font-size: 0.8125rem;
+  font-weight: var(--font-semibold);
+}
+
+.paso-nota {
+  margin-left: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-primary-600);
+}
+
+@media (max-width: 900px) {
+  .solicitud-cuerpo {
+    grid-template-columns: 1fr;
+  }
+}

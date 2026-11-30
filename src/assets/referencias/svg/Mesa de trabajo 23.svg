@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Capa_1" data-name="Capa 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #fff;
+      }
+
+      .cls-2 {
+        fill: #235c4e;
+      }
+    </style>
+  </defs>
+  <circle class="cls-2" cx="47.61" cy="52.28" r="37.25"/>
+  <polygon class="cls-1" points="44.42 69.2 31.29 62.58 32.97 59.23 43.1 64.33 61.51 35.95 64.67 37.99 44.42 69.2"/>
+</svg>

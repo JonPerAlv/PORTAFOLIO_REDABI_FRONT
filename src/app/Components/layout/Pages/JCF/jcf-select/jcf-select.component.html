@@ -1,0 +1,11 @@
+<mat-form-field appearance="outline" class="jcf-select-campo" subscriptSizing="dynamic">
+  <mat-select [id]="id" [value]="valor" [disabled]="deshabilitado" (selectionChange)="seleccionar($event.value)" (openedChange)="alAbrirOCerrar($event)"
+              [placeholder]="vacio || ''" panelClass="jcf-select-panel">
+    <mat-option>
+      <ngx-mat-select-search [formControl]="filtro" placeholderLabel="Buscar..."
+                             noEntriesFoundLabel="Sin resultados"></ngx-mat-select-search>
+    </mat-option>
+    <mat-option *ngIf="vacio !== null" [value]="null">{{ vacio }}</mat-option>
+    <mat-option *ngFor="let o of filtradas" [value]="valorDe(o)">{{ etiqueta(o) }}</mat-option>
+  </mat-select>
+</mat-form-field>

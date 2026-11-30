@@ -1,0 +1,55 @@
+<h2 mat-dialog-title class="premium-dialog-header">
+    <div class="d-flex align-items-center gap-3">
+        <div class="premium-icon-box-small">
+            <mat-icon>military_tech</mat-icon>
+        </div>
+        <span>{{tituloAccion}} Grado Académico</span>
+    </div>
+</h2>
+
+<mat-dialog-content class="premium-dialog-content">
+    <form [formGroup]="formularioGrado" class="py-3">
+        <div class="row g-3">
+            <div class="col-md-8">
+                <mat-form-field appearance="fill" class="premium-field w-100">
+                    <mat-label>Nombre del Grado Académico</mat-label>
+                    <input matInput formControlName="cDescGradoAcademico" placeholder="Ej. LICENCIATURA" required>
+                    <mat-icon matPrefix>school</mat-icon>
+                    <mat-error *ngIf="formularioGrado.get('cDescGradoAcademico')?.hasError('required')">
+                        El nombre es obligatorio
+                    </mat-error>
+                </mat-form-field>
+            </div>
+            <div class="col-md-4">
+                <mat-form-field appearance="fill" class="premium-field w-100">
+                    <mat-label>Orden</mat-label>
+                    <input matInput type="number" formControlName="iOrden" placeholder="1" required>
+                    <mat-icon matPrefix>sort</mat-icon>
+                    <mat-error *ngIf="formularioGrado.get('iOrden')?.hasError('required')">
+                        Requerido
+                    </mat-error>
+                    <mat-error *ngIf="formularioGrado.get('iOrden')?.hasError('min')">
+                        Debe ser mayor o igual a 0
+                    </mat-error>
+                </mat-form-field>
+            </div>
+            <div class="col-12 mt-2" *ngIf="datosGrado">
+                <mat-slide-toggle formControlName="bActivo" color="primary">
+                    Grado Activo
+                </mat-slide-toggle>
+            </div>
+        </div>
+    </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="premium-dialog-actions p-4">
+    <button mat-stroked-button mat-dialog-close class="btn-premium-cancel">Cancelar</button>
+    <button mat-raised-button 
+            class="btn-premium-save" 
+            (click)="guardarEditar_Grado()" 
+            [disabled]="formularioGrado.invalid || loading">
+        <mat-icon *ngIf="!loading">{{datosGrado ? 'update' : 'save'}}</mat-icon>
+        <mat-spinner diameter="20" *ngIf="loading" class="me-2 d-inline-block"></mat-spinner>
+        {{botonAccion}}
+    </button>
+</mat-dialog-actions>

@@ -1,0 +1,173 @@
+<h2 mat-dialog-title class="dialog-header">
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <mat-icon>badge</mat-icon>
+    <div>
+      <div style="font-family: 'NotoSans-Bold', sans-serif; font-size: 1.05rem;">Registro y Expediente para Tarjeta</div>
+      <span class="badge" style="background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff; font-size: 11px;">
+        Cargo: <strong>{{ cargoNombre }}</strong>
+      </span>
+    </div>
+  </div>
+  <button mat-icon-button mat-dialog-close class="dialog-header-btn-close" (click)="cancelar()" [disabled]="subiendoDocumento">
+    <mat-icon>close</mat-icon>
+  </button>
+</h2>
+
+<mat-dialog-content class="dialog-scroll-body">
+
+  <!-- Selector de Productor -->
+  <div class="card shadow-sm border mb-4 bg-light p-3">
+    <label class="font-weight-bold text-primary mb-2 d-flex align-items-center">
+      <mat-icon class="mr-1">person_search</mat-icon>
+      Seleccione el Productor de la Comunidad para este cargo:
+    </label>
+    <form [formGroup]="formTitular">
+      <mat-form-field appearance="outline" class="w-100 bg-white">
+        <mat-label>Productor Integrante</mat-label>
+        <mat-select formControlName="iCveProductor" class="font-weight-bold">
+          <mat-option [value]="null">-- Seleccione un productor --</mat-option>
+          <mat-option *ngFor="let p of listaProductores" [value]="p.iCveProductor">
+            {{ p.cNombre }} {{ p.cPrimerApellido }} {{ p.cSegundoApellido || '' }} — CURP: ({{ p.cCURP }})
+          </mat-option>
+        </mat-select>
+        <mat-error *ngIf="formTitular.get('iCveProductor')?.hasError('required')">
+          Debe seleccionar un productor de la comunidad
+        </mat-error>
+      </mat-form-field>
+    </form>
+  </div>
+
+  <div *ngIf="!productorId" class="text-center p-4 text-muted border rounded bg-white">
+    <mat-icon class="text-muted mb-2" style="font-size: 48px; width: 48px; height: 48px;">how_to_reg</mat-icon>
+    <h5>Seleccione un productor en el campo superior</h5>
+    <p class="font-size-sm mb-0">Al seleccionar al productor, podrá completar sus datos de contacto, domicilio y cargar sus 3 documentos oficiales (INE, CURP y Comprobante de domicilio).</p>
+  </div>
+
+  <div *ngIf="productorId > 0">
+    <form [formGroup]="formTitular">
+      <!-- 1. Datos Personales y Contacto (Responsivo) -->
+      <div class="card shadow-sm border mb-3">
+        <div class="card-header bg-white border-bottom py-2 px-3 border-left-primary">
+          <h6 class="mb-0 font-weight-bold text-primary d-flex align-items-center">
+            <mat-icon class="mr-2">contact_mail</mat-icon> 1. Datos Personales y Contacto (Obligatorios para Dispersión)
+          </h6>
+        </div>
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-12 col-sm-6 col-md-4 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Nombre(s)</mat-label>
+                <input matInput formControlName="cNombre" class="text-uppercase" placeholder="Nombre(s)">
+                <mat-error *ngIf="formTitular.get('cNombre')?.invalid">Requerido</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Primer Apellido</mat-label>
+                <input matInput formControlName="cPrimerApellido" class="text-uppercase" placeholder="Primer Apellido">
+                <mat-error *ngIf="formTitular.get('cPrimerApellido')?.invalid">Requerido</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Segundo Apellido</mat-label>
+                <input matInput formControlName="cSegundoApellido" class="text-uppercase" placeholder="Segundo Apellido">
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-12 col-md-6 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Teléfono Móvil (10 dígitos)</mat-label>
+                <input matInput formControlName="cTelefonoMovil" maxlength="10" placeholder="10 dígitos numéricos">
+                <mat-icon matSuffix>smartphone</mat-icon>
+                <mat-error *ngIf="formTitular.get('cTelefonoMovil')?.hasError('required')">El teléfono es obligatorio</mat-error>
+                <mat-error *ngIf="formTitular.get('cTelefonoMovil')?.hasError('pattern')">Debe contener exactamente 10 dígitos numéricos</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-md-6 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Correo Electrónico</mat-label>
+                <input matInput formControlName="cEmail" type="email" placeholder="ejemplo@correo.com">
+                <mat-icon matSuffix>email</mat-icon>
+                <mat-error *ngIf="formTitular.get('cEmail')?.hasError('required')">El correo electrónico es obligatorio</mat-error>
+                <mat-error *ngIf="formTitular.get('cEmail')?.hasError('email')">Formato de correo inválido</mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Domicilio (Responsivo) -->
+      <div class="card shadow-sm border mb-3">
+        <div class="card-header bg-white border-bottom py-2 px-3 border-left-primary">
+          <h6 class="mb-0 font-weight-bold text-primary d-flex align-items-center">
+            <mat-icon class="mr-2">home</mat-icon> 2. Domicilio Oficial del Titular
+          </h6>
+        </div>
+        <div class="card-body p-3">
+          <div class="row">
+            <div class="col-12 col-sm-6 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Calle / Domicilio Conocido</mat-label>
+                <input matInput formControlName="cDomicilio" class="text-uppercase" placeholder="Nombre de la calle">
+                <mat-error *ngIf="formTitular.get('cDomicilio')?.hasError('required')">El domicilio es obligatorio</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-6 col-sm-3 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Número Ext / Int</mat-label>
+                <input matInput formControlName="cNumero" class="text-uppercase" placeholder="Ej. 12, S/N">
+                <mat-error *ngIf="formTitular.get('cNumero')?.hasError('required')">El número es obligatorio</mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-6 col-sm-3 mb-2">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Código Postal (5 dígitos)</mat-label>
+                <input matInput formControlName="iCP" maxlength="5" placeholder="5 dígitos">
+                <mat-error *ngIf="formTitular.get('iCP')?.hasError('required')">El CP es obligatorio</mat-error>
+                <mat-error *ngIf="formTitular.get('iCP')?.hasError('pattern')">Debe contener 5 dígitos</mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- 3. Expediente Digital (3 PDFs Requeridos) -->
+    <div class="card shadow-sm border mb-3">
+      <div class="card-header bg-white border-bottom py-2 px-3 border-left-primary d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <h6 class="mb-0 font-weight-bold text-primary d-flex align-items-center">
+          <mat-icon class="mr-2">folder_shared</mat-icon> 3. Expediente Digital (Obligatorio: INE, CURP y Comprobante de Domicilio)
+        </h6>
+        <span class="badge badge-light border text-muted font-size-xs">CURP: {{ productorCurp }}</span>
+      </div>
+      <div class="card-body p-2 bg-light">
+        <app-redabi-documentos-productor
+          [iCveProductor]="productorId"
+          [curp]="productorCurp"
+          [iCveComunidad]="data.iCveComunidad"
+          [domicilio]="domicilio"
+          [numeroDomicilio]="numeroDomicilio"
+          [codigoPostal]="codigoPostal"
+          [showAnexos]="false"
+          (estadoSubiendoChange)="onEstadoSubiendoChange($event)">
+        </app-redabi-documentos-productor>
+      </div>
+    </div>
+  </div>
+
+</mat-dialog-content>
+
+<mat-dialog-actions class="mat-mdc-dialog-actions d-flex justify-content-end gap-2 flex-wrap">
+  <button type="button" class="btn btn-action-cancel px-3" (click)="cancelar()" [disabled]="cargando || subiendoDocumento">
+    Cancelar
+  </button>
+  <button type="button" class="btn btn-action-primary px-4 font-weight-bold d-flex align-items-center gap-1"
+    (click)="guardar()" [disabled]="cargando || subiendoDocumento || !productorId || bBloqueadoRevision"
+    [matTooltip]="bBloqueadoRevision ? 'La comunidad está en revisión: solo se corrige lo observado' : ''">
+    <mat-icon>save</mat-icon>
+    <span>Guardar Datos y Asignar Cargo</span>
+  </button>
+</mat-dialog-actions>

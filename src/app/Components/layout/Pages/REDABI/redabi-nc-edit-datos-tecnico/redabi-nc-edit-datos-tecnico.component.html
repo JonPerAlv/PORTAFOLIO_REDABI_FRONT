@@ -1,0 +1,537 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">{{ iCveTecnicoRecibido > 0 ? 'Gestión de Expediente Técnico' : 'Registro de Nuevo Operativo' }}</h2>
+      <span class="title-separator">|</span>
+      <p class="premium-subtitle text-noto-sans-regular">{{ iCveTecnicoRecibido > 0 ? 'Actualización de credenciales y perfiles profesionales' : 'Alta de nuevo recurso humano en la plataforma sectorial' }}</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-action-back" (click)="cancelarEdicion()">
+        <mat-icon>{{ esPerfilPropio ? 'home' : 'arrow_back' }}</mat-icon>
+        <span class="text-noto-sans-bold">{{ esPerfilPropio ? 'Volver a Inicio' : 'Volver al Directorio' }}</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper animate-premium-slide-up">
+  <form [formGroup]="tecnicoForm" class="premium-form">
+    <div class="row g-4">
+      
+      <!-- Sección 1: Datos Personales -->
+      <div class="col-12">
+        <mat-card class="premium-card h-100 card-light-1">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box">
+                <mat-icon>person</mat-icon>
+              </div>
+              <h3 class="text-noto-sans-bold">Identidad y Datos Personales</h3>
+            </div>
+          </div>
+          <mat-card-content class="p-4">
+            <div class="premium-form-grid">
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label class="text-noto-sans-bold">Nombre(s)</mat-label>
+                <input class="text-noto-sans-regular" matInput formControlName="cNombre" required>
+                <mat-icon matPrefix>person_outline</mat-icon>
+                <mat-icon matSuffix class="text-red" *ngIf="tecnicoForm.get('cNombre')?.invalid && (tecnicoForm.get('cNombre')?.touched || formEnviado)">report</mat-icon>
+                <mat-error *ngIf="tecnicoForm.get('cNombre')?.hasError('required')">El nombre es obligatorio</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label class="text-noto-sans-bold">Primer Apellido</mat-label>
+                <input class="text-noto-sans-regular" matInput formControlName="cPrimerApellido" required>
+                <mat-icon matPrefix>person</mat-icon>
+                <mat-icon matSuffix class="text-red" *ngIf="tecnicoForm.get('cPrimerApellido')?.invalid && (tecnicoForm.get('cPrimerApellido')?.touched || formEnviado)">report</mat-icon>
+                <mat-error *ngIf="tecnicoForm.get('cPrimerApellido')?.hasError('required')">El primer apellido es obligatorio</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label class="text-noto-sans-bold">Segundo Apellido</mat-label>
+                <input class="text-noto-sans-regular" matInput formControlName="cSegundoApellido">
+                <mat-icon matPrefix>person</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field" [color]="curpValida ? 'primary' : 'warn'">
+                <mat-label class="text-noto-sans-bold">CURP</mat-label>
+                <input class="text-noto-sans-regular" matInput formControlName="cCURP" required maxlength="18">
+                <mat-icon matPrefix>contact_emergency</mat-icon>
+                <mat-icon matSuffix [ngClass]="curpValida ? 'text-green' : 'text-red'">
+                  {{ curpValida ? 'check_circle' : 'report_problem' }}
+                </mat-icon>
+                <mat-icon class="cursor-help ml-2" matSuffix matTooltip="Validación de edad: Se obtiene la fecha de nacimiento de la CURP. No se permiten menores de 18 años. Si la persona es mayor de 100 años, se muestra una advertencia pero se permite continuar." color="accent" >help_outline</mat-icon>
+                <mat-error *ngIf="tecnicoForm.get('cCURP')?.hasError('required')">La CURP es obligatoria</mat-error>
+                <mat-error *ngIf="!curpValida && !tecnicoForm.get('cCURP')?.hasError('required')">Formato de CURP no válido o menor de edad</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label class="text-noto-sans-bold">Entidad de Nacimiento</mat-label>
+                <mat-select class="text-noto-sans-regular" formControlName="iCveEntidadFederativa_Nacimiento" [required]="!esAdmin">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="filterCtrlEntidadNacimiento" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                  </mat-option>
+                  <mat-option *ngFor="let estado of filteredEntidadNacimiento | async" [value]="estado.iCveEntidadFederativa">
+                    {{ estado.cDescEntidadFederativa }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>public</mat-icon>
+                <mat-icon matSuffix class="text-red" *ngIf="tecnicoForm.get('iCveEntidadFederativa_Nacimiento')?.invalid && (tecnicoForm.get('iCveEntidadFederativa_Nacimiento')?.touched || formEnviado)">report</mat-icon>
+                <mat-error *ngIf="tecnicoForm.get('iCveEntidadFederativa_Nacimiento')?.hasError('required')">Seleccione entidad de nacimiento</mat-error>
+              </mat-form-field>
+
+              <div class="premium-field-full d-flex align-items-center gap-4 py-2">
+                <label class="premium-label text-noto-sans-bold">¿Habla lengua indígena?</label>
+                <mat-slide-toggle formControlName="bHablaLenguaIndigena" color="primary"></mat-slide-toggle>
+              </div>
+
+              <mat-form-field appearance="fill" class="premium-field" *ngIf="tecnicoForm.get('bHablaLenguaIndigena')?.value">
+                <mat-label class="text-noto-sans-bold">Lengua Indígena</mat-label>
+                <mat-select class="text-noto-sans-regular" formControlName="iCveLenguaIndigena">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="filterCtrlLenguaIndigena" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                  </mat-option>
+                  <mat-option *ngFor="let lengua of filteredLenguaIndigena | async" [value]="lengua.iCveLenguaIndigena">
+                    {{ lengua.cDescLenguaIndigena }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>translate</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field" *ngIf="tecnicoForm.get('bHablaLenguaIndigena')?.value">
+                <mat-label class="text-noto-sans-bold">Grupo Étnico</mat-label>
+                <mat-select class="text-noto-sans-regular" formControlName="iCveGrupoIndigena">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="filterCtrlGrupoIndigena" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                  </mat-option>
+                  <mat-option *ngFor="let grupo of filteredGrupoIndigena | async" [value]="grupo.iCveGrupoIndigena">
+                    {{ grupo.cDescGrupoIndigena }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>diversity_3</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field" *ngIf="tecnicoForm.get('bHablaLenguaIndigena')?.value">
+                <mat-label class="text-noto-sans-bold">Variante de la Lengua</mat-label>
+                <input class="text-noto-sans-regular" matInput formControlName="cVarianteLengua" placeholder="Ej: Chinanteco del sureste">
+                <mat-icon matPrefix>record_voice_over</mat-icon>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sección 2: Formación Académica -->
+      <div class="col-12">
+        <mat-card class="premium-card h-100 card-light-2">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box" style="background: var(--color-secondary-600);">
+                <mat-icon>school</mat-icon>
+              </div>
+              <h3 class="text-noto-sans-bold">Formación Académica</h3>
+            </div>
+          </div>
+          <mat-card-content class="p-4">
+            <div class="premium-form-grid">
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label class="text-noto-sans-bold">Último Grado de Estudios</mat-label>
+                <mat-select class="text-noto-sans-regular" formControlName="iCveGradoAcademico" [required]="!esAdmin">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="filterCtrlGradoAcademico" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                  </mat-option>
+                  <mat-option *ngFor="let grado of filteredGradoAcademico | async" [value]="grado.iCveGradoAcademico">
+                    {{ grado.cDescGradoAcademico }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>military_tech</mat-icon>
+                <mat-icon matSuffix class="text-red" *ngIf="tecnicoForm.get('iCveGradoAcademico')?.invalid && (tecnicoForm.get('iCveGradoAcademico')?.touched || formEnviado)">report</mat-icon>
+                <mat-error *ngIf="tecnicoForm.get('iCveGradoAcademico')?.hasError('required')">Seleccione un grado académico</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label class="text-noto-sans-bold">Estatus Académico</mat-label>
+                <mat-select class="text-noto-sans-regular" formControlName="iCveEstatusAcademico" [required]="!esAdmin">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="filterCtrlEstatusAcademico" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                  </mat-option>
+                  <mat-option *ngFor="let item of filteredEstatusAcademico | async" [value]="item.iCveEstatusAcademico">
+                    {{ item.cDescEstatusAcademico }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>verified</mat-icon>
+                <mat-icon matSuffix class="text-red" *ngIf="tecnicoForm.get('iCveEstatusAcademico')?.invalid && (tecnicoForm.get('iCveEstatusAcademico')?.touched || formEnviado)">report</mat-icon>
+                <mat-error *ngIf="tecnicoForm.get('iCveEstatusAcademico')?.hasError('required')">Seleccione el estatus académico</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label class="text-noto-sans-bold">Perfil / Carrera</mat-label>
+                <mat-select class="text-noto-sans-regular" formControlName="iCvePerfilAcademico">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="filterCtrlPerfilAcademico" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                  </mat-option>
+                  <mat-option *ngFor="let perfil of filteredPerfilAcademico | async" [value]="perfil.iCvePerfilAcademico">
+                    {{ perfil.cDescPerfilAcademico }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>history_edu</mat-icon>
+                <mat-icon matSuffix class="text-red" *ngIf="tecnicoForm.get('iCvePerfilAcademico')?.invalid && (tecnicoForm.get('iCvePerfilAcademico')?.touched || formEnviado)">report</mat-icon>
+                <mat-error *ngIf="tecnicoForm.get('iCvePerfilAcademico')?.hasError('required')">Seleccione perfil académico</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label class="text-noto-sans-bold">Estado de la Universidad</mat-label>
+                <mat-select class="text-noto-sans-regular" formControlName="iCveEntidadFederativa_Univ" [required]="!esAdmin">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="filterCtrlEntidadUniv" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                  </mat-option>
+                  <mat-option *ngFor="let estado of filteredEntidadUniv | async" [value]="estado.iCveEntidadFederativa">
+                    {{ estado.cDescEntidadFederativa }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>location_on</mat-icon>
+                <mat-error *ngIf="tecnicoForm.get('iCveEntidadFederativa_Univ')?.hasError('required')">Seleccione un estado para filtrar universidades</mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label class="text-noto-sans-bold">Universidad</mat-label>
+                <mat-select class="text-noto-sans-regular" formControlName="iCveUniversidad" [required]="!esAdmin">
+                  <mat-option>
+                    <ngx-mat-select-search [formControl]="filterCtrlUniversidad" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                  </mat-option>
+                  <mat-option *ngFor="let univ of filteredUniversidad | async" [value]="univ.iCveUniversidad">
+                    {{ univ.cDescUniversidad }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>account_balance</mat-icon>
+                <mat-error *ngIf="tecnicoForm.get('iCveUniversidad')?.hasError('required')">Seleccione una universidad</mat-error>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sección 3: Información Laboral y Operativa -->
+      <div class="col-12">
+        <mat-card class="premium-card card-light-3">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box" style="background: var(--color-success-dark);">
+                <mat-icon>business_center</mat-icon>
+              </div>
+              <h3 class="text-noto-sans-bold">Información Laboral y Operativa</h3>
+            </div>
+          </div>
+          <mat-card-content class="p-4">
+              <!-- Ubicación Base -->
+              <div class="col-12">
+                <div class="premium-divider-text">Ubicación Base</div>
+              </div>
+              
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <mat-form-field appearance="fill" class="w-100 premium-field">
+                    <mat-label class="text-noto-sans-bold">Entidad Base</mat-label>
+                    <mat-select class="text-noto-sans-regular" formControlName="iCveEntidadFederativa" (selectionChange)="cargarMunicipiosPorEstado()" [required]="!esAdmin" [disabled]="!puedeEditarMilperas">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlEntidad" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option *ngFor="let estado of filteredEntidad | async" [value]="estado.iCveEntidadFederativa">
+                        {{ estado.cDescEntidadFederativa }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-icon matPrefix>map</mat-icon>
+                    <mat-error *ngIf="tecnicoForm.get('iCveEntidadFederativa')?.hasError('required')">Requerido</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-4">
+                  <mat-form-field appearance="fill" class="w-100 premium-field">
+                    <mat-label class="text-noto-sans-bold">Municipio Base</mat-label>
+                    <mat-select class="text-noto-sans-regular" formControlName="iCveMunicipio" [required]="!esAdmin">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlMunicipio" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option *ngFor="let municipio of filteredMunicipio | async" [value]="municipio.iCveMunicipio">
+                        {{ municipio.cDescMunicipio }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-icon matPrefix>location_city</mat-icon>
+                    <mat-error *ngIf="tecnicoForm.get('iCveMunicipio')?.hasError('required')">Requerido</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-4">
+                  <mat-form-field appearance="fill" class="w-100 premium-field">
+                    <mat-label class="text-noto-sans-bold">Localidad / Sede Base</mat-label>
+                    <input matInput class="text-noto-sans-regular" formControlName="cLocalidad">
+                    <mat-icon matPrefix>home</mat-icon>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-12 mt-3">
+                  <div class="premium-divider-text">Datos Laborales</div>
+                </div>
+
+                <div class="col-md-4">
+                  <mat-form-field appearance="fill" class="w-100 premium-field">
+                    <mat-label class="text-noto-sans-bold">Cargo Actual</mat-label>
+                    <mat-select class="text-noto-sans-regular" formControlName="iCveTecnicoCargo" [required]="!esAdmin">
+                      <mat-option>
+                        <ngx-mat-select-search [formControl]="filterCtrlCargoTecnico" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+                      </mat-option>
+                      <mat-option *ngFor="let cargo of filteredCargoTecnico | async" [value]="cargo.iCveCargoTecnico">
+                        {{ cargo.cDescCargoTecnico }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-icon matPrefix>assignment_ind</mat-icon>
+                    <mat-error *ngIf="tecnicoForm.get('iCveTecnicoCargo')?.hasError('required')">Requerido</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-4">
+                  <mat-form-field appearance="fill" class="w-100 premium-field">
+                    <mat-label class="text-noto-sans-bold">Sede Laboral</mat-label>
+                    <input matInput class="text-noto-sans-regular" formControlName="cSedeLaboral" [required]="!esAdmin">
+                    <mat-icon matPrefix>apartment</mat-icon>
+                    <mat-error *ngIf="tecnicoForm.get('cSedeLaboral')?.hasError('required')">Requerido</mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-4">
+                  <mat-form-field appearance="fill" class="w-100 premium-field">
+                    <mat-label class="text-noto-sans-bold">Fecha de Ingreso</mat-label>
+                    <input matInput class="text-noto-sans-regular" [matDatepicker]="picker" [min]="iCveTecnicoRecibido > 0 ? null : minDateIngreso" [max]="maxDateIngreso" formControlName="dFechaIngreso" [required]="!esAdmin">
+                    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                    <mat-icon matPrefix>calendar_today</mat-icon>
+                    <mat-error *ngIf="tecnicoForm.get('dFechaIngreso')?.hasError('required')">Requerido</mat-error>
+                    <mat-error *ngIf="tecnicoForm.get('dFechaIngreso')?.hasError('matDatepickerMin')">
+                      Debe ser posterior al 26/06/2026
+                    </mat-error>
+                    <mat-error *ngIf="tecnicoForm.get('dFechaIngreso')?.hasError('matDatepickerMax')">
+                      Debe ser menor o igual a la fecha actual
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sección 4: Comunidades Milperas -->
+      <div class="col-12">
+        <mat-card class="premium-card card-light-4">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box" style="background: var(--color-info-dark);">
+                <mat-icon>eco</mat-icon>
+              </div>
+              <h3 class="text-noto-sans-bold">Comunidades Milperas</h3>
+            </div>
+          </div>
+          <mat-card-content class="p-4">
+              <div class="col-12">
+                <div class="premium-divider-text mb-3 text-noto-sans-regular">Gestión de Comunidades Milperas</div>
+              </div>
+
+              <div class="col-12">
+
+                <!-- Mensaje informativo cuando no se puede editar comunidades (técnico nuevo) -->
+                <div *ngIf="!puedeEditarMilperas && puedeEditar" class="alert alert-warning d-flex align-items-center mb-4">
+                  <!-- <mat-icon class="me-3 icon-32" >info</mat-icon>
+                  <div>
+                    <strong>Primero debe guardar el técnico</strong>
+                    <p class="mb-0">Para gestionar comunidades milperas, primero debe guardar los datos del técnico haciendo clic en el botón "Confirmar Cambios" al final de la página.</p>
+                  </div> -->
+                </div>
+
+                <!-- Mensaje cuando no tiene permisos de edición -->
+                <div *ngIf="!puedeEditar" class="alert alert-info d-flex align-items-center mb-4">
+                  <mat-icon class="me-3 icon-32" >visibility</mat-icon>
+                  <div>
+                    <strong>Modo de solo lectura</strong>
+                    <p class="mb-0">No tiene permisos para editar las comunidades milperas. Solo puede visualizar la información.</p>
+                  </div>
+                </div>
+
+                <!-- Botón de acción para agregar comunidad mediante modal con estilo institucional -->
+                <div class="d-flex justify-content-between align-items-center mb-3" *ngIf="puedeEditarMilperas && iCveTecnicoRecibido > 0">
+                  <span class="text-muted text-noto-sans-regular" style="font-size: 0.9rem;">
+                    Territorios y comunidades milperas registradas
+                  </span>
+                  <button type="button" mat-raised-button class="btn-action-new" (click)="abrirModalNuevaComunidad()" [disabled]="loading || !puedeEditar">
+                    <mat-icon>add</mat-icon>
+                    <span>Añadir Comunidad</span>
+                  </button>
+                </div>
+
+                <!-- Modal Diálogo para Añadir / Editar Comunidad Milpera con estilo de dialogs institucional -->
+                <ng-template #dialogComunidad>
+                  <h2 mat-dialog-title class="premium-dialog-header">
+                    <div class="d-flex align-items-center gap-3">
+                      <div class="premium-icon-box-small">
+                        <mat-icon>{{ editandoUbicacion ? 'edit' : 'groups' }}</mat-icon>
+                      </div>
+                      <span class="text-noto-sans-bold">{{ editandoUbicacion ? 'Editar Comunidad Milpera' : 'Nueva Comunidad Milpera' }}</span>
+                    </div>
+                  </h2>
+
+                  <mat-dialog-content class="premium-dialog-content">
+                    <form [formGroup]="comunidadForm" class="py-3">
+                      <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                          <mat-form-field appearance="outline" class="w-100 premium-field">
+                            <mat-label class="text-noto-sans-bold">Entidad Base</mat-label>
+                            <mat-select class="text-noto-sans-regular" formControlName="iCveEntidadFederativa" (selectionChange)="onEntidadAdicionalChange($event.value)">
+                              <mat-option *ngFor="let e of lista_CatEntidadFederativa" [value]="e.iCveEntidadFederativa">
+                                {{ e.cDescEntidadFederativa }}
+                              </mat-option>
+                            </mat-select>
+                            <mat-icon matPrefix>public</mat-icon>
+                          </mat-form-field>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <mat-form-field appearance="outline" class="w-100 premium-field">
+                            <mat-label class="text-noto-sans-bold">Municipio</mat-label>
+                            <mat-select class="text-noto-sans-regular" formControlName="iCveMunicipio" required>
+                              <mat-option *ngFor="let m of lista_CatMunicipioAdicionales" [value]="m.iCveMunicipio">
+                                {{ m.cDescMunicipio }}
+                              </mat-option>
+                            </mat-select>
+                            <mat-icon matPrefix>location_city</mat-icon>
+                            <mat-error *ngIf="comunidadForm.get('iCveMunicipio')?.hasError('required')">
+                              El municipio es requerido
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <mat-form-field appearance="outline" class="w-100 premium-field">
+                            <mat-label class="text-noto-sans-bold">Localidad / Sede</mat-label>
+                            <input matInput class="text-noto-sans-regular" formControlName="cLocalidad" placeholder="Ej: Ejido Central">
+                            <mat-icon matPrefix>place</mat-icon>
+                          </mat-form-field>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <mat-form-field appearance="outline" class="w-100 premium-field">
+                            <mat-label class="text-noto-sans-bold">Nombre Comunidad</mat-label>
+                            <input matInput class="text-noto-sans-regular" formControlName="cNombreComunidadMilpera" placeholder="Ingrese nombre único" required>
+                            <mat-icon matPrefix>group_work</mat-icon>
+                            <mat-error *ngIf="comunidadForm.get('cNombreComunidadMilpera')?.hasError('required')">
+                              El nombre es requerido
+                            </mat-error>
+                          </mat-form-field>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                          <mat-form-field appearance="outline" class="w-100 premium-field">
+                            <mat-label class="text-noto-sans-bold">Núm. Productores</mat-label>
+                            <input matInput class="text-noto-sans-regular" type="number" formControlName="iNumeroProductores" placeholder="1-120" min="0">
+                            <mat-icon matPrefix>groups</mat-icon>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </form>
+                  </mat-dialog-content>
+
+                  <mat-dialog-actions align="end" class="premium-dialog-actions p-3">
+                    <button type="button" mat-stroked-button class="btn-premium-cancel" (click)="cerrarModalComunidad()">
+                      Cancelar
+                    </button>
+                    <button type="button" mat-raised-button class="btn-premium-save" (click)="agregarUbicacionAdicional()" [disabled]="comunidadForm.invalid || loading">
+                      <mat-icon>{{ editandoUbicacion ? 'save' : 'add_circle' }}</mat-icon>
+                      <span>{{ editandoUbicacion ? 'Actualizar Comunidad' : 'Añadir Comunidad' }}</span>
+                    </button>
+                  </mat-dialog-actions>
+                </ng-template>
+
+                <div class="table-responsive" *ngIf="ubicacionesAdicionales.length > 0">
+                  <table class="table table-hover align-middle premium-table">
+                    <thead>
+                      <tr>
+                        <th class="text-noto-sans-bold text-center">MUNICIPIO</th>
+                        <th class="text-noto-sans-bold text-center">LOCALIDAD</th>
+                        <th class="text-noto-sans-bold text-center">COMUNIDAD MILPERA</th>
+                        <th class="text-center text-noto-sans-bold">PRODUCTORES</th>
+                        <th class="text-center text-noto-sans-bold" *ngIf="puedeEditarMilperas">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let u of ubicacionesAdicionales" class="animate-row">
+                        <td class="text-noto-sans-regular text-center">{{ u.cDescMunicipio }}</td>
+                        <td class="text-noto-sans-regular text-center">{{ u.cLocalidad || 'N/A' }}</td>
+                        <td class="text-noto-sans-regular text-center"><strong>{{ u.cNombreComunidadMilpera }}</strong></td>
+                        <td class="text-center text-noto-sans-regular">
+                            <span class="badge rounded-pill" style="background-color: #9b2247;" *ngIf="u.iNumeroProductores">{{ u.iNumeroProductores }}</span>
+                            <span class="text-muted" *ngIf="!u.iNumeroProductores">0</span>
+                        </td>
+                        <td class="text-center" *ngIf="puedeEditarMilperas">
+                          <button mat-icon-button class="btn-action-edit" (click)="editarUbicacionAdicional(u)" matTooltip="Editar comunidad">
+                            <mat-icon>edit</mat-icon>
+                          </button>
+                          <button mat-icon-button class="btn-action-delete" (click)="eliminarUbicacionAdicional(u.iCveTecnicoUbicacion)" matTooltip="Eliminar comunidad">
+                            <mat-icon>delete_outline</mat-icon>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div *ngIf="ubicacionesAdicionales.length === 0 && iCveTecnicoRecibido > 0" class="text-muted text-center p-4 border rounded border-dashed bg-light">
+                  <mat-icon style="opacity: 0.5" class="mb-2 icon-40">eco</mat-icon>
+                  <p>No hay comunidades milperas registradas para este técnico.</p>
+                </div>
+              </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div class="col-12 mt-4">
+        <div class="premium-divider-text text-noto-sans-bold">Información de Contacto</div>
+      </div>
+
+      <div class="col-md-6">
+        <mat-form-field appearance="fill" class="w-100 premium-field">
+          <mat-label class="text-noto-sans-bold">Correo Electrónico Institucional</mat-label>
+          <input class="text-noto-sans-regular" matInput formControlName="cEmail" type="email" required>
+          <mat-icon matPrefix>alternate_email</mat-icon>
+          <mat-error *ngIf="tecnicoForm.get('cEmail')?.hasError('required')">Requerido</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="col-md-6">
+        <mat-form-field appearance="fill" class="w-100 premium-field">
+          <mat-label class="text-noto-sans-bold">Teléfono de Contacto</mat-label>
+          <input class="text-noto-sans-regular" matInput formControlName="cTelefono" type="tel" [required]="!esAdmin">
+          <mat-icon matPrefix>smartphone</mat-icon>
+          <mat-error *ngIf="tecnicoForm.get('cTelefono')?.hasError('required')">Requerido</mat-error>
+        </mat-form-field>
+      </div>
+
+    </div>
+
+    <!-- Barra de Acciones Flotante -->
+    <div class="premium-actions-bar animate-premium-fade-in">
+      <div class="status-indicator">
+        <mat-icon [ngClass]="tecnicoForm.valid ? 'success' : 'pending'">
+          {{ tecnicoForm.valid ? 'verified_user' : 'report' }}
+        </mat-icon>
+        <span class="text-noto-sans-bold">{{ tecnicoForm.valid ? 'Datos verificados' : 'Se requiere completar la información obligatoria' }}</span>
+      </div>
+      <div class="buttons d-flex align-items-center gap-2">
+        <button type="button" class="btn-action-cancel" (click)="cancelarEdicion()">
+          <mat-icon>cancel</mat-icon>
+          <span class="text-noto-sans-bold">Cancelar</span>
+        </button>
+        <button type="button" class="btn-action-primary" (click)="guardarDatos()" [disabled]="!puedeEditar || loading">
+          <mat-icon>save</mat-icon>
+          <span class="text-noto-sans-bold">Confirmar Cambios</span>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

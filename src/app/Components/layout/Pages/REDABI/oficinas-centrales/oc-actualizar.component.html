@@ -1,0 +1,11 @@
+<div class="oc-actualizar">
+  <button type="button" class="oc-boton" (click)="actualizar()" [disabled]="actualizando" [attr.aria-busy]="actualizando">
+    <mat-icon aria-hidden="true" [class.oc-girando]="actualizando">refresh</mat-icon>
+    {{ actualizando ? 'Actualizando…' : 'Actualizar ahora' }}
+  </button>
+  <span class="oc-nota" role="status">
+    <ng-container *ngIf="actualizando">Puede tardar hasta dos minutos.</ng-container>
+    <ng-container *ngIf="!actualizando && mensaje">{{ mensaje }}</ng-container>
+    <ng-container *ngIf="!actualizando && disponible"> Se puede volver a actualizar desde las {{ disponible }}.</ng-container>
+  </span>
+</div>

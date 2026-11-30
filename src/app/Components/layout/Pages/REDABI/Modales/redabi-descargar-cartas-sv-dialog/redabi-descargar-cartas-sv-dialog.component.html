@@ -1,0 +1,141 @@
+<div class="sv-dialog-wrapper">
+  <!-- Encabezado Institucional -->
+  <div class="sv-encabezado">
+    <mat-icon class="sv-encabezado-icono">description</mat-icon>
+    <div class="flex-grow-1">
+      <h3 class="sv-titulo text-noto-sans-bold">Carta de no pertenencia a Sembrando Vida</h3>
+      <div class="sv-subtitulo">Descarga masiva de cartas con una carta por página, llenas y listas para firmar</div>
+    </div>
+    <button mat-icon-button (click)="cerrar()" class="text-white" title="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Contenido del Diálogo -->
+  <mat-dialog-content class="sv-contenido">
+    <!-- Estado de Carga -->
+    <div *ngIf="cargando" class="text-center py-5">
+      <mat-spinner diameter="40" class="mx-auto mb-3"></mat-spinner>
+      <div class="text-muted small">Cargando productores en la lista de Sembrando Vida...</div>
+    </div>
+
+    <!-- Error al Cargar -->
+    <div *ngIf="!cargando && errorCarga" class="alert alert-danger d-flex align-items-center gap-2 my-3">
+      <mat-icon>error_outline</mat-icon>
+      <span class="small">No se pudo cargar la información. Intenta de nuevo más tarde.</span>
+    </div>
+
+    <!-- Lista Vacía de Inicio -->
+    <div *ngIf="!cargando && !errorCarga && todosLosProductores.length === 0" class="text-center py-5">
+      <mat-icon class="text-muted fs-1 mb-2 opacity-50">person_off</mat-icon>
+      <div class="text-dark text-noto-sans-bold fs-6">No tienes productores en la lista de Sembrando Vida</div>
+      <div class="text-muted small mt-1">Ninguno de tus productores activos coincide con la lista oficial PSV.</div>
+    </div>
+
+    <!-- Contenido Principal cuando hay datos -->
+    <div *ngIf="!cargando && !errorCarga && todosLosProductores.length > 0">
+      <!-- Barra de Configuración: Fecha y Búsqueda -->
+      <div class="row g-2 align-items-center mb-3 p-2 bg-light rounded-3 border">
+        <!-- Fecha -->
+        <div class="col-12 col-md-4">
+          <label class="form-label label-filtro small mb-1 text-noto-sans-bold">Fecha de las cartas:</label>
+          <input type="date" class="form-control form-control-sm font-monospace input-filtro-fecha" [(ngModel)]="fecha" required>
+        </div>
+
+        <!-- Buscador -->
+        <div class="col-12 col-md-5">
+          <label class="form-label label-filtro small mb-1 text-noto-sans-bold">Buscar productor:</label>
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-white"><mat-icon class="icon-16 icon-search-filter">search</mat-icon></span>
+            <input type="text" class="form-control input-filtro-texto" [(ngModel)]="filtroTexto" (input)="onFiltroInput()" placeholder="Nombre o CURP...">
+            <button *ngIf="filtroTexto" class="btn btn-outline-secondary" type="button" (click)="filtroTexto=''; onFiltroInput()">
+              <mat-icon class="icon-14">close</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Seleccionar Todos -->
+        <div class="col-12 col-md-3 text-md-end mt-2 mt-md-auto">
+          <button type="button" class="btn btn-sm btn-outline-dark btn-toggle-all w-100" (click)="alternarSeleccionarTodos()" [disabled]="totalVisibles === 0">
+            <mat-icon class="icon-16 align-middle me-1">{{ estanTodosVisiblesSeleccionados ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+            <span>{{ estanTodosVisiblesSeleccionados ? 'Deseleccionar todos' : 'Seleccionar todos' }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Indicador de Seleccionados -->
+      <div class="d-flex justify-content-between align-items-center mb-2 px-1">
+        <span class="small contador-visibles">
+          Mostrando <strong>{{ totalVisibles }}</strong> de {{ todosLosProductores.length }} productores
+        </span>
+        <span class="badge-contador font-monospace">
+          {{ seleccionados.size }} seleccionados
+        </span>
+      </div>
+
+      <!-- Lista Agrupada por Comunidad -->
+      <div class="grupos-scroll-container">
+        <!-- Sin coincidencias del filtro -->
+        <div *ngIf="gruposFiltrados.length === 0" class="text-center py-4 text-muted border rounded-3 bg-white">
+          <mat-icon class="opacity-50 fs-2 mb-1">search_off</mat-icon>
+          <div class="small">No se encontraron productores coincidentes con "{{ filtroTexto }}".</div>
+        </div>
+
+        <!-- Tarjetas por Comunidad -->
+        <div *ngFor="let g of gruposFiltrados; trackBy: trackByComunidad" class="card comunidad-card mb-3 border-0 shadow-sm">
+          <!-- Cabecera de Comunidad -->
+          <div class="card-header bg-comunidad d-flex justify-content-between align-items-center py-2 px-3">
+            <div class="d-flex align-items-center gap-2">
+              <mat-icon class="text-guinda icon-18">groups</mat-icon>
+              <div>
+                <strong class="comunidad-nombre text-noto-sans-bold">{{ g.cNombreComunidad }}</strong>
+                <span class="comunidad-clave font-monospace small ms-2">({{ g.cClaveComunidad }})</span>
+              </div>
+            </div>
+            <button type="button" class="btn btn-xs btn-outline-comunidad" (click)="alternarGrupo(g)">
+              <mat-icon class="icon-14 align-middle me-1">{{ estaGrupoCompleto(g) ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+              <span>Toda la comunidad</span>
+            </button>
+          </div>
+
+          <!-- Productores de la Comunidad -->
+          <div class="list-group list-group-flush">
+            <div *ngFor="let p of g.productores; trackBy: trackByProductor" 
+                 class="list-group-item list-group-item-action d-flex align-items-center gap-3 py-2 px-3 cursor-pointer"
+                 [class.item-seleccionado]="seleccionados.has(p.iCveProductor)"
+                 (click)="alternarProductor(p.iCveProductor)">
+              <mat-checkbox [checked]="seleccionados.has(p.iCveProductor)"
+                            (click)="$event.stopPropagation()"
+                            (change)="alternarProductor(p.iCveProductor)"
+                            color="primary">
+              </mat-checkbox>
+              <div class="flex-grow-1 overflow-hidden">
+                <div class="prod-nombre text-noto-sans-bold small text-truncate">
+                  {{ p.cNombreProductor }}
+                </div>
+                <div class="prod-curp font-monospace xx-small">
+                  {{ p.cCURP }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </mat-dialog-content>
+
+  <!-- Acciones del Diálogo -->
+  <mat-dialog-actions align="end" class="sv-acciones p-3 border-top bg-light">
+    <button class="btn-action-cancel me-2" (click)="cerrar()" [disabled]="descargando">
+      <mat-icon class="icon-16">close</mat-icon>
+      <span>Cancelar</span>
+    </button>
+    <button class="btn-action-primary d-flex align-items-center gap-1" 
+            (click)="descargar()" 
+            [disabled]="seleccionados.size === 0 || descargando || !fecha">
+      <mat-icon *ngIf="!descargando" class="icon-18">download</mat-icon>
+      <mat-icon *ngIf="descargando" class="icon-18 spin-icon">sync</mat-icon>
+      <span>{{ descargando ? 'Generando cartas...' : 'Descargar (' + seleccionados.size + ')' }}</span>
+    </button>
+  </mat-dialog-actions>
+</div>

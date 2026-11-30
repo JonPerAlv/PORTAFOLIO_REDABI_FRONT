@@ -1,0 +1,181 @@
+<section class="maiztra-chat" aria-label="La Maíztra, consulta del padrón">
+
+  <div class="maiztra-encabezado">
+    <div class="maiztra-titulos">
+      <span class="maiztra-titulo">Pregúntele a La Maíztra</span>
+      <span class="maiztra-subtitulo">Consultas sobre el padrón, con cifras al día</span>
+    </div>
+    <button *ngIf="mensajes.length > 0" type="button" class="maiztra-btn-secundario" (click)="nuevaConversacion()" [disabled]="consultando">
+      <mat-icon aria-hidden="true">add_comment</mat-icon>Nueva conversación
+    </button>
+  </div>
+
+  <!-- Conversación -->
+  <div *ngIf="mensajes.length > 0 || consultando" #listaMensajes class="maiztra-mensajes" aria-live="polite">
+    <ng-container *ngFor="let m of mensajes; trackBy: trackPorIndice">
+      <div class="maiztra-fila" [class.maiztra-fila-usuario]="m.rol === 'usuario'">
+        <div class="maiztra-burbuja" [class.maiztra-burbuja-usuario]="m.rol === 'usuario'" [class.maiztra-burbuja-error]="m.error">
+          <span *ngIf="m.saludo as s" class="maiztra-saludo">{{ s.cTexto }} <span class="maiztra-saludo-significado">("{{ s.cSignificado }}" en {{ s.cLengua }})</span></span>
+          <ng-container *ngIf="m.partes; else textoPlano"><ng-container *ngFor="let p of m.partes; trackBy: trackPorParte"><strong *ngIf="p.cifra; else parteNormal" class="maiztra-cifra">{{ p.t }}</strong><ng-template #parteNormal>{{ p.t }}</ng-template></ng-container></ng-container>
+          <ng-template #textoPlano>{{ m.texto }}</ng-template>
+          <span *ngIf="m.fuente || m.sinVerificar" class="maiztra-fuente">
+            {{ m.fuente }}<span *ngIf="m.sinVerificar" class="maiztra-sin-verificar"> · Alguna cifra no se pudo verificar contra el padrón</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Ficha de gira -->
+      <article *ngIf="m.ficha as f" class="maiztra-ficha" aria-label="Ficha de gira">
+        <div class="maiztra-ficha-cabecera">
+          <span class="maiztra-ficha-etiqueta"><mat-icon aria-hidden="true">travel_explore</mat-icon>Ficha de gira</span>
+          <span class="maiztra-ficha-lugar">{{ titulo(f.cLugar) }}</span>
+          <span class="maiztra-ficha-region">{{ titulo(f.cEstado) }} · comunidades a {{ f.iRadioKm }} km o menos</span>
+        </div>
+        <div class="maiztra-ficha-cuerpo">
+          <div class="maiztra-ficha-datos">
+            <div class="maiztra-dato"><span class="maiztra-dato-valor">{{ numero(f.iComunidades) }}</span><span class="maiztra-dato-etiqueta">Comunidades milperas</span></div>
+            <div class="maiztra-dato"><span class="maiztra-dato-valor">{{ numero(f.iProductores) }}</span><span class="maiztra-dato-etiqueta">Productores</span></div>
+            <div class="maiztra-dato"><span class="maiztra-dato-valor">{{ porcentaje(f.iMujeres, f.iProductores) }}</span><span class="maiztra-dato-etiqueta">Mujeres</span></div>
+            <div class="maiztra-dato"><span class="maiztra-dato-valor">{{ porcentaje(f.iHablantes, f.iProductores) }}</span><span class="maiztra-dato-etiqueta">Hablan lengua indígena</span></div>
+            <div class="maiztra-dato"><span class="maiztra-dato-valor">{{ numero(f.iTecnicos) }}</span><span class="maiztra-dato-etiqueta">Técnicos</span></div>
+          </div>
+          <img *ngIf="m.mapa" class="maiztra-ficha-mapa" [src]="m.mapa" [alt]="'Mapa de las comunidades milperas a ' + f.iRadioKm + ' km de ' + titulo(f.cLugar)">
+          <dl class="maiztra-ficha-detalle">
+            <dt>Lenguas</dt><dd>{{ lenguasFicha(f) }}</dd>
+            <dt>Comunidades por municipio</dt><dd>{{ municipiosFicha(f) }}</dd>
+          </dl>
+          <div class="maiztra-ficha-acciones">
+            <button *ngIf="tieneMapa(f)" type="button" class="maiztra-btn-secundario" (click)="abrirMapa(f)">
+              <mat-icon aria-hidden="true">map</mat-icon>Ver mapa
+            </button>
+            <button type="button" class="maiztra-btn-primario" (click)="generarPdf(f, 'imprimir')" [disabled]="generandoPdf">
+              <mat-icon aria-hidden="true">print</mat-icon>Imprimir
+            </button>
+            <button type="button" class="maiztra-btn-secundario" (click)="generarPdf(f, 'descargar')" [disabled]="generandoPdf">
+              <mat-icon aria-hidden="true">picture_as_pdf</mat-icon>Descargar PDF
+            </button>
+            <span *ngIf="generandoPdf" class="maiztra-generando">Preparando la ficha en media carta…</span>
+          </div>
+        </div>
+      </article>
+    </ng-container>
+
+    <div *ngIf="consultando" class="maiztra-fila">
+      <div class="maiztra-burbuja maiztra-pensando"><mat-icon aria-hidden="true">hourglass_top</mat-icon>Consultando el padrón…</div>
+    </div>
+  </div>
+
+  <!-- Pregunta libre: la responde el modelo desde el back -->
+  <form *ngIf="conPreguntaLibre" class="maiztra-libre" (ngSubmit)="preguntar()">
+    <input type="text" name="preguntaLibre" class="maiztra-libre-campo" maxlength="500" autocomplete="off"
+           [(ngModel)]="preguntaLibre" [disabled]="consultando || preguntasRestantes === 0"
+           [placeholder]="preguntasRestantes === 0 ? 'Inicie una nueva conversación para seguir preguntando' : 'Escriba su pregunta sobre el padrón…'"
+           aria-label="Pregunta para La Maíztra">
+    <button type="submit" class="maiztra-btn-primario maiztra-libre-enviar" [disabled]="!puedePreguntar" aria-label="Enviar pregunta">
+      <mat-icon aria-hidden="true">arrow_upward</mat-icon>
+    </button>
+    <span class="maiztra-libre-contador">{{ preguntasRestantes }} de {{ maxPreguntas }} preguntas</span>
+  </form>
+
+  <!-- Preguntas fijas -->
+  <div class="maiztra-chips" role="group" aria-label="Preguntas disponibles">
+    <button *ngFor="let p of preguntas; trackBy: trackPorIndice" type="button" class="maiztra-chip"
+            [class.maiztra-chip-activo]="preguntaAbierta?.tipo === p.tipo" [attr.aria-expanded]="p.pideEstado ? preguntaAbierta?.tipo === p.tipo : null"
+            [disabled]="consultando" (click)="elegirPregunta(p)">
+      <mat-icon aria-hidden="true">{{ p.icono }}</mat-icon>{{ p.etiqueta }}
+    </button>
+  </div>
+
+  <!-- Parámetros de la pregunta elegida -->
+  <form *ngIf="preguntaAbierta" class="maiztra-parametros" (ngSubmit)="consultar()">
+    <!-- Solo lugares con productores en REDMAÍZ; municipio y localidad se buscan escribiendo -->
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="maiztra-campo">
+      <mat-label>Estado</mat-label>
+      <mat-select name="estado" [(ngModel)]="iCveEntidadFederativa" (selectionChange)="cambiarEstado()">
+        <mat-option *ngFor="let e of estados; trackBy: trackPorClave" [value]="claveNumero(e)">
+          {{ e.cNombre }} <span class="maiztra-opcion-cifra">({{ numero(e.iProductores) }})</span>
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="maiztra-campo">
+      <mat-label>{{ cargandoMunicipios ? 'Cargando municipios…' : (preguntaAbierta.tipo === 'ficha' ? 'Municipio' : 'Municipio (opcional)') }}</mat-label>
+      <mat-select name="municipio" panelClass="maiztra-panel" [(ngModel)]="iCveMunicipio" (selectionChange)="cambiarMunicipio()" [disabled]="!municipios.length">
+        <mat-option>
+          <ngx-mat-select-search [formControl]="filtroMunicipio" placeholderLabel="Escriba para buscar…" noEntriesFoundLabel="Ningún municipio con productores coincide"></ngx-mat-select-search>
+        </mat-option>
+        <mat-option *ngIf="preguntaAbierta.tipo !== 'ficha'" [value]="null">Todo el estado</mat-option>
+        <mat-option *ngFor="let m of municipiosFiltrados; trackBy: trackPorClave" [value]="claveNumero(m)">
+          {{ titulo(m.cNombre) }} <span class="maiztra-opcion-cifra">({{ numero(m.iProductores) }})</span>
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <ng-container *ngIf="preguntaAbierta.tipo === 'ficha'">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="maiztra-campo maiztra-campo-ancho">
+        <mat-label>{{ cargandoLocalidades ? 'Cargando localidades…' : 'Localidad' }}</mat-label>
+        <mat-select name="localidad" panelClass="maiztra-panel" [(ngModel)]="cCveLocalidad" [disabled]="!localidades.length">
+          <mat-option>
+            <ngx-mat-select-search [formControl]="filtroLocalidad" placeholderLabel="Escriba para buscar…" noEntriesFoundLabel="Ninguna localidad con productores coincide"></ngx-mat-select-search>
+          </mat-option>
+          <mat-option *ngFor="let l of localidadesFiltradas; trackBy: trackPorClave" [value]="l.cClave">
+            {{ titulo(l.cNombre) }} <span class="maiztra-opcion-cifra">({{ numero(l.iProductores) }})</span>
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="maiztra-campo maiztra-campo-corto">
+        <mat-label>Radio (km)</mat-label>
+        <input matInput name="radio" type="number" min="1" max="50" step="1" [(ngModel)]="iRadioKm">
+      </mat-form-field>
+    </ng-container>
+
+    <button type="submit" class="maiztra-btn-primario" [disabled]="!puedeConsultar">
+      <mat-icon aria-hidden="true">arrow_upward</mat-icon>Consultar
+    </button>
+  </form>
+</section>
+
+<!-- Mapa interactivo de la ficha: solo en pantalla; el PDF sigue con la imagen estática.
+     abrirMapa() lo cuelga de <body> para que quede encima de la barra superior. -->
+<div *ngIf="fichaMapa as f" #fondoMapa class="maiztra-mapa-fondo" (click)="cerrarMapa()">
+  <div class="maiztra-mapa-dialogo" role="dialog" aria-modal="true" aria-labelledby="maiztraMapaTitulo" (click)="$event.stopPropagation()">
+    <div class="maiztra-mapa-cabecera">
+      <div class="maiztra-titulos">
+        <span id="maiztraMapaTitulo" class="maiztra-titulo">{{ titulo(f.cLugar) }}</span>
+        <span class="maiztra-subtitulo">{{ numero(f.iComunidades) }} comunidades milperas a {{ f.iRadioKm }} km o menos · toque una para ver su ficha</span>
+      </div>
+      <button #cerrarMapaBtn type="button" class="maiztra-btn-secundario" (click)="cerrarMapa()" aria-label="Cerrar mapa">
+        <mat-icon aria-hidden="true">close</mat-icon>Cerrar
+      </button>
+    </div>
+    <div #contenedorMapa class="maiztra-mapa-vivo"></div>
+  </div>
+</div>
+
+<!-- Hoja de media carta: se pinta fuera de pantalla y html2canvas la convierte en el PDF -->
+<div #hojaImpresion class="maiztra-hoja" aria-hidden="true">
+  <ng-container *ngIf="fichaImprimir as f">
+    <div class="maiztra-hoja-cabecera">
+      <span class="maiztra-hoja-marca">REDMAÍZ · Ficha de gira</span>
+      <span>{{ fecha(f.cCorte) }}</span>
+    </div>
+    <div class="maiztra-hoja-lugar">{{ titulo(f.cLugar) }}</div>
+    <div class="maiztra-hoja-region">{{ titulo(f.cEstado) }} · comunidades a {{ f.iRadioKm }} km o menos</div>
+    <div class="maiztra-hoja-datos">
+      <div class="maiztra-hoja-dato"><strong>{{ numero(f.iComunidades) }}</strong><span>Comunidades milperas</span></div>
+      <div class="maiztra-hoja-dato"><strong>{{ numero(f.iProductores) }}</strong><span>Productores</span></div>
+      <div class="maiztra-hoja-dato"><strong>{{ porcentaje(f.iMujeres, f.iProductores) }}</strong><span>Mujeres ({{ numero(f.iMujeres) }})</span></div>
+      <div class="maiztra-hoja-dato"><strong>{{ porcentaje(f.iHablantes, f.iProductores) }}</strong><span>Hablan lengua indígena ({{ numero(f.iHablantes) }})</span></div>
+      <div class="maiztra-hoja-dato"><strong>{{ numero(f.iTecnicos) }}</strong><span>Técnicos</span></div>
+    </div>
+    <div class="maiztra-hoja-detalle">
+      <div><strong>Lenguas:</strong> {{ lenguasFicha(f) }}</div>
+      <div><strong>Comunidades por municipio:</strong> {{ municipiosFicha(f) }}</div>
+    </div>
+    <!-- El mapa toma todo lo que sobra de la hoja; se dibuja al tamaño medido de este hueco -->
+    <div *ngIf="tieneMapa(f)" #huecoMapa class="maiztra-hoja-mapa">
+      <img *ngIf="mapaHoja" [src]="mapaHoja" alt="">
+    </div>
+    <div class="maiztra-hoja-pie">Padrón REDMAÍZ · corte {{ fecha(f.cCorte) }} · Uso interno, sin datos personales</div>
+  </ng-container>
+</div>

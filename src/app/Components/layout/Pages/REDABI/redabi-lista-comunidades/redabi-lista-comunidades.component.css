@@ -1,0 +1,199 @@
+/* Estilos específicos de Lista Comunidades */
+.table-responsive {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+table {
+  background: white;
+}
+
+.clickable-row {
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.clickable-row:hover {
+  background-color: #f1f5f9 !important;
+}
+
+.th-col-min-60 {
+  min-width: 60px;
+  max-width: 75px;
+}
+
+/* Estados de Revisión de Fila en Comunidades */
+.fila-comunidad-completa {
+  border-left: 5px solid #1e7a46 !important;
+  background-color: #f8fdf9;
+}
+.fila-comunidad-completa:hover {
+  background-color: #eafaf1 !important;
+}
+
+.fila-comunidad-observada {
+  border-left: 5px solid #dc2626 !important;
+  background-color: #fef2f2;
+}
+.fila-comunidad-observada:hover {
+  background-color: #fee2e2 !important;
+}
+
+.fila-comunidad-revision {
+  border-left: 5px solid #ea8a2e !important;
+  background-color: #fffbeb;
+}
+.fila-comunidad-revision:hover {
+  background-color: #fef3c7 !important;
+}
+
+.fila-comunidad-progreso {
+  border-left: 5px solid #94a3b8 !important;
+  background-color: #f8fafc;
+}
+.fila-comunidad-progreso:hover {
+  background-color: #f1f5f9 !important;
+}
+
+
+
+/* Badges de Elegibilidad para Tarjeta Bienestar */
+.badge-tarjeta-cumple {
+  background-color: #1e7a46 !important;
+  color: #ffffff !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  box-shadow: 0 1px 3px rgba(30, 122, 70, 0.25);
+}
+
+.badge-tarjeta-pendiente {
+  background-color: #ea8a2e !important;
+  color: #ffffff !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  box-shadow: 0 1px 3px rgba(234, 138, 46, 0.25);
+}
+
+.badge-tarjeta-incompleta {
+  background-color: #64748b !important;
+  color: #ffffff !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  box-shadow: 0 1px 3px rgba(100, 116, 139, 0.25);
+}
+
+.badge-tarjeta-verificando {
+  background-color: #f1f5f9 !important;
+  color: #475569 !important;
+  border: 1px solid #cbd5e1 !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+}
+
+/* Badges compactos tipo micro */
+.badge-micro {
+  font-size: 11px !important;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.badge-verde-soft {
+  background-color: #eafaf1 !important;
+  color: #1e7a46 !important;
+  border: 1px solid #a3e635;
+}
+
+.badge-rojo-soft {
+  background-color: #fef2f2 !important;
+  color: #991b1b !important;
+  border: 1px solid #fecaca;
+}
+
+.font-size-11 {
+  font-size: 11px !important;
+}
+
+.th-col-min-220 {
+  min-width: 220px;
+}
+
+.th-col-min-180 {
+  min-width: 180px;
+}
+
+.th-col-min-160 {
+  min-width: 160px;
+}
+
+.th-col-min-150 {
+  min-width: 150px;
+}
+
+.th-col-min-130 {
+  min-width: 130px;
+}
+
+.th-col-min-90 {
+  min-width: 90px;
+}
+
+/* Declaración Sembrando Vida: ámbar sin declarar, verde declarada */
+/* Mismo tamaño y comportamiento que .btn-action-edit (controls.css) */
+.btn-sembrando-vida {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fdba74;
+  transition: all 0.25s ease;
+}
+
+.btn-sembrando-vida:hover:not(:disabled) {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(194, 65, 12, 0.25);
+}
+
+.btn-sembrando-vida.sv-declarada {
+  background-color: #eafaf1;
+  color: #1e7a46;
+  border-color: #86efac;
+}
+
+.btn-sembrando-vida.sv-declarada:hover:not(:disabled) {
+  box-shadow: 0 2px 8px rgba(30, 122, 70, 0.25);
+}

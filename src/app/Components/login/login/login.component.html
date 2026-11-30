@@ -1,0 +1,130 @@
+<div class="login-wrapper">
+
+  <!-- PANEL IZQUIERDO - Identidad REDABI / REDMAÍZ -->
+  <div class="login-brand">
+    <div class="brand-content">
+      <div class="brand-logo-container">
+        <img class="brand-logo" src="assets/images/logo-el-maiz-raiz.png" alt="El Maíz es la Raíz">
+      </div>
+
+      <h1 class="brand-title">REDMAÍZ</h1>
+
+      <div class="brand-features">
+        <div class="brand-feature">
+          <img src="assets/icons/padron-hoja.svg" class="feature-icon" alt="Padrón">
+          <span>Padrón</span>
+        </div>
+        <div class="brand-feature">
+          <img src="assets/icons/inteligencia-territorial.svg" class="feature-icon" alt="Inteligencia Territorial">
+          <span>Inteligencia Territorial</span>
+        </div>
+        <div class="brand-feature">
+          <img src="assets/icons/mapeo-productividad.svg" class="feature-icon" alt="Mapeo de productividad">
+          <span>Mapeo de productividad</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL DERECHO - Formulario de Acceso -->
+  <div class="login-panel">
+    <div class="login-form-wrap">
+
+      <div class="form-header">
+        <img class="logoLogin" src="assets/images/logo-bienestar.png" alt="Alimentación para el Bienestar">
+      </div>
+
+      <div class="form-title-group">
+        <span class="form-badge badge-gold-outline">ACCESO AL SISTEMA</span>
+        <h2 class="form-title">Bienvenido</h2>
+        <p class="form-subtitle">Ingrese sus credenciales para continuar</p>
+      </div>
+
+      <form [formGroup]="formularioLogin" class="login-form" autocomplete="on" (ngSubmit)="iniciarSesion()" *ngIf="!requiere2FA">
+
+        <div class="field-group">
+          <label class="field-label">USUARIO</label>
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput formControlName="cUsuario" autocomplete="username" required
+              placeholder="usuario@dominio.com" aria-label="Nombre de usuario">
+            <mat-icon matSuffix class="field-suffix-icon">person_outline</mat-icon>
+            <mat-error *ngIf="formularioLogin.get('cUsuario')?.hasError('required')">
+              El nombre de usuario es obligatorio
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">CONTRASEÑA</label>
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput [type]="ocultarPassword ? 'password' : 'text'" formControlName="cPassword"
+              autocomplete="current-password" required placeholder="••••••••"
+              aria-label="Contraseña">
+            <button mat-icon-button matSuffix (click)="ocultarPassword = !ocultarPassword" type="button"
+              aria-label="Mostrar/ocultar contraseña" [tabindex]="-1" class="field-icon-btn">
+              <mat-icon class="field-suffix-icon">{{ocultarPassword ? 'visibility_off' : 'visibility'}}</mat-icon>
+            </button>
+            <mat-error *ngIf="formularioLogin.get('cPassword')?.hasError('required')">
+              La contraseña es obligatoria
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <button class="btn-ingresar btn-redmaiz-primary" type="submit"
+          [disabled]="formularioLogin.invalid || mostrarLoading">
+          <ng-container *ngIf="!mostrarLoading">
+            <span>Ingresar</span>
+            <mat-icon class="btn-icon">arrow_forward</mat-icon>
+          </ng-container>
+          <ng-container *ngIf="mostrarLoading">
+            <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
+            <span>Verificando...</span>
+          </ng-container>
+        </button>
+
+        <div *ngIf="mostrarLoading" class="loading-bar">
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </div>
+
+      </form>
+
+      <!-- SECCIÓN DE 2FA -->
+      <form class="login-form form-2fa" *ngIf="requiere2FA" (ngSubmit)="verificar2FA()">
+        <div class="field-group">
+          <label class="field-label">CÓDIGO DE VERIFICACIÓN (2FA)</label>
+          <p class="form-instructions">Se ha generado un código de 6 dígitos para verificar su identidad. Ingréselo a
+            continuación.</p>
+          
+          <div class="spam-warning-box">
+            <mat-icon>info</mat-icon>
+            <span><strong>Nota:</strong> Si el correo no llega a su bandeja de entrada, por favor revise su carpeta de <strong>Correo no deseado (Spam)</strong>.</span>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <input matInput [(ngModel)]="codigo2FA" [ngModelOptions]="{standalone: true}" required placeholder="123456" maxlength="6" aria-label="Código 2FA">
+            <mat-icon matSuffix class="field-suffix-icon">lock</mat-icon>
+          </mat-form-field>
+        </div>
+        <button class="btn-ingresar btn-redmaiz-primary" type="submit"
+          [disabled]="!codigo2FA || codigo2FA.length < 5 || mostrarLoading">
+          <ng-container *ngIf="!mostrarLoading">
+            <span>Verificar y Entrar</span>
+            <mat-icon class="btn-icon">check_circle</mat-icon>
+          </ng-container>
+          <ng-container *ngIf="mostrarLoading">
+            <mat-spinner diameter="20" class="btn-spinner"></mat-spinner>
+            <span>Validando...</span>
+          </ng-container>
+        </button>
+        <div class="secondary-actions">
+          <button mat-button type="button" class="btn-secondary-action" (click)="reenviarCodigo()" [disabled]="mostrarLoading">
+            <mat-icon>refresh</mat-icon> Reenviar código
+          </button>
+          <button mat-button type="button" color="warn" (click)="requiere2FA = false; codigo2FA = '';"
+            [disabled]="mostrarLoading">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>

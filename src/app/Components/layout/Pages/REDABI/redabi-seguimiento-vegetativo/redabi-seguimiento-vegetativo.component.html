@@ -1,0 +1,248 @@
+<div class="container-fluid p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="font-weight-bold text-success mb-0">
+        <mat-icon class="align-middle mr-1">grass</mat-icon> Módulo 5: Registro de Desarrollo Vegetativo del Cultivo
+      </h3>
+      <small class="text-muted">Línea del tiempo fenológica del maíz (Siembra, Germinación, Floración/Jiloteo, Cosecha) por Comunidad y Productor</small>
+    </div>
+  </div>
+
+  <!-- Filtros Superiores de Selección por Perfil (NC / Estatal) -->
+  <mat-card class="p-3 mb-3 shadow-sm border-0 bg-white" *ngIf="!bloquearTecnico">
+    <h6 class="font-weight-bold text-primary mb-2">
+      <mat-icon class="align-middle fs-6">filter_alt</mat-icon> Filtros de Selección por Ubicación y Técnico
+    </h6>
+    <div class="row g-2 align-items-center">
+      <!-- Entidad Federativa -->
+      <div class="col-md-4">
+        <label class="form-label font-weight-bold">Entidad Federativa</label>
+        <select class="form-select" [(ngModel)]="filtroEntidad" (change)="onEntidadChange()" [disabled]="bloquearEntidad">
+          <option [ngValue]="null">-- Todas las Entidades --</option>
+          <option *ngFor="let ent of listaEntidades" [ngValue]="ent.iCveEntidadFederativa">{{ ent.cDescEntidadFederativa }}</option>
+        </select>
+      </div>
+
+      <!-- Municipio -->
+      <div class="col-md-4">
+        <label class="form-label font-weight-bold">Municipio</label>
+        <select class="form-select" [(ngModel)]="filtroMunicipio" (change)="cargarComunidades()" [disabled]="!filtroEntidad">
+          <option [ngValue]="null">-- Todos los Municipios --</option>
+          <option *ngFor="let mun of listaMunicipios" [ngValue]="mun.iCveMunicipio">{{ mun.cDescMunicipio }}</option>
+        </select>
+      </div>
+
+      <!-- Técnico Responsable -->
+      <div class="col-md-4">
+        <label class="form-label font-weight-bold">Técnico Responsable</label>
+        <select class="form-select" [(ngModel)]="filtroTecnico" (change)="onTecnicoChange()" [disabled]="bloquearTecnico">
+          <option [ngValue]="null">-- Todos los Técnicos --</option>
+          <option *ngFor="let tec of listaTecnicos" [ngValue]="tec.iCveTecnico">{{ tec.cNombre }} {{ tec.cPrimerApellido }}</option>
+        </select>
+      </div>
+    </div>
+  </mat-card>
+
+  <div class="row">
+    <!-- Formulario de Registro -->
+    <div class="col-md-5">
+      <mat-card class="p-3 mb-3 shadow-sm border-0">
+        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+          <h5 class="font-weight-bold text-dark mb-0">Registrar Avance del Cultivo</h5>
+          <!-- Selector de Nivel -->
+          <div class="btn-group btn-group-sm">
+            <button class="btn" [ngClass]="modoNivel === 'comunidad' ? 'btn-success' : 'btn-outline-success'" (click)="modoNivel = 'comunidad'">Por Comunidad</button>
+            <button class="btn" [ngClass]="modoNivel === 'productor' ? 'btn-success' : 'btn-outline-success'" (click)="modoNivel = 'productor'">Por Productor</button>
+          </div>
+        </div>
+
+        <!-- Selección de Comunidad -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Comunidad Milpera <span class="text-danger">*</span></label>
+          <select class="form-select" [ngClass]="{'is-invalid': intentandoGuardar && !iCveComunidad}" [(ngModel)]="iCveComunidad" (change)="onComunidadChange()">
+            <option [ngValue]="null">-- Seleccionar Comunidad --</option>
+            <option *ngFor="let com of comunidades" [ngValue]="com.iCveComunidad">{{ com.cNombreComunidad }}</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="intentandoGuardar && !iCveComunidad">
+            Selecciona una Comunidad Milpera.
+          </div>
+        </div>
+
+        <!-- Selección de Productor (si modo === 'productor') -->
+        <div class="mb-3" *ngIf="modoNivel === 'productor'">
+          <label class="form-label font-weight-bold">Productor Específico <span class="text-danger">*</span></label>
+          <select class="form-select" [ngClass]="{'is-invalid': intentandoGuardar && modoNivel === 'productor' && !iCveProductor}" [(ngModel)]="iCveProductor" (change)="onProductorChange()" [disabled]="!iCveComunidad">
+            <option [ngValue]="null">-- Seleccionar Productor --</option>
+            <option *ngFor="let p of productores" [ngValue]="p.iCveProductor">{{ p.cNombre }} {{ p.cPrimerApellido }} ({{ p.cCURP }})</option>
+          </select>
+          <div class="invalid-feedback" *ngIf="intentandoGuardar && modoNivel === 'productor' && !iCveProductor">
+            Debes seleccionar el Productor al que pertenece el reporte.
+          </div>
+        </div>
+
+        <!-- Selección de Etapa Fenológica -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Etapa Fenológica del Cultivo <span class="text-danger">*</span></label>
+          <select class="form-select" [ngClass]="{'is-invalid': intentandoGuardar && !iCveEtapaFenologica}" [(ngModel)]="iCveEtapaFenologica">
+            <option [ngValue]="null">-- Seleccionar Etapa --</option>
+            <option *ngFor="let e of etapasFenologicas" [ngValue]="e.iCveEtapaFenologica">
+              Etapa {{ e.iOrden }}: {{ e.cNombreEtapa }}
+            </option>
+          </select>
+          <div class="invalid-feedback" *ngIf="intentandoGuardar && !iCveEtapaFenologica">
+            Selecciona la etapa fenológica actual del cultivo.
+          </div>
+        </div>
+
+        <!-- Observaciones Agronómicas -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Observaciones Agronómicas <span class="text-danger">*</span></label>
+          <textarea class="form-control" [ngClass]="{'is-invalid': intentandoGuardar && !cObservacionesAgronomicas}" rows="3" [(ngModel)]="cObservacionesAgronomicas" placeholder="Desarrollo del tallo, altura de plántula, salud foliar, plagas o fertilización..."></textarea>
+          <div class="invalid-feedback" *ngIf="intentandoGuardar && !cObservacionesAgronomicas">
+            Describe las observaciones agronómicas del cultivo.
+          </div>
+        </div>
+
+        <!-- Fotografía del Cultivo -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Fotografía del Cultivo en Campo</label>
+          <input type="file" class="form-control" (change)="onFileSelected($event)" accept="image/*">
+        </div>
+
+        <!-- Ubicación GPS Interactiva -->
+        <div class="mb-3">
+          <label class="form-label font-weight-bold">Ubicación GPS de Parcela</label>
+          <div class="input-group mb-2">
+            <input type="text" class="form-control" [(ngModel)]="cCoordenadasGPS" placeholder="Ej: 16.753700, -93.115800">
+            <button class="btn btn-outline-secondary" type="button" (click)="obtenerUbicacionGPS()" matTooltip="Detectar GPS automático del navegador">
+              <mat-icon class="align-middle">my_location</mat-icon> Auto
+            </button>
+            <button class="btn btn-outline-primary" type="button" (click)="toggleMapaModal()" matTooltip="Elegir ubicación en mapa interactivo">
+              <mat-icon class="align-middle">map</mat-icon> Mapa
+            </button>
+          </div>
+        </div>
+
+        <button mat-raised-button color="primary" class="w-100 py-2 mt-2" (click)="guardarAvance()" [disabled]="loading">
+          <mat-icon>eco</mat-icon> {{ loading ? 'Guardando...' : 'Registrar Avance Fenológico' }}
+        </button>
+      </mat-card>
+    </div>
+
+    <!-- Línea de Tiempo de Avances (Timeline Visual) -->
+    <div class="col-md-7">
+      <mat-card class="p-3 mb-3 shadow-sm border-0">
+        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+          <h5 class="font-weight-bold text-dark mb-0">
+            Línea del Tiempo del Cultivo {{ modoNivel === 'productor' && iCveProductor ? '(Productor)' : '(Comunidad)' }}
+          </h5>
+          <button class="btn btn-sm btn-outline-success font-weight-bold shadow-sm" *ngIf="historialSeguimiento.length > 0" (click)="toggleModalComparador()">
+            <mat-icon class="align-middle">compare</mat-icon> Comparar Avance Lado a Lado
+          </button>
+        </div>
+
+        <div *ngIf="!iCveComunidad" class="alert alert-info text-center p-4">
+          <mat-icon class="fs-1 text-info">info</mat-icon>
+          <p class="mt-2 mb-0">Selecciona una Comunidad Milpera para visualizar la evolución fenológica de sus cultivos.</p>
+        </div>
+
+        <div *ngIf="iCveComunidad && historialSeguimiento.length === 0" class="text-center text-muted p-4">
+          No hay registros de seguimiento vegetativo capturados para esta selección.
+        </div>
+
+        <!-- Tarjetas Timeline -->
+        <div class="timeline-container" *ngIf="historialSeguimiento.length > 0">
+          <div class="card mb-3 border-start border-4 border-success shadow-sm" *ngFor="let item of historialSeguimiento">
+            <div class="card-body p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge px-3 py-2 fs-6 font-weight-bold bg-success text-white" >
+                  ETAPA {{ item.iOrdenEtapa }}: {{ item.cNombreEtapa | uppercase }}
+                </span>
+                <span class="text-dark font-weight-bold small">📅 Visita: {{ item.dFechaVisita | date:'dd/MM/yyyy' }}</span>
+              </div>
+              <h6 class="fw-bold text-dark mb-1">{{ item.cNombreProductor }}</h6>
+              <p class="mb-2 text-dark font-weight-normal">{{ item.cObservacionesAgronomicas }}</p>
+
+              <!-- Previsualización de Fotografía en Campo -->
+              <div *ngIf="item.cFotografiaUrl" class="my-2 text-center bg-light p-2 rounded border">
+                <a [href]="getImagenUrl(item.cFotografiaUrl)" target="_blank">
+                  <img [src]="getImagenUrl(item.cFotografiaUrl)" class="img-fluid rounded shadow-sm img-preview-260" alt="Fotografía del Cultivo en Campo" />
+                </a>
+              </div>
+              <div class="d-flex justify-content-between align-items-center text-secondary small font-size-xxs">
+                <span>📍 Coordenadas: {{ item.cCoordenadasGPS || 'No georreferenciado' }}</span>
+                <span>Registrado: {{ item.dFechaRegistro | date:'short' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Mapa Interactivo Leaflet -->
+<div class="modal fade show d-block bg-modal-backdrop-soft" *ngIf="mostrarMapaModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white py-2">
+        <h5 class="modal-title font-weight-bold mb-0">
+          <mat-icon class="align-middle mr-1">place</mat-icon> Seleccionar Ubicación de Parcela en Mapa
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="toggleMapaModal()"></button>
+      </div>
+      <div class="modal-body p-2">
+        <p class="text-muted small mb-2 px-2">Haz clic sobre el mapa o arrastra el marcador rojo para colocar el pin del cultivo de maíz.</p>
+        <div class="map-container-380" id="mapaSelectorSeguimiento" ></div>
+        <div class="p-2 bg-light rounded mt-2 d-flex justify-content-between align-items-center">
+          <span><b>Coordenadas seleccionadas:</b> {{ cCoordenadasGPS || 'Haga clic en el mapa' }}</span>
+        </div>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary" (click)="toggleMapaModal()">Cancelar</button>
+        <button type="button" class="btn btn-success" (click)="confirmarUbicacionMapa()">Confirmar Ubicación</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Visor Comparativo Lado a Lado de Fotos Fenológicas -->
+<div class="modal fade show d-block bg-modal-backdrop-soft" *ngIf="mostrarModalComparador" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white py-2">
+        <h5 class="modal-title font-weight-bold mb-0">
+          <mat-icon class="align-middle mr-1">compare</mat-icon> Visor Comparativo Fenológico Lado a Lado del Cultivo
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="toggleModalComparador()"></button>
+      </div>
+      <div class="modal-body p-3 bg-light">
+        <p class="text-muted small mb-3">Evolución fotográfica y desarrollo agronómico del maíz a lo largo de las distintas etapas fenológicas capturadas:</p>
+        
+        <div class="row g-3 flex-nowrap overflow-auto py-2">
+          <div class="col-md-4" *ngFor="let item of historialSeguimiento">
+            <div class="card shadow-sm border-0 h-100">
+              <div class="card-header bg-dark text-white font-weight-bold text-center py-2">
+                ETAPA {{ item.iOrdenEtapa }}: {{ item.cNombreEtapa }}
+              </div>
+              <div class="card-body p-2 text-center">
+                <div class="mb-2 bg-black rounded p-1 d-flex align-items-center justify-content-center h-220px">
+                  <img *ngIf="item.cFotografiaUrl" [src]="getImagenUrl(item.cFotografiaUrl)" class="img-fluid rounded img-contain-210" alt="Etapa Fenológica" />
+                  <span *ngIf="!item.cFotografiaUrl" class="text-muted">Sin fotografía registrada</span>
+                </div>
+                <h6 class="fw-bold text-success mb-1">📅 {{ item.dFechaVisita | date:'dd/MM/yyyy' }}</h6>
+                <p class="small text-secondary mb-0 text-start">{{ item.cObservacionesAgronomicas }}</p>
+              </div>
+              <div class="card-footer bg-white text-muted small text-center py-1">
+                📍 {{ item.cCoordenadasGPS || 'GPS no registrado' }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer py-2">
+        <button type="button" class="btn btn-secondary" (click)="toggleModalComparador()">Cerrar Visor</button>
+      </div>
+    </div>
+  </div>
+</div>

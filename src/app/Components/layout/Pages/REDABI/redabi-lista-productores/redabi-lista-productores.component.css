@@ -1,0 +1,24 @@
+.curp-badge {
+    font-family: var(--font-family-mono);
+    background: #f1f3f4;
+    color: #3c4043;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    border: 1px solid #dadce0;
+    font-weight: 600;
+}
+
+
+
+
+
+.btn-info-action { color: #1565c0 !important; }
+.btn-danger-action { color: #c62828 !important; }
+
+.btn-info-action:hover { background: rgba(21, 101, 192, 0.1) !important; }
+.btn-danger-action:hover { background: rgba(198, 40, 40, 0.1) !important; }
+
+::ng-deep .premium-card {
+    margin: 0 2% 20px 2% !important;
+}

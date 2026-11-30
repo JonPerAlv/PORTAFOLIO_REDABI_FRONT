@@ -1,0 +1,81 @@
+.bodylogin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+  padding: 2rem;
+  font-family: var(--font-family-primary);
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+  background-color: #ffffff;
+  padding: 2rem;
+}
+
+.loginCard-content {
+  text-align: center;
+}
+
+.login-logo {
+  height: 150px;
+  margin-bottom: 1rem;
+}
+
+.login-subtitle0 {
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--gob-granate, #611323);
+  text-transform: uppercase;
+  margin: 0.5rem 0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+  position: relative;
+  display: inline-block;
+}
+
+.login-title {
+  font-size: 1.1rem;
+  color: #444;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.mat-label {
+  font-size: 1rem;
+  color: #d32f2f;
+  background: #ffeaea;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+.status-container {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.status-message {
+  margin-top: 1rem;
+  font-size: 0.95rem;
+  color: #333;
+}
+
+button[mat-raised-button] {
+  padding: 0.75rem 2rem;
+  font-weight: 600;
+  font-size: 1rem;
+  background-color: var(--gob-granate, #611323) !important;
+  color: white !important;
+  border-radius: 9999px !important;
+  transition: all 0.3s ease;
+}
+
+button[mat-raised-button]:hover {
+  background-color: #4a0e1a !important;
+}

@@ -1,0 +1,204 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Configuración de Google Drive</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Gestión de unidades compartidas y rotación de almacenamiento en <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions d-flex align-items-center gap-2" *ngIf="puedeModificar">
+      <button type="button" class="btn-action-new" (click)="nuevaUnidad()" matTooltip="Registrar y activar nueva unidad">
+        <mat-icon>add_to_drive</mat-icon> Nueva Unidad Compartida
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="kpi-glass-container animate-premium-slide-up">
+
+  <!-- Resumen de Unidad Activa -->
+  <mat-card class="premium-card mb-4" *ngIf="unidadActiva" style="border-left: 5px solid #1e5b4f; background: linear-gradient(135deg, #ffffff 0%, #f9fbfa 100%);">
+    <div class="premium-card-header pb-2">
+      <div class="premium-card-title d-flex align-items-center justify-content-between w-100">
+        <div class="d-flex align-items-center gap-2">
+          <div class="premium-icon-box" style="background: rgba(30, 91, 79, 0.1); color: #1e5b4f;">
+            <mat-icon>cloud_done</mat-icon>
+          </div>
+          <div>
+            <h3 class="text-noto-sans-bold mb-0" style="color: #1e5b4f;">Unidad Compartida en Uso</h3>
+            <span class="text-muted small">Todos los nuevos expedientes y documentos se cargan en esta unidad</span>
+          </div>
+        </div>
+        <span class="badge-status active d-flex align-items-center gap-1">
+          <mat-icon style="font-size: 14px; width: 14px; height: 14px;">check_circle</mat-icon>
+          ACTIVA
+        </span>
+      </div>
+    </div>
+
+    <mat-card-content class="pt-3">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="info-metric-box">
+            <span class="info-label">Nombre de la Unidad</span>
+            <span class="info-value text-noto-sans-bold">{{unidadActiva.cNombreUnidad}}</span>
+            <span class="info-sub text-muted" *ngIf="unidadActiva.cDriveId">Drive ID: {{unidadActiva.cDriveId}}</span>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="info-metric-box">
+            <span class="info-label">Carpeta Productores</span>
+            <div class="d-flex align-items-center justify-content-between">
+              <span class="info-mono" [matTooltip]="unidadActiva.cFolderIdProductor">{{unidadActiva.cFolderIdProductor}}</span>
+              <a [href]="'https://drive.google.com/drive/folders/' + unidadActiva.cFolderIdProductor" target="_blank" class="btn-icon-link" matTooltip="Abrir en Google Drive">
+                <mat-icon>open_in_new</mat-icon>
+              </a>
+            </div>
+            <span class="info-sub text-muted">Destino expedientes de productores</span>
+          </div>
+        </div>
+
+        <div class="col-md-4">
+          <div class="info-metric-box">
+            <span class="info-label">Carpeta Comunidades</span>
+            <div class="d-flex align-items-center justify-content-between">
+              <span class="info-mono" [matTooltip]="unidadActiva.cFolderIdComunidad">{{unidadActiva.cFolderIdComunidad}}</span>
+              <a [href]="'https://drive.google.com/drive/folders/' + unidadActiva.cFolderIdComunidad" target="_blank" class="btn-icon-link" matTooltip="Abrir en Google Drive">
+                <mat-icon>open_in_new</mat-icon>
+              </a>
+            </div>
+            <span class="info-sub text-muted">Destino actas y expedientes comunitarios</span>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Tabla Histórica de Unidades -->
+  <mat-card class="premium-card">
+    <div class="premium-card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div class="premium-card-title">
+        <div class="premium-icon-box">
+          <mat-icon>folder_special</mat-icon>
+        </div>
+        <h3 class="text-noto-sans-bold">Historial de Unidades de Almacenamiento</h3>
+      </div>
+
+      <div class="search-box-wrapper" style="min-width: 280px;">
+        <mat-form-field appearance="outline" class="w-100 density-compact">
+          <mat-label>Buscar unidad...</mat-label>
+          <input matInput (keyup)="aplicarFiltro($event)" placeholder="Ej: Unidad 2, ID..." #inputFiltro>
+          <mat-icon matPrefix class="me-2 text-muted">search</mat-icon>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <mat-progress-bar mode="query" *ngIf="isLoading"></mat-progress-bar>
+
+    <div class="table-container" *ngIf="!isLoading">
+      <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z0 premium-table">
+
+        <!-- Nombre -->
+        <ng-container matColumnDef="cNombreUnidad">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Unidad </th>
+          <td mat-cell *matCellDef="let element" class="font-medium">
+            <div class="d-flex align-items-center gap-2">
+              <mat-icon [style.color]="element.bActivo ? '#1e5b4f' : '#6c757d'">{{element.bActivo ? 'cloud_done' : 'cloud_off'}}</mat-icon>
+              <div>
+                <strong class="text-noto-sans-bold">{{element.cNombreUnidad}}</strong>
+                <div class="small text-muted" *ngIf="element.cDriveId">ID: {{element.cDriveId}}</div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Carpeta Productores -->
+        <ng-container matColumnDef="cFolderIdProductor">
+          <th mat-header-cell *matHeaderCellDef> Carpeta Productores </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center gap-1">
+              <span class="code-badge" [matTooltip]="element.cFolderIdProductor">{{element.cFolderIdProductor | slice:0:16}}...</span>
+              <a [href]="'https://drive.google.com/drive/folders/' + element.cFolderIdProductor" target="_blank" class="btn-icon-link-sm" matTooltip="Ver en Google Drive">
+                <mat-icon>open_in_new</mat-icon>
+              </a>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Carpeta Comunidades -->
+        <ng-container matColumnDef="cFolderIdComunidad">
+          <th mat-header-cell *matHeaderCellDef> Carpeta Comunidades </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center gap-1">
+              <span class="code-badge" [matTooltip]="element.cFolderIdComunidad">{{element.cFolderIdComunidad | slice:0:16}}...</span>
+              <a [href]="'https://drive.google.com/drive/folders/' + element.cFolderIdComunidad" target="_blank" class="btn-icon-link-sm" matTooltip="Ver en Google Drive">
+                <mat-icon>open_in_new</mat-icon>
+              </a>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Fecha Registro -->
+        <ng-container matColumnDef="dFechaRegistro">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Alta </th>
+          <td mat-cell *matCellDef="let element">
+            {{element.dFechaRegistro | date:'dd/MM/yyyy HH:mm'}}
+          </td>
+        </ng-container>
+
+        <!-- Fecha Llenado -->
+        <ng-container matColumnDef="dFechaLlenado">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Llenado / Rotación </th>
+          <td mat-cell *matCellDef="let element">
+            <span *ngIf="element.dFechaLlenado">{{element.dFechaLlenado | date:'dd/MM/yyyy HH:mm'}}</span>
+            <span *ngIf="!element.dFechaLlenado && element.bActivo" class="text-success small fw-bold">— En curso —</span>
+            <span *ngIf="!element.dFechaLlenado && !element.bActivo" class="text-muted small">No especificada</span>
+          </td>
+        </ng-container>
+
+        <!-- Estado -->
+        <ng-container matColumnDef="bActivo">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header> Estado </th>
+          <td mat-cell *matCellDef="let element">
+            <span [class]="element.bActivo ? 'badge-status active' : 'badge-status inactive'">
+              {{element.bActivo ? 'ACTIVA' : 'HISTÓRICA'}}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Observaciones -->
+        <ng-container matColumnDef="cObservaciones">
+          <th mat-header-cell *matHeaderCellDef> Observaciones </th>
+          <td mat-cell *matCellDef="let element" class="text-muted small">
+            {{element.cObservaciones || 'Sin observaciones'}}
+          </td>
+        </ng-container>
+
+        <!-- Acciones -->
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="text-end pe-3"> Acciones </th>
+          <td mat-cell *matCellDef="let element" class="text-end pe-3">
+            <button mat-icon-button (click)="editarUnidad(element)" matTooltip="Editar configuración de esta unidad" class="btn-action-edit">
+              <mat-icon style="color: #611323;">edit</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.row-active]="row.bActivo"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell text-center py-4" [attr.colspan]="displayedColumns.length">
+            <div class="text-muted">No se encontraron unidades de almacenamiento registradas.</div>
+          </td>
+        </tr>
+      </table>
+
+      <mat-paginator [pageSizeOptions]="[5, 10, 25]" pageSize="10" showFirstLastButtons class="premium-paginator"></mat-paginator>
+    </div>
+  </mat-card>
+
+</div>

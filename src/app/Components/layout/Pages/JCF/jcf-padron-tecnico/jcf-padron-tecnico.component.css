@@ -1,0 +1,124 @@
+/* Específico del padrón del técnico. Lo compartido vive en assets/styles/jcf.css */
+
+.jcf-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.aviso {
+  align-items: center;
+  border: 1px solid var(--color-gray-200);
+  border-left-width: 4px;
+  border-radius: 10px;
+  padding: var(--space-4) var(--space-5);
+}
+
+.aviso-texto {
+  flex: 1;
+  font-size: 0.9375rem;
+}
+
+.encabezado {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.buscador-tecnico {
+  width: 336px;
+  max-width: 100%;
+}
+
+/* Medidor de cupo */
+.cupo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.cupo-celdas {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.cupo-celda {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-base);
+  border: 1.5px dashed var(--color-gray-400);
+}
+
+.cupo-celda--ocupada {
+  border: none;
+  background: var(--color-primary-800);
+}
+
+.cupo-valor {
+  font-family: var(--font-family-primary);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  color: var(--color-primary-800);
+}
+
+/* Tabla */
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.paginacion .jcf-btn {
+  padding: 0 var(--space-2);
+}
+
+/* Modales */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(28, 28, 28, .45);
+}
+
+.modal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.modal-encabezado mat-icon {
+  color: var(--color-primary-600);
+}
+
+.modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

@@ -1,0 +1,16 @@
+.badge-success {
+  background-color: #1e5b4f !important;
+  color: white !important;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.75rem;
+}
+.badge-secondary {
+  background-color: #64748b !important;
+  color: white !important;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.75rem;
+}

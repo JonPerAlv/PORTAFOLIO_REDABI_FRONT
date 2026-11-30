@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "outDir": "./out-tsc/spec",
+    "types": [
+      "jasmine",
+      "@angular/localize"
+    ]
+  },
+  "include": [
+    "src/**/*.spec.ts"
+  ],
+  "exclude": [
+    "src/**/*.config.ts",
+    "src/**/*.css",
+    "src/**/*.scss"
+  ]
+}

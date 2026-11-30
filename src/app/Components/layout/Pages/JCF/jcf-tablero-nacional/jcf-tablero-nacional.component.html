@@ -1,0 +1,274 @@
+<div class="jcf-modulo">
+
+  <div class="jcf-banner">
+    <mat-icon>monitoring</mat-icon>
+    <div>
+      <h1 class="jcf-titulo">Tablero de JCF</h1>
+      <span class="jcf-subtitulo" *ngIf="fechaCorte">Corte {{ fechaCorte }}</span>
+    </div>
+  </div>
+
+  <div class="jcf-pila tablero-cuerpo">
+
+    <!-- Filtros en cascada -->
+    <div class="jcf-card jcf-card--pad filtros-bloque">
+      <div class="jcf-filtros filtros-grid">
+        <div class="jcf-campo">
+          <label class="jcf-etiqueta" for="fEntidad">Entidad Federativa</label>
+          <app-jcf-select id="fEntidad" [opciones]="estados" campoValor="iCveEstado" campoTexto="cNombreEstado"
+                          vacio="Todas las entidades" [(ngModel)]="estadoSeleccionado" (cambio)="onEstadoChange()"></app-jcf-select>
+        </div>
+
+        <div class="jcf-campo">
+          <label class="jcf-etiqueta" for="fMunicipio">Municipio</label>
+          <app-jcf-select id="fMunicipio" [opciones]="municipios" campoValor="iCveMunicipio" campoTexto="cDescMunicipio"
+                          campoClave="iCveMunicipio" [anchoClave]="3" vacio="Todos los municipios"
+                          [(ngModel)]="municipioSeleccionado" (cambio)="onMunicipioChange()"
+                          [disabled]="!estadoSeleccionado || cargandoMunicipios"></app-jcf-select>
+        </div>
+
+        <div class="filtros-acciones">
+          <button type="button" class="jcf-btn jcf-btn--ghost" (click)="limpiarFiltros()">
+            <mat-icon>filter_list_off</mat-icon>Limpiar filtros
+          </button>
+          <button type="button" class="jcf-btn jcf-btn--exportar"
+                  [disabled]="!filasEntidad.length" (click)="exportarExcel()">
+            <mat-icon>download</mat-icon>Exportar excel
+          </button>
+        </div>
+      </div>
+      <span class="jcf-subtitulo filtros-ayuda">
+        El catálogo de municipios se carga en cascada según la entidad seleccionada. Al aplicar un
+        filtro, todo el tablero se recalcula.
+      </span>
+    </div>
+
+    <!-- KPIs -->
+    <div class="jcf-kpis">
+      <div class="jcf-kpi">
+        <div class="jcf-kpi__texto">
+          <span class="jcf-etiqueta">Jóvenes activos</span>
+          <span class="jcf-metrica">{{ totalAprendices | number }}</span>
+          <span class="jcf-kpi__pie">{{ totalTutores | number }} tutores en el padrón</span>
+        </div>
+        <div class="jcf-kpi__glifo"><mat-icon>groups</mat-icon></div>
+      </div>
+
+      <div class="jcf-kpi jcf-kpi--azul">
+        <div class="jcf-kpi__texto">
+          <span class="jcf-etiqueta">Disponibilidad para recibir jóvenes</span>
+          <span class="jcf-metrica">{{ vacantesTotal | number }}</span>
+          <span class="jcf-kpi__pie">
+            Lugares libres en {{ tecnicosConVacante | number }} tutores · cupo
+            {{ capacidadTotal | number }} y {{ totalAprendices | number }} vinculados
+          </span>
+        </div>
+        <div class="jcf-kpi__glifo"><mat-icon>person_add</mat-icon></div>
+      </div>
+
+      <div class="jcf-kpi jcf-kpi--naranja">
+        <div class="jcf-kpi__texto">
+          <span class="jcf-etiqueta">Perfil de los jóvenes completo</span>
+          <span class="jcf-metrica">{{ perfilCompletoPct }}%</span>
+          <span class="jcf-kpi__pie">{{ perfilIncompletos | number }} con campos faltantes</span>
+        </div>
+        <div class="jcf-kpi__glifo"><mat-icon>assignment</mat-icon></div>
+      </div>
+
+      <div class="jcf-kpi jcf-kpi--verde">
+        <div class="jcf-kpi__texto">
+          <span class="jcf-etiqueta">Excepciones sin resolver</span>
+          <span class="jcf-metrica">{{ excepcionesPendientes | number }}</span>
+          <span class="jcf-kpi__pie">Vinculaciones que esperan match manual</span>
+        </div>
+        <div class="jcf-kpi__glifo"><mat-icon>rule</mat-icon></div>
+      </div>
+    </div>
+
+    <!-- Sexo y edad -->
+    <div class="jcf-card jcf-card--pad grafica-bloque">
+      <div class="sexo-encabezado">
+        <span class="jcf-seccion-titulo">Jóvenes por sexo y edad</span>
+        <div class="sexo-totales" *ngIf="gruposEdad.length">
+          <span class="sexo-total">
+            <i class="sexo-punto sexo-punto--h"></i>Hombres
+            <b>{{ totalHombres | number }}</b><small>{{ porcentaje(totalHombres) }}%</small>
+          </span>
+          <span class="sexo-total">
+            <i class="sexo-punto sexo-punto--m"></i>Mujeres
+            <b>{{ totalMujeres | number }}</b><small>{{ porcentaje(totalMujeres) }}%</small>
+          </span>
+        </div>
+      </div>
+
+      <div class="barras" *ngIf="gruposEdad.length; else sinEdades">
+        <div class="barra-col" [class.edad-fuera]="g.bFueraRango"
+             *ngFor="let g of gruposEdad; trackBy: trackPorGrupo">
+          <div class="edad-par">
+            <div class="edad-barra">
+              <span class="edad-valor">{{ g.iHombres | number }}</span>
+              <div class="barra-vertical edad-barra--h" [style.height.%]="g.dAltoHombresPct"
+                   [attr.title]="'Hombres ' + g.cGrupoEdad + ': ' + g.iHombres"></div>
+            </div>
+            <div class="edad-barra">
+              <span class="edad-valor">{{ g.iMujeres | number }}</span>
+              <div class="barra-vertical edad-barra--m" [style.height.%]="g.dAltoMujeresPct"
+                   [attr.title]="'Mujeres ' + g.cGrupoEdad + ': ' + g.iMujeres"></div>
+            </div>
+          </div>
+          <span class="barra-etiqueta">{{ g.cGrupoEdad }} años</span>
+        </div>
+      </div>
+      <ng-template #sinEdades>
+        <div class="jcf-vacio">
+          <mat-icon>bar_chart</mat-icon>
+          <span>Sin datos de sexo y edad para el filtro aplicado.</span>
+        </div>
+      </ng-template>
+
+      <div class="jcf-nota jcf-nota--alerta" *ngIf="fueraRango">
+        <mat-icon>warning</mat-icon>
+        <span>
+          {{ fueraRango | number }} jóvenes activos tienen más de 30 años; el programa llega a
+          30. Revisar su CURP o su permanencia en el padrón.
+        </span>
+      </div>
+
+      <span class="jcf-subtitulo filtros-ayuda">
+        Sexo y edad se calculan del CURP de cada joven activo, en grupos de 5 años; el último
+        cierra en 30, el límite del programa.
+      </span>
+    </div>
+
+    <!-- Bajas: flujo y motivos -->
+    <div class="tablero-duo">
+      <div class="jcf-card jcf-card--pad grafica-bloque">
+        <span class="jcf-seccion-titulo">Bajas por estado del flujo</span>
+
+        <div class="barras" *ngIf="bajasPorEstado.length; else sinBajas">
+          <div class="barra-col" *ngFor="let b of bajasPorEstado; trackBy: trackPorEtiqueta">
+            <span class="barra-valor" [class.barra-valor--critico]="b.bCritico">{{ b.iValor }}</span>
+            <div class="barra-vertical" [class.barra-vertical--critico]="b.bCritico"
+                 [style.height.%]="b.dAlturaPct"></div>
+            <span class="barra-etiqueta" [class.barra-etiqueta--critico]="b.bCritico">
+              {{ b.cEtiqueta }}
+            </span>
+          </div>
+        </div>
+        <ng-template #sinBajas>
+          <div class="jcf-vacio">
+            <mat-icon>bar_chart</mat-icon>
+            <span>Sin solicitudes de baja registradas en el corte.</span>
+          </div>
+        </ng-template>
+
+        <div class="jcf-nota jcf-nota--alerta" *ngIf="bajasTramitadasPendientes">
+          <mat-icon>schedule</mat-icon>
+          <span>
+            {{ bajasTramitadasPendientes }} bajas tramitadas esperan que el Excel de la STPS
+            las refleje<span *ngIf="antiguedadMaxDias">, la más antigua lleva
+            {{ antiguedadMaxDias }} días</span>.
+          </span>
+        </div>
+      </div>
+
+      <div class="jcf-card jcf-card--pad motivos-bloque">
+        <span class="jcf-seccion-titulo">Motivos de baja más frecuentes</span>
+        <div class="motivos" *ngIf="motivosFrecuentes.length; else sinMotivos">
+          <div class="motivo" *ngFor="let m of motivosFrecuentes; trackBy: trackPorMotivo">
+            <span class="motivo-fila">
+              {{ m.cMotivo }}<b>{{ m.iValor }}</b>
+            </span>
+            <div class="jcf-barra">
+              <div class="jcf-barra__relleno" [style.width.%]="m.dAnchoPct"></div>
+            </div>
+          </div>
+        </div>
+        <ng-template #sinMotivos>
+          <div class="jcf-vacio">
+            <mat-icon>inbox</mat-icon>
+            <span>Aún no hay motivos capturados.</span>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Por entidad + perfil -->
+    <div class="tablero-duo">
+      <div class="jcf-card tabla-bloque">
+        <div class="jcf-card-encabezado">
+          <span class="jcf-seccion-titulo">Por entidad federativa</span>
+        </div>
+        <div class="jcf-tabla-wrap">
+          <table class="jcf-tabla">
+            <thead>
+              <tr>
+                <th>Entidad (coordinación)</th>
+                <th class="jcf-num">Jóvenes</th>
+                <th class="jcf-num">Cupo usado</th>
+                <th class="jcf-num">Perfiles</th>
+                <th class="jcf-num">Bajas en curso</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let f of filasEntidad; trackBy: trackPorEntidad">
+                <td>{{ f.cEntidad }}</td>
+                <td class="jcf-num">{{ f.iJovenes | number }}</td>
+                <td class="jcf-num">{{ f.dCupoUsadoPct }}%</td>
+                <td class="jcf-num">{{ f.dPerfilPct }}%</td>
+                <td class="jcf-num jcf-fuerte"
+                    [class.entidad-alerta]="f.iBajasPendientes > 0">{{ f.iBajasPendientes }}</td>
+              </tr>
+              <tr *ngIf="filaTotal" class="jcf-fuerte">
+                <td>{{ filaTotal.cEntidad }}</td>
+                <td class="jcf-num">{{ filaTotal.iJovenes | number }}</td>
+                <td class="jcf-num">{{ filaTotal.dCupoUsadoPct }}%</td>
+                <td class="jcf-num">{{ filaTotal.dPerfilPct }}%</td>
+                <td class="jcf-num">{{ filaTotal.iBajasPendientes }}</td>
+              </tr>
+              <tr *ngIf="!filasEntidad.length && !cargando">
+                <td colspan="5">
+                  <div class="jcf-vacio">
+                    <mat-icon>table_chart</mat-icon>
+                    <span>Sin datos de padrón para el filtro aplicado.</span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="jcf-card jcf-card--pad perfil-bloque">
+        <span class="jcf-seccion-titulo">Perfil de los jóvenes</span>
+        <div class="motivos" *ngIf="indicadoresPerfil.length; else sinPerfil">
+          <div class="motivo" *ngFor="let i of indicadoresPerfil; trackBy: trackPorIndicador">
+            <span class="motivo-fila">
+              {{ i.cEtiqueta }}<b>{{ i.dPct | number:'1.0-0' }}%</b>
+            </span>
+            <div class="jcf-barra">
+              <div class="jcf-barra__relleno" [style.width.%]="i.dPct"></div>
+            </div>
+            <span class="perfil-base">{{ i.iValor | number }} de {{ i.iBase | number }} {{ i.cBase }}</span>
+          </div>
+        </div>
+        <ng-template #sinPerfil>
+          <div class="jcf-vacio">
+            <mat-icon>query_stats</mat-icon>
+            <span>Ningún joven tiene el Perfil del Joven completo con el filtro aplicado.</span>
+          </div>
+        </ng-template>
+        <div class="jcf-nota jcf-nota--dorada">
+          <mat-icon>info</mat-icon>
+          <span>
+            Las métricas se calculan solo sobre los {{ perfilesCompletos | number }} jóvenes
+            ({{ perfilCompletoPct }}%) con Perfil del Joven completo.
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+</div>

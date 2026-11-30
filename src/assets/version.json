@@ -1,0 +1,11 @@
+{
+    "version": "2026-11-27-001",
+    "fecha": "2026-11-27 19:20:00",
+    "description": "Implementación integral de Indicadores Maíz (Issues #135, #136, #137, #138 y #139): simplificación de módulo de innovación, API/SQL, captura en 7 secciones, foto en Drive con tutorial obligatorio y consulta territorial",
+    "cambios": [
+        "feat(modulo-dialog #135): simplificar alta/edición del módulo de innovación a datos generales (predio, ubicación, régimen con 'Otro' condicional y superficie), preservando campos agronómicos previos al editar",
+        "feat(api #136): crear IndicadoresMaizController, IndicadoresMaizService, IndicadoresMaizRepository, DTOs sin enums, registro en Dependencia.cs y contrato en API.md",
+        "feat(front #137/#139): crear módulo Indicadores Maíz (lista paginada con KPIs/filtros territoriales y captura en acordeón de 7 secciones, validaciones en vivo, barra fija de avance y guard de cambios sin guardar)",
+        "feat(foto #138): integrar subida/vista previa de foto de mazorcas en Google Drive con validación por firma de bytes (JPEG/PNG/HEIC), redimensionamiento a 2,000 px y tutorial obligatorio interactivo de 8 pasos"
+    ]
+}

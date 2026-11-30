@@ -1,0 +1,166 @@
+<div class="page-header premium-header animate-premium-fade-in">
+    <div class="header-overlay"></div>
+    <div class="header-content-wrapper">
+        <div class="header-text-group">
+            <h2 class="premium-title text-noto-sans-bold">Mis Datos</h2>
+            <span class="title-separator">|</span>
+            <div class="premium-subtitle text-noto-sans-regular">
+                Gestión integral de tu identidad y seguridad en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="kpi-glass-container animate-premium-slide-up">
+    <mat-card class="premium-card">
+        <div class="premium-card-header">
+            <div class="premium-card-title">
+                <div class="premium-icon-box">
+                    <mat-icon>manage_accounts</mat-icon>
+                </div>
+                <h3 class="text-noto-sans-bold">Perfil de Usuario</h3>
+            </div>
+        </div>
+
+        <div class="premium-form-section">
+            <div class="premium-form-grid">
+                <mat-form-field appearance="fill" class="premium-field">
+                    <mat-label>Nombre de Usuario</mat-label>
+                    <input matInput [value]="usuario?.cUsuario || 'No disponible'" readonly>
+                    <mat-icon matPrefix>person</mat-icon>
+                </mat-form-field>
+
+                <form [formGroup]="nombreForm">
+                  <mat-form-field appearance="fill" class="premium-field">
+                      <mat-label>Nombre (Persona)</mat-label>
+                      <input matInput formControlName="nombrePersona" [readonly]="!isEditingNombre">
+                      <mat-icon matPrefix>account_circle</mat-icon>
+                      <button mat-icon-button matSuffix *ngIf="!isEditingNombre" (click)="isEditingNombre = true" matTooltip="Editar nombre" class="btn-action-edit">
+                          <mat-icon>edit_note</mat-icon>
+                      </button>
+                      <button mat-icon-button matSuffix *ngIf="isEditingNombre" (click)="onSubmitNombre()" [disabled]="isLoading" class="btn-action-primary">
+                          <mat-icon>save</mat-icon>
+                      </button>
+                  </mat-form-field>
+                </form>
+
+                <mat-form-field appearance="fill" class="premium-field">
+                    <mat-label>Rol Asignado</mat-label>
+                    <input matInput [value]="usuario?.cDescRol || 'No disponible'" readonly>
+                    <mat-icon matPrefix>badge</mat-icon>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" class="premium-field">
+                    <mat-label>Entidad Federativa</mat-label>
+                    <input matInput [value]="usuario?.cDescEntidadFederativa || 'No disponible'" readonly>
+                    <mat-icon matPrefix>place</mat-icon>
+                </mat-form-field>
+
+                <mat-form-field appearance="fill" class="premium-field">
+                    <mat-label>Fecha de Registro</mat-label>
+                    <input matInput [value]="formatDate(usuario?.dFechaRegistro)" readonly>
+                    <mat-icon matPrefix>event_available</mat-icon>
+                </mat-form-field>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <div [formGroup]="emailForm" class="premium-form-grid align-center" >
+                <mat-form-field appearance="fill" class="premium-field" style="grid-column: span 2;">
+                    <mat-label>Correo Electrónico de Contacto</mat-label>
+                    <input matInput type="email" formControlName="email" [readonly]="!isEditingEmail">
+                    <mat-icon matPrefix>email</mat-icon>
+                    <button mat-icon-button matSuffix *ngIf="!isEditingEmail" (click)="toggleEmailEdit()" matTooltip="Actualizar correo" class="btn-action-edit">
+                        <mat-icon>edit_note</mat-icon>
+                    </button>
+                    <mat-error *ngIf="emailErrors['required']">El correo es obligatorio</mat-error>
+                    <mat-error *ngIf="emailErrors['email'] || emailErrors['pattern']">Formato de correo no válido</mat-error>
+                </mat-form-field>
+
+                <div *ngIf="isEditingEmail" class="action-buttons-group animate-premium-fade-in d-flex align-items-center gap-2">
+                    <button type="button" class="btn-action-cancel" (click)="toggleEmailEdit()" [disabled]="isLoading">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn-action-primary" (click)="onSubmitEmail()" [disabled]="isLoading || emailForm.invalid">
+                        <mat-icon *ngIf="!isLoading">save</mat-icon>
+                        <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+                        <span *ngIf="!isLoading">Confirmar Cambio</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </mat-card>
+
+    <div class="premium-form-grid">
+        <!-- Tarjeta de Seguridad 2FA -->
+        <mat-card class="premium-card">
+            <div class="premium-card-header">
+                <div class="premium-card-title">
+                    <div class="premium-icon-box" style="background: var(--gob-verde, #1e5b4f);">
+                        <mat-icon>security</mat-icon>
+                    </div>
+                    <h3 class="text-noto-sans-bold">Seguridad 2FA</h3>
+                </div>
+            </div>
+            <div class="premium-form-section">
+                <p class="text-muted mb-3" >Refuerza tu cuenta habilitando la autenticación de doble factor vía correo electrónico.</p>
+                
+                <div class="d-flex align-items-center justify-content-between">
+                    <mat-slide-toggle [(ngModel)]="config2FAEnabled" [disabled]="isSaving2FA" color="primary">
+                        <span class="text-noto-sans-bold">Estado del 2FA</span>
+                    </mat-slide-toggle>
+                    
+                    <button type="button" class="btn-action-primary" (click)="guardarConfiguracion2FA()" [disabled]="isSaving2FA">
+                        <mat-icon *ngIf="!isSaving2FA">verified_user</mat-icon>
+                        <mat-spinner *ngIf="isSaving2FA" diameter="20"></mat-spinner>
+                        <span *ngIf="!isSaving2FA">Actualizar</span>
+                    </button>
+                </div>
+            </div>
+        </mat-card>
+
+        <!-- Tarjeta de Cambio de Contraseña -->
+        <mat-card class="premium-card">
+            <div class="premium-card-header">
+                <div class="premium-card-title">
+                    <div class="premium-icon-box" style="background: #a57f2c;">
+                        <mat-icon>lock_reset</mat-icon>
+                    </div>
+                    <h3 class="text-noto-sans-bold">Credenciales</h3>
+                </div>
+            </div>
+            <div class="premium-form-section">
+                <form [formGroup]="passwordForm">
+                    <mat-form-field appearance="fill" class="premium-field mb-3" >
+                        <mat-label>Contraseña Actual</mat-label>
+                        <input matInput [type]="showCurrentPassword ? 'text' : 'password'" formControlName="cPasswordActual">
+                        <mat-icon matPrefix>lock</mat-icon>
+                        <button mat-icon-button matSuffix (click)="showCurrentPassword = !showCurrentPassword" type="button">
+                            <mat-icon>{{ showCurrentPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        </button>
+                    </mat-form-field>
+
+                    <div class="premium-form-grid" style="grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+                        <mat-form-field appearance="fill" class="premium-field">
+                            <mat-label>Nueva</mat-label>
+                            <input matInput [type]="showNewPassword ? 'text' : 'password'" formControlName="cPasswordNuevo">
+                            <mat-icon matPrefix>vpn_key</mat-icon>
+                        </mat-form-field>
+
+                        <mat-form-field appearance="fill" class="premium-field">
+                            <mat-label>Confirmar</mat-label>
+                            <input matInput [type]="showConfirmPassword ? 'text' : 'password'" formControlName="cPasswordConfirmacion">
+                            <mat-icon matPrefix>check_circle</mat-icon>
+                        </mat-form-field>
+                    </div>
+
+                    <button type="button" class="btn-action-primary w-100 justify-content-center" (click)="EditarPassword()" [disabled]="isLoading || passwordForm.invalid">
+                        <mat-icon *ngIf="!isLoading">key</mat-icon>
+                        <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+                        <span *ngIf="!isLoading">Cambiar Contraseña Ahora</span>
+                    </button>
+                </form>
+            </div>
+        </mat-card>
+    </div>
+</div>

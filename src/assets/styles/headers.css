@@ -1,0 +1,612 @@
+/**
+ * ============================================================================
+ * HEADERS GLOBALES - SISTEMA DE DISEÑO REDMAÍZ
+ * Todos los encabezados de página/módulo son 100% consistentes y homogéneos:
+ * - Cintillo curvo institucional en Granate Pantone 7421 C (#611323)
+ * - Título en Noto Sans Bold blanco
+ * - Separador tenue y subtítulo explicativo
+ * - Acciones integradas en pastilla (ej. "Volver al inicio", "+ Nueva comunidad")
+ * ============================================================================
+ */
+
+/* ===== PAGE HEADER - Principal REDMAÍZ (Mesa de trabajo 39) ===== */
+.page-header,
+.premium-header {
+  background: #611323 url('/assets/images/header-banner.png') no-repeat center center !important;
+  background-size: cover !important;
+  padding: 0.8rem 1.5rem !important;
+  margin: 0 0 1rem 0 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 14px rgba(97, 19, 35, 0.22) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 1rem !important;
+}
+
+.page-header::before,
+.premium-header::before {
+  display: none !important;
+}
+
+.page-header h1,
+.page-header h2,
+.premium-title,
+.header-title {
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 1.25rem !important;
+  font-weight: 700 !important;
+  color: #ffffff !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  letter-spacing: 0.2px !important;
+  line-height: 1.3 !important;
+}
+
+.page-header .subtitle,
+.premium-subtitle,
+.header-subtitle {
+  font-family: 'NotoSans-Regular', sans-serif !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+  font-size: 0.8125rem !important;
+  margin: 0 !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+}
+
+/* Agrupación horizontal de Título, Separador y Subtítulo en cabeceras institucionales */
+.header-text-group {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.title-separator {
+  color: #e6d194 !important;
+  margin: 0 4px !important;
+  font-size: 1.25rem !important;
+  font-weight: 300 !important;
+  line-height: 1 !important;
+  display: inline-block !important;
+}
+
+/* Ícono de cultivo en títulos */
+.cultivo-icon-title {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+  opacity: 0.95;
+}
+
+.page-header.compact .cultivo-icon-title {
+  width: 24px;
+  height: 24px;
+}
+
+.page-header .subtitle {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  margin: 0;
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+/* ===== PAGE HEADER - Compacto ===== */
+.page-header.compact {
+  padding: 0.875rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.page-header.compact h1,
+.page-header.compact h2 {
+  font-size: 18px;
+  margin-bottom: 0;
+}
+
+.page-header.compact .subtitle {
+  font-size: 13px;
+}
+
+/* ===== HEADER CONTENT - Layout Flex ===== */
+.page-header .header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.page-header .header-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-header .header-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.page-header .header-actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ===== SECTION HEADER - Secciones de Formulario ===== */
+.section-header {
+  background: linear-gradient(90deg, #558B2F 0%, #689F38 100%);
+  padding: 0.75rem 1.125rem;
+  margin: 0 0 1rem 0;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 3px solid #1B5E20;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.section-header .section-icon {
+  color: white;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.section-header mat-card-title {
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  padding: 0;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+/* ===== SECTION HEADER ALT - Secciones con texto negro e icono derecha ===== */
+.section-header-alt {
+  background: linear-gradient(90deg, #558B2F 0%, #689F38 100%);
+  padding: 14px 26px 0 !important;
+  margin: 0 0 1rem 0;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 3px solid #1B5E20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 50px;
+}
+
+.section-header-alt mat-card-title {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  padding: 0;
+  letter-spacing: 0.2px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  line-height: 1.4;
+}
+
+.section-icon-right {
+  color: #C8E6C9;
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  transition: transform 0.3s ease;
+  flex-shrink: 0;
+}
+
+.section-header-alt:hover .section-icon-right {
+  transform: scale(1.1);
+}
+
+/* ===== STEP BADGE - Numeración de secciones de formulario ===== */
+.section-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(203, 178, 145, 0.22);
+  color: #CBB291;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+  margin-right: 10px;
+  border: 1.5px solid rgba(203, 178, 145, 0.55);
+}
+
+/* ===== MODULE HEADER - Separadores de Módulos ===== */
+.module-header {
+  background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 2px 8px rgba(27, 94, 32, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-left: 4px solid #CBB291;
+}
+
+.module-header mat-icon {
+  color: #CBB291;
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.module-header h3 {
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+  letter-spacing: 0.3px;
+}
+
+.module-header .badge {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ===== BREADCRUMB HEADER - Con navegación ===== */
+.breadcrumb-header {
+  background: white;
+  padding: 1rem 1.5rem;
+  border-bottom: 2px solid #2E7D32;
+  margin: 0 0 1.5rem 0;
+  border-radius: 8px 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.breadcrumb-header .breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.breadcrumb-header .breadcrumb-item {
+  color: #666;
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.breadcrumb-header .breadcrumb-item:hover {
+  color: #2E7D32;
+}
+
+.breadcrumb-header .breadcrumb-separator {
+  color: #ccc;
+  margin: 0 0.25rem;
+}
+
+.breadcrumb-header .breadcrumb-current {
+  color: #2E7D32;
+  font-weight: 600;
+}
+
+.breadcrumb-header .actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .page-header {
+    padding: 1.25rem 1.5rem;
+    margin: 0 0 1.5rem 0;
+  }
+
+  .page-header h1,
+  .page-header h2 {
+    font-size: 20px;
+  }
+
+  .page-header .subtitle {
+    font-size: 13px;
+  }
+
+  .page-header::before {
+    width: 180px;
+    height: 180px;
+  }
+
+  .section-header {
+    padding: 0.75rem 1rem;
+    margin: 0 0 1rem 0;
+  }
+
+  .section-header mat-card-title {
+    font-size: 15px;
+  }
+
+  .section-header .section-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+
+  .module-header {
+    padding: 0.875rem 1.25rem;
+  }
+
+  .module-header h3 {
+    font-size: 16px;
+  }
+
+  .module-header mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .breadcrumb-header {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.875rem 1rem;
+  }
+
+  .breadcrumb-header .actions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .page-header {
+    padding: 1rem 1rem;
+    margin: 0 0 1.25rem 0;
+  }
+
+  .page-header h1,
+  .page-header h2 {
+    font-size: 18px;
+  }
+
+  .page-header .subtitle {
+    font-size: 12px;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .section-header mat-card-title {
+    font-size: 14px;
+  }
+
+  .module-header {
+    padding: 0.75rem 1rem;
+    flex-wrap: wrap;
+  }
+
+  .module-header h3 {
+    font-size: 15px;
+    width: 100%;
+  }
+
+  .module-header .badge {
+    margin-left: auto;
+  }
+}
+
+/* ===== VARIANTES DE COLOR ===== */
+.page-header.verde {
+  background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
+}
+
+.page-header.dorado {
+  background: linear-gradient(135deg, #CBB291 0%, #D7CCC8 100%);
+}
+
+.module-header.verde {
+  background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
+  border-left-color: #CBB291;
+}
+
+.module-header.dorado {
+  background: linear-gradient(135deg, #CBB291 0%, #D7CCC8 100%);
+  border-left-color: #2E7D32;
+}
+
+/* ===== ESTADOS ESPECIALES ===== */
+.page-header.with-icon {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-align: left;
+}
+
+.page-header.with-icon mat-icon {
+  font-size: 48px;
+  width: 48px;
+  height: 48px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.page-header.with-icon .header-content {
+  flex: 1;
+}
+
+@media (max-width: 576px) {
+  .page-header.with-icon mat-icon {
+    font-size: 36px;
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ============================================================================
+   DIALOG / MODAL HEADERS - ESTÁNDAR GLOBAL REDMAÍZ
+   USO: Aplicado automáticamente a todos los diálogos Angular Material (<h2 mat-dialog-title>)
+        y clases .dialog-header / .premium-dialog-title.
+   VISUAL: 
+   - Fondo: Degradado Granate Pantone 7421 C (#611323) a Tinto (#7a182d).
+   - Tipografía: Noto Sans Bold en blanco puro (#ffffff).
+   - Ícono del título: Dorado institucional (#edd899) para jerarquía visual.
+   - Botón de cierre: Cruz blanca translúcida con transición hover a opacidad 100%.
+   ============================================================================ */
+.mat-mdc-dialog-container [mat-dialog-title],
+h2[mat-dialog-title],
+.dialog-header,
+.premium-dialog-title,
+.premium-dialog-header {
+  background: linear-gradient(135deg, #611323 0%, #7a182d 100%) !important;
+  color: #ffffff !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 1.05rem !important;
+  font-weight: 700 !important;
+  padding: 14px 20px !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  border-top-left-radius: 8px !important;
+  border-top-right-radius: 8px !important;
+  box-shadow: 0 2px 6px rgba(97, 19, 35, 0.25) !important;
+}
+
+.mat-mdc-dialog-container [mat-dialog-title] mat-icon,
+h2[mat-dialog-title] mat-icon,
+.premium-dialog-title mat-icon,
+.premium-dialog-header mat-icon {
+  font-size: 22px !important;
+  width: 22px !important;
+  height: 22px !important;
+  color: #edd899 !important; /* Dorado institucional para icono del modal */
+  margin-right: 8px;
+}
+
+.mat-mdc-dialog-container [mat-dialog-title] button[mat-dialog-close],
+h2[mat-dialog-title] button[mat-dialog-close],
+.premium-dialog-header button[mat-dialog-close] {
+  color: #ffffff !important;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.mat-mdc-dialog-container [mat-dialog-title] button[mat-dialog-close]:hover,
+h2[mat-dialog-title] button[mat-dialog-close]:hover,
+.premium-dialog-header button[mat-dialog-close]:hover {
+  opacity: 1;
+}
+
+/* ============================================================================
+   FORM SECTION HEADERS - Tarjetas y Secciones de Formulario (REDMAÍZ)
+   USO: Para encabezados de bloques numerados en formularios largos (ej. Registro
+        Comunidad secciones 1 a 8, Productor secciones 1 a 5).
+   VISUAL: Cintillo superior en degradado Granate (#611323 a #7a182d), texto en
+           mayúsculas Noto Sans Bold blanco con ícono en Dorado (#edd899).
+   ============================================================================ */
+.section-card-header,
+.form-section-header,
+.card-header-granate,
+mat-card .card-header-granate {
+  background: linear-gradient(135deg, #611323 0%, #7a182d 100%) !important;
+  color: #ffffff !important;
+  padding: 12px 18px !important;
+  border-top-left-radius: 12px !important;
+  border-top-right-radius: 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.section-card-header h4,
+.form-section-header h4,
+.card-header-granate h4 {
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.9375rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  color: #ffffff !important;
+  margin: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.section-card-header mat-icon,
+.form-section-header mat-icon,
+.card-header-granate mat-icon {
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  color: #edd899 !important; /* Dorado institucional para acento */
+}
+
+/* ============================================================================
+   HEADER BADGES & CHIPS - Badges institucionales en fondo blanco
+   ============================================================================ */
+.header-badge-white-guinda {
+  background-color: #ffffff !important;
+  color: #611323 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border-radius: 20px !important;
+  padding: 4px 12px !important;
+  white-space: nowrap !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+}
+
+.header-badge-white-green {
+  background-color: #ffffff !important;
+  color: #1e5b4f !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border-radius: 20px !important;
+  padding: 4px 12px !important;
+  white-space: nowrap !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
+}
+
+.header-text-group {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+.title-separator {
+  color: #e6d194 !important;
+  margin: 0 4px !important;
+  font-size: 1.25rem !important;
+  font-weight: 300 !important;
+  line-height: 1 !important;
+  display: inline-block !important;
+}

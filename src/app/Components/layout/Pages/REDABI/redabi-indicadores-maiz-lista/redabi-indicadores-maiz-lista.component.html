@@ -1,0 +1,164 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">
+        <mat-icon>eco</mat-icon>
+        Indicadores Maíz
+      </h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Módulos de innovación por ciclo agrícola · <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions d-flex align-items-center gap-2">
+      <button type="button" class="btn-im-refresh" (click)="cargarModulos()" [disabled]="cargando">
+        <mat-icon>refresh</mat-icon>
+        <span>Actualizar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid im-lista-wrapper">
+  <!-- Contadores (#139) -->
+  <div class="im-kpis">
+    <div class="im-kpi-card">
+      <span class="im-kpi-label">Módulos</span>
+      <strong class="im-kpi-val">{{ totalModulos }}</strong>
+    </div>
+    <div class="im-kpi-card kpi-gris">
+      <span class="im-kpi-label">Sin iniciar</span>
+      <strong class="im-kpi-val">{{ totalSinIniciar }}</strong>
+    </div>
+    <div class="im-kpi-card kpi-aviso">
+      <span class="im-kpi-label">En captura</span>
+      <strong class="im-kpi-val">{{ totalEnCaptura }}</strong>
+    </div>
+    <div class="im-kpi-card kpi-ok">
+      <span class="im-kpi-label">Finalizados</span>
+      <strong class="im-kpi-val">{{ totalFinalizados }}</strong>
+    </div>
+  </div>
+
+  <!-- Filtros y tabla -->
+  <mat-card class="premium-card im-card">
+    <div class="im-filtros">
+      <mat-form-field appearance="outline" class="im-filtro-field">
+        <mat-label>Ciclo agrícola</mat-label>
+        <mat-select [(ngModel)]="filtroCiclo" (selectionChange)="onCicloChange()">
+          <mat-option *ngFor="let c of ciclos; trackBy: trackByCiclo" [value]="c.iCveCiclo">
+            {{ c.cNombre }} {{ c.bVigente ? '(Vigente)' : '(Consulta)' }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="im-filtro-field" *ngIf="entidadesDisponibles.length > 1">
+        <mat-label>Estado</mat-label>
+        <mat-select [(ngModel)]="filtroEntidad" (selectionChange)="aplicarFiltros()">
+          <mat-option [value]="null">Todos</mat-option>
+          <mat-option *ngFor="let e of entidadesDisponibles; trackBy: trackById" [value]="e.id">{{ e.nombre }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="im-filtro-field" *ngIf="tecnicosDisponibles.length > 1">
+        <mat-label>Técnico</mat-label>
+        <mat-select [(ngModel)]="filtroTecnico" (selectionChange)="aplicarFiltros()">
+          <mat-option [value]="null">Todos</mat-option>
+          <mat-option *ngFor="let t of tecnicosDisponibles; trackBy: trackById" [value]="t.id">{{ t.nombre }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="im-filtro-field" *ngIf="comunidadesDisponibles.length > 0">
+        <mat-label>Comunidad</mat-label>
+        <mat-select [(ngModel)]="filtroComunidad" (selectionChange)="aplicarFiltros()">
+          <mat-option [value]="null">Todas</mat-option>
+          <mat-option *ngFor="let com of comunidadesDisponibles; trackBy: trackById" [value]="com.id">{{ com.nombre }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="im-filtro-field">
+        <mat-label>Estado del instrumento</mat-label>
+        <mat-select [(ngModel)]="filtroEstado" (selectionChange)="aplicarFiltros()">
+          <mat-option value="TODOS">Todos</mat-option>
+          <mat-option value="SIN_INICIAR">Sin iniciar</mat-option>
+          <mat-option value="EN_CAPTURA">En captura</mat-option>
+          <mat-option value="FINALIZADO">Finalizado</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="im-filtro-field im-filtro-busq">
+        <mat-label>Buscar predio o clave MAIC</mat-label>
+        <input matInput [(ngModel)]="busqueda" (ngModelChange)="aplicarFiltros()" placeholder="Ej. MAIC-07-0001">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </div>
+
+    <mat-progress-bar mode="indeterminate" *ngIf="cargando"></mat-progress-bar>
+
+    <div class="im-tabla-wrap">
+      <table mat-table [dataSource]="dataSource" class="w-100 im-tabla">
+        <ng-container matColumnDef="cNombreComunidad">
+          <th mat-header-cell *matHeaderCellDef>Comunidad</th>
+          <td mat-cell data-label="Comunidad" *matCellDef="let m">
+            <div class="fw-semibold text-dark">{{ m.cNombreComunidad }}</div>
+            <small class="text-muted" *ngIf="entidadesDisponibles.length > 1">{{ m.cEntidad }} · {{ m.cTecnico }}</small>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cNombrePredio">
+          <th mat-header-cell *matHeaderCellDef>Módulo / Predio</th>
+          <td mat-cell data-label="Módulo / Predio" *matCellDef="let m">{{ m.cNombrePredio }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="cClaveMAIC">
+          <th mat-header-cell *matHeaderCellDef>Clave MAIC</th>
+          <td mat-cell data-label="Clave MAIC" *matCellDef="let m"><code>{{ m.cClaveMAIC }}</code></td>
+        </ng-container>
+
+        <ng-container matColumnDef="cMunicipio">
+          <th mat-header-cell *matHeaderCellDef>Municipio</th>
+          <td mat-cell data-label="Municipio" *matCellDef="let m">{{ m.cMunicipio }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="dSuperficie">
+          <th mat-header-cell *matHeaderCellDef class="text-end">Superficie</th>
+          <td mat-cell data-label="Superficie" *matCellDef="let m" class="text-end">{{ m.dSuperficie | number:'1.2-2' }} ha</td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>Estado</th>
+          <td mat-cell data-label="Estado" *matCellDef="let m">
+            <span class="im-chip" [ngClass]="obtenerClaseEstado(m)">{{ obtenerEtiquetaEstado(m) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="avance">
+          <th mat-header-cell *matHeaderCellDef>Avance</th>
+          <td mat-cell data-label="Avance" *matCellDef="let m">{{ m.iSeccionesCompletas }} de 6 secciones</td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="text-end">Acción</th>
+          <td mat-cell data-label="" *matCellDef="let m" class="text-end">
+            <button type="button" class="im-btn-row" [class.im-btn-ver]="obtenerTextoBoton(m) === 'Ver'" (click)="abrirInstrumento(m)">
+              <mat-icon>{{ obtenerIconoBoton(m) }}</mat-icon>
+              <span>{{ obtenerTextoBoton(m) }}</span>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell text-center py-4 text-muted" [attr.colspan]="displayedColumns.length">
+            {{ cargando ? 'Cargando módulos...' : 'No se encontraron módulos con los filtros seleccionados.' }}
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+  </mat-card>
+</div>

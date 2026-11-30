@@ -1,0 +1,329 @@
+<div class="container-fluid py-4 page-bg-gradient" >
+  <div class="row justify-content-center">
+    <div class="col-lg-10 col-md-12">
+      <mat-card class="shadow-lg border-0 card-glass-morphism" >
+        
+        <!-- Encabezado de la página con estética premium -->
+        <div class="card-header text-white text-center py-4 card-header-vino-gradiente" >
+          <h2 class="mb-0 font-weight-bold tracking-wide text-24 text-uppercase" >
+            <mat-icon class="mr-2 align-middle text-dorado-claro" >person_add</mat-icon> Registro de Productor REDABI
+          </h2>
+          <p class="mb-0 text-white-50 mt-1">Expediente Digital del Componente Milpero</p>
+        </div>
+
+        <mat-card-content class="p-4">
+          <mat-stepper #stepper linear class="bg-transparent">
+            
+            <!-- PASO 1: Identificación y Datos Personales -->
+            <mat-step [stepControl]="formIdentificacion">
+              <ng-template matStepLabel>Identificación</ng-template>
+              <form [formGroup]="formIdentificacion" class="mt-3">
+                <div class="row">
+                  <!-- CURP -->
+                  <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>CURP</mat-label>
+                      <input matInput formControlName="cCURP" placeholder="18 caracteres" maxlength="18" class="text-uppercase">
+                      <mat-icon matSuffix color="primary">assignment_ind</mat-icon>
+                      <mat-error *ngIf="formIdentificacion.get('cCURP')?.hasError('required')">CURP obligatoria</mat-error>
+                      <mat-error *ngIf="formIdentificacion.get('cCURP')?.hasError('pattern')">Formato de CURP inválido</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Genero (Auto-calculado) -->
+                  <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Género (Calculado desde CURP)</mat-label>
+                      <input class="text-vino font-weight-bold" matInput [value]="generoCalculado" disabled >
+                      <mat-icon matSuffix [style.color]="generoCalculado === 'Hombre' ? '#0d6efd' : (generoCalculado === 'Mujer' ? '#e83e8c' : '#6c757d')">
+                        {{ generoCalculado === 'Hombre' ? 'man' : (generoCalculado === 'Mujer' ? 'woman' : 'wc') }}
+                      </mat-icon>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <!-- Nombre -->
+                  <div class="col-md-4 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Nombre(s)</mat-label>
+                      <input matInput formControlName="cNombre" placeholder="Nombre(s)">
+                      <mat-error *ngIf="formIdentificacion.get('cNombre')?.invalid">Requerido</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Primer Apellido -->
+                  <div class="col-md-4 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Primer Apellido</mat-label>
+                      <input matInput formControlName="cPrimerApellido" placeholder="Primer Apellido">
+                      <mat-error *ngIf="formIdentificacion.get('cPrimerApellido')?.invalid">Requerido</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Segundo Apellido -->
+                  <div class="col-md-4 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Segundo Apellido</mat-label>
+                      <input matInput formControlName="cSegundoApellido" placeholder="Segundo Apellido (Opcional)">
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="row align-items-center">
+                
+
+                  <!-- Fecha de Ingreso -->
+                  <div class="col-md-6 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Fecha de Ingreso al Programa</mat-label>
+                      <input matInput [matDatepicker]="picker" formControlName="dFechaIngreso">
+                      <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                      <mat-datepicker #picker></mat-datepicker>
+                      <mat-error *ngIf="formIdentificacion.get('dFechaIngreso')?.invalid">Ingrese una fecha válida</mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Identidad Cultural -->
+                <h4 class="mb-3 text-secondary font-weight-bold"><mat-icon class="align-middle">public</mat-icon> Identidad Cultural</h4>
+                <div class="row">
+                  <!-- Pueblo Indígena Toggle -->
+                  <div class="col-md-6 mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                      <mat-slide-toggle formControlName="bPuebloIndigena" color="primary">¿Pertenece a un Pueblo Indígena o Afromexicano?</mat-slide-toggle>
+                    </div>
+                    <mat-form-field appearance="outline" class="w-100" *ngIf="formIdentificacion.value.bPuebloIndigena">
+                      <mat-label>Pueblo Indígena</mat-label>
+                      <mat-select formControlName="iCvePuebloIndigena">
+                        <mat-option *ngFor="let pueblo of listaPueblos" [value]="pueblo.iCveGrupoIndigena">
+                          {{pueblo.cDescGrupoIndigena}}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Habla Lengua Toggle -->
+                  <div class="col-md-6 mb-3">
+                    <div class="d-flex align-items-center mb-2">
+                      <mat-slide-toggle formControlName="bHablaLengua" color="primary">¿Habla alguna Lengua Indígena?</mat-slide-toggle>
+                    </div>
+                    <mat-form-field appearance="outline" class="w-100" *ngIf="formIdentificacion.value.bHablaLengua">
+                      <mat-label>Lengua Indígena</mat-label>
+                      <mat-select formControlName="iCveLenguaIndigena">
+                        <mat-option *ngFor="let len of listaLenguas" [value]="len.iCveLenguaIndigena">
+                          {{len.cDescLenguaIndigena}}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-end mt-4">
+                  <button class="btn-stepper-nav" mat-raised-button color="primary" matStepperNext >Siguiente <mat-icon>navigate_next</mat-icon></button>
+                </div>
+              </form>
+            </mat-step>
+
+            <!-- PASO 2: Domicilio y Contacto -->
+            <mat-step [stepControl]="formDomicilio">
+              <ng-template matStepLabel>Domicilio y Contacto</ng-template>
+              <form [formGroup]="formDomicilio" class="mt-3">
+                <div class="row">
+                  <!-- Entidad Federativa -->
+                  <div class="col-md-4 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Entidad Federativa</mat-label>
+                      <mat-select formControlName="iCveEntidadFederativa">
+                        <mat-option *ngFor="let ent of listaEntidades" [value]="ent.iCveEntidadFederativa">
+                          {{ent.cDescEntidadFederativa}}
+                        </mat-option>
+                      </mat-select>
+                      <mat-error *ngIf="formDomicilio.get('iCveEntidadFederativa')?.invalid">Requerido</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Municipio -->
+                  <div class="col-md-4 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Municipio</mat-label>
+                      <mat-select formControlName="iCveMunicipio">
+                        <mat-option *ngFor="let mun of listaMunicipios" [value]="mun.iCveMunicipio">
+                          {{mun.cDescMunicipio}}
+                        </mat-option>
+                      </mat-select>
+                      <mat-error *ngIf="formDomicilio.get('iCveMunicipio')?.invalid">Requerido</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Localidad -->
+                  <div class="col-md-4 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Localidad</mat-label>
+                      <input matInput formControlName="cLocalidad" placeholder="Ej. El Salto">
+                      <mat-error *ngIf="formDomicilio.get('cLocalidad')?.invalid">Requerido</mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <!-- Clave GEO -->
+                  <div class="col-md-4 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Clave GEO (Autogenerada)</mat-label>
+                      <input class="font-weight-bold font-monospace" matInput formControlName="cClaveGeo" >
+                      <mat-icon matSuffix>pin</mat-icon>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Teléfono Móvil -->
+                  <div class="col-md-4 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Teléfono Móvil (10 dígitos)</mat-label>
+                      <input matInput formControlName="cTelefonoMovil" placeholder="Ej: 5512345678" maxlength="10">
+                      <mat-icon matSuffix>phone_iphone</mat-icon>
+                      <mat-error *ngIf="formDomicilio.get('cTelefonoMovil')?.invalid">Ingrese un número celular válido</mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Correo Electrónico -->
+                  <div class="col-md-4 mb-3">
+                    <mat-form-field appearance="outline" class="w-100">
+                      <mat-label>Correo Electrónico</mat-label>
+                      <input matInput formControlName="cEmail" placeholder="correo@ejemplo.com">
+                      <mat-icon matSuffix>alternate_email</mat-icon>
+                      <mat-error *ngIf="formDomicilio.get('cEmail')?.invalid">Formato de correo no válido</mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                  <button mat-button matStepperPrevious class="rounded"><mat-icon>navigate_before</mat-icon> Atrás</button>
+                  <button class="btn-stepper-nav" mat-raised-button color="primary" matStepperNext >Siguiente <mat-icon>navigate_next</mat-icon></button>
+                </div>
+              </form>
+            </mat-step>
+
+            <!-- PASO 3: Parcelas (Obligatorias) -->
+            <mat-step>
+              <ng-template matStepLabel>Parcelas</ng-template>
+              <div class="mt-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h4 class="mb-0 text-secondary font-weight-bold">Listado de Parcelas Registradas</h4>
+                  <button mat-mini-fab color="primary" (click)="agregarParcela({ cNombrePredio: 'Parcela Nueva', dSuperficie: 1.5, iCveSistemaCultivo: 1 })" matTooltip="Añadir Parcela">
+                    <mat-icon>add</mat-icon>
+                  </button>
+                </div>
+
+                <div *ngIf="listaParcelas.length === 0" class="alert alert-info text-center py-4 my-3 banner-alerta-info-soft" >
+                  <mat-icon class="mb-2 text-primary icon-40">landscape</mat-icon>
+                  <p class="mb-0 font-weight-bold text-dark">No has registrado ninguna parcela aún.</p>
+                  <p class="mb-0 text-muted font-size-sm">Es obligatorio contar con al menos una parcela para registrar al Productor.</p>
+                </div>
+
+                <div class="row" *ngIf="listaParcelas.length > 0">
+                  <div class="col-md-6 mb-3" *ngFor="let parc of listaParcelas; let idx = index">
+                    <mat-card class="border rounded-card">
+                      <mat-card-header class="d-flex justify-content-between align-items-center w-100">
+                        <mat-card-title class="text-16 font-weight-bold text-vino">
+                          <mat-icon class="align-middle mr-1 text-success">eco</mat-icon> {{parc.cNombrePredio}}
+                        </mat-card-title>
+                        <button mat-icon-button color="warn" (click)="eliminarParcela(idx)">
+                          <mat-icon>delete</mat-icon>
+                        </button>
+                      </mat-card-header>
+                      <mat-card-content class="pt-2">
+                        <p class="mb-1"><strong>Superficie:</strong> {{parc.dSuperficie}} ha</p>
+                        <p class="mb-0"><strong>Sistema:</strong> {{parc.iCveSistemaCultivo === 1 ? 'Sistema Milpa' : 'Otro'}}</p>
+                      </mat-card-content>
+                    </mat-card>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                  <button mat-button matStepperPrevious class="rounded"><mat-icon>navigate_before</mat-icon> Atrás</button>
+                  <button class="btn-stepper-nav" mat-raised-button color="primary" matStepperNext [disabled]="listaParcelas.length === 0" >Siguiente <mat-icon>navigate_next</mat-icon></button>
+                </div>
+              </div>
+            </mat-step>
+
+            <!-- PASO 4: Resumen Colectivo / Resumen de Cultivo -->
+            <mat-step>
+              <ng-template matStepLabel>Resumen de Cultivo</ng-template>
+              <div class="mt-3">
+                <h4 class="mb-3 text-secondary font-weight-bold">Resumen de Datos Generados</h4>
+                
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <div class="p-3 border rounded text-center surface-box-verde-soft" >
+                      <mat-icon class="text-32 icon-32" color="primary" >dashboard</mat-icon>
+                      <h5 class="mt-2 text-muted mb-0">Superficie Total Acumulada</h5>
+                      <h2 class="font-weight-bold text-success mt-1 mb-0">{{obtenerResumenCultivo().superficieTotal}} Hectáreas</h2>
+                    </div>
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <div class="p-3 border rounded text-center bg-blue-soft" >
+                      <mat-icon class="text-32 icon-32" color="accent" >park</mat-icon>
+                      <h5 class="mt-2 text-muted mb-0">Sistema de Cultivo Predominante</h5>
+                      <h2 class="font-weight-bold text-primary mt-1 mb-0">{{obtenerResumenCultivo().sistemaPredominante}}</h2>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                  <button mat-button matStepperPrevious class="rounded"><mat-icon>navigate_before</mat-icon> Atrás</button>
+                  <button class="btn-stepper-nav" mat-raised-button color="primary" matStepperNext >Siguiente <mat-icon>navigate_next</mat-icon></button>
+                </div>
+              </div>
+            </mat-step>
+
+            <!-- PASO 5: Pertenencia a Programas -->
+            <mat-step [stepControl]="formProgramas">
+              <ng-template matStepLabel>Programas</ng-template>
+              <form [formGroup]="formProgramas" class="mt-3">
+                <h4 class="mb-3 text-secondary font-weight-bold">Programas en los que Participa</h4>
+
+                <div class="row flex-column pl-3">
+                  <mat-checkbox formControlName="bFertilizantes" class="mb-3" color="primary">
+                    Fertilizantes para el Bienestar
+                  </mat-checkbox>
+                  <mat-checkbox formControlName="bProduccion" class="mb-3" color="primary">
+                    Producción para el Bienestar
+                  </mat-checkbox>
+                  <mat-checkbox formControlName="bEstatal" class="mb-3" color="primary">
+                    Programa Estatal de Apoyos
+                  </mat-checkbox>
+                  <mat-checkbox formControlName="bCredito" class="mb-3" color="primary">
+                    Crédito Cosechando Soberanía
+                  </mat-checkbox>
+                  <mat-checkbox formControlName="bSemilla" class="mb-3" color="primary">
+                    Semilla Certificada
+                  </mat-checkbox>
+                  <mat-checkbox formControlName="bOtros" class="mb-3" color="primary">
+                    Otros
+                  </mat-checkbox>
+                  <mat-form-field *ngIf="formProgramas.get('bOtros')?.value" appearance="outline" class="w-100 ml-4 max-w-400" >
+                    <mat-label>Especifique otro programa</mat-label>
+                    <input matInput formControlName="cDescripcionOtro">
+                  </mat-form-field>
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                  <button mat-button matStepperPrevious class="rounded"><mat-icon>navigate_before</mat-icon> Atrás</button>
+                  <button class="btn-stepper-submit" mat-raised-button color="success" (click)="guardarProductor()" [disabled]="cargando" >
+                    <mat-spinner diameter="20" *ngIf="cargando" class="mr-2 d-inline-block"></mat-spinner>
+                    <mat-icon *ngIf="!cargando">check_circle</mat-icon> Finalizar Registro
+                  </button>
+                </div>
+              </form>
+            </mat-step>
+
+          </mat-stepper>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
+

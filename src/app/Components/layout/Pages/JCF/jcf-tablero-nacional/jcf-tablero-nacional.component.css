@@ -1,0 +1,223 @@
+/* Específico del tablero nacional. Lo compartido vive en assets/styles/jcf.css */
+
+.tablero-cuerpo {
+  margin-top: var(--space-4);
+}
+
+.filtros-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.filtros-grid {
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+}
+
+.filtros-acciones {
+  display: flex;
+  align-items: end;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.filtros-ayuda {
+  font-size: var(--text-sm);
+}
+
+.tablero-duo {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.grafica-bloque,
+.motivos-bloque,
+.perfil-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Barras del flujo de bajas */
+.barras {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5);
+  height: 200px;
+}
+
+.barra-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  height: 100%;
+}
+
+.barra-valor {
+  font-family: var(--font-family-primary);
+  font-size: 1rem;
+  font-weight: var(--font-bold);
+  color: var(--color-gray-800);
+}
+
+.barra-valor--critico,
+.barra-etiqueta--critico {
+  color: var(--color-primary-600);
+}
+
+.barra-vertical {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 6px 6px 0 0;
+  background: var(--color-success);
+}
+
+.barra-vertical--critico {
+  background: var(--color-primary-600);
+}
+
+.barra-etiqueta {
+  font-family: var(--font-family-primary);
+  font-size: 0.625rem;
+  font-weight: var(--font-bold);
+  line-height: 1.3;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--color-gray-600);
+}
+
+/* Sexo y edad: dos barras por grupo, sobre la misma escala */
+.sexo-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.sexo-totales {
+  display: flex;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.sexo-total {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: 0.9375rem;
+  color: var(--color-gray-600);
+}
+
+.sexo-total b {
+  font-family: var(--font-family-primary);
+  font-size: 1.375rem;
+  color: var(--color-gray-800);
+}
+
+.sexo-total small {
+  font-size: var(--text-sm);
+}
+
+.sexo-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  align-self: center;
+}
+
+.sexo-punto--h,
+.edad-barra--h {
+  background: var(--color-info-dark);
+}
+
+.sexo-punto--m,
+.edad-barra--m {
+  background: var(--color-primary-600);
+}
+
+.edad-par {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-height: 0;
+}
+
+.edad-barra {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.edad-valor {
+  font-family: var(--font-family-primary);
+  font-size: 0.75rem;
+  font-weight: var(--font-bold);
+  color: var(--color-gray-800);
+}
+
+/* El grupo de más de 30 va atenuado y con la etiqueta en alerta: no debería existir */
+.edad-fuera .barra-vertical {
+  opacity: 0.45;
+}
+
+.edad-fuera .barra-etiqueta {
+  color: var(--color-primary-600);
+}
+
+.perfil-base {
+  font-size: var(--text-sm);
+  color: var(--color-gray-600);
+}
+
+/* Motivos de baja */
+.motivos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.motivo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.motivo-fila {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--color-gray-800);
+}
+
+.motivo-fila b {
+  font-family: var(--font-family-primary);
+  font-weight: var(--font-semibold);
+}
+
+.entidad-alerta {
+  color: var(--color-primary-600);
+}
+
+@media (max-width: 1200px) {
+  .tablero-duo {
+    grid-template-columns: 1fr;
+  }
+}

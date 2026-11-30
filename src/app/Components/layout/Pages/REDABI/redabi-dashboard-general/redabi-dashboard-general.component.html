@@ -1,0 +1,456 @@
+<div class="welcome-redabi-dashboard">
+  <!-- Panel Principal: Bienvenida e Identidad -->
+  <div class="welcome-left-panel" style="background-image: url('assets/images/fondoBienvenida.jpg');">
+    <div class="welcome-left-body">
+      <div class="welcome-text-content">
+        <div class="welcome-badge">
+          <mat-icon class="style-icon-inline me-1 icon-15 text-oro" >grain</mat-icon>
+          ESTRATEGIA “EL MAÍZ ES LA RAÍZ” | CONSOLA ESTRATÉGICA
+        </div>
+        
+        <h1 class="welcome-user-title">Bienvenido, {{ nombre || 'Coordinador' }}</h1>
+        
+        <div class="welcome-session-details">
+          <div class="session-detail-item">
+            <span class="detail-label">COBERTURA DE LA SESIÓN</span>
+            <span class="detail-value text-noto-sans-bold">{{ usuario?.cDescEntidadFederativa || 'Nacional — 32 Entidades' }}</span>
+          </div>
+          <div class="session-detail-item">
+            <span class="detail-label">ROL INSTITUCIONAL</span>
+            <span class="detail-value text-noto-sans-bold">{{ usuario?.cDescRol || 'Nivel Central' }}</span>
+          </div>
+        </div>
+        
+        <!-- Acciones Principales -->
+        <div class="welcome-actions-row">
+          <button *ngIf="acceso['Maiztro']" class="action-btn ask-maiztro text-noto-sans-bold" (click)="abrirElMaiztro()" title="Consultar dudas operativas con El Maíztro">
+            <mat-icon>chat_bubble_outline</mat-icon>
+            <span>Pregúntale a El Maíztro</span>
+          </button>
+          <button class="action-btn notices-btn text-noto-sans-bold" (click)="abrirCampana()" title="Ver avisos y alertas vigentes">
+            <mat-icon [matBadge]="cantidadCampana$ | async" matBadgeColor="warn" [matBadgeHidden]="!(cantidadCampana$ | async)">campaign</mat-icon>
+            <span>Avisos y Alertas</span>
+          </button>
+        </div>
+
+        <!-- Tira de Accesos Rápidos Operativos para Nivel Central -->
+        <div class="quick-access-strip mt-3" *ngIf="hayAccesosRapidos">
+          <span class="quick-access-label text-muted xx-small text-noto-sans-bold d-block mb-1">MÓDULOS DE GESTIÓN OPERATIVA:</span>
+          <div class="d-flex flex-wrap gap-2">
+            <a *ngIf="acceso['REDABI_ListaTecnicos']" routerLink="/pages/REDABI_ListaTecnicos" class="quick-chip" title="Padrón y seguimiento de técnicos">
+              <mat-icon>engineering</mat-icon>
+              <span>Técnicos</span>
+            </a>
+            <a *ngIf="acceso['REDABI_ListaComunidades']" routerLink="/pages/REDABI_ListaComunidades" class="quick-chip" title="Directorio de comunidades milperas">
+              <mat-icon>groups</mat-icon>
+              <span>Comunidades</span>
+            </a>
+            <a *ngIf="acceso['REDABI_RastreoDocumental']" routerLink="/pages/REDABI_RastreoDocumental" class="quick-chip" title="Rastreo y validación de actas y expedientes">
+              <mat-icon>find_in_page</mat-icon>
+              <span>Rastreo Doc.</span>
+            </a>
+            <a *ngIf="acceso['Reportes']" routerLink="/pages/Reportes" class="quick-chip" title="Reportes integrales y avance de metas">
+              <mat-icon>assessment</mat-icon>
+              <span>Reportes</span>
+            </a>
+            <a *ngIf="acceso['DescargaFormatos']" routerLink="/pages/DescargaFormatos" class="quick-chip" title="Catálogo de formatos y anexos descargables">
+              <mat-icon>folder_zip</mat-icon>
+              <span>Formatos</span>
+            </a>
+            <a *ngIf="acceso['REDABI_Configuracion']" routerLink="/pages/REDABI_Configuracion" class="quick-chip" title="Configuración de metas y parámetros">
+              <mat-icon>settings_suggest</mat-icon>
+              <span>Configuración</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="maiz-character-wrapper">
+        <img src="assets/images/LogoMascotaBienvenida.png" alt="El Maíz es la Raíz" class="maiz-character-img">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="dashboard-body-container px-3 px-md-4 pb-4">
+
+  <!-- =======================
+       INDICADORES CLAVE (KPIS)
+       ======================= -->
+  <div class="kpi-glass-container animate-premium-slide-up mb-4">
+    <div class="kpi-grid-premium">
+    
+      <!-- Comunidades: Metas vs Gestión -->
+      <div class="kpi-card-modern kpi-card-highlight">
+        <div class="kpi-card-glow"></div>
+        <div class="kpi-card-inner">
+          <div class="kpi-icon-square badge-soft-verde" >
+            <mat-icon>terrain</mat-icon>
+          </div>
+          <div class="kpi-data flex-grow-1">
+            <span class="kpi-label-text">Comunidades activas</span>
+            <div class="d-flex align-items-baseline gap-2">
+              <h3 class="kpi-value-text m-0 text-secondary" >{{ comunidadesGestion | number }}</h3>
+              <span class="badge badge-kpi-success" >
+                {{ porcentajeComunidades }}%
+              </span>
+            </div>
+            <!-- Barra de avance visual -->
+            <div class="progress mt-2 kpi-progress-track" >
+              <div class="progress-bar kpi-progress-bar-verde" [style.width.%]="porcentajeComunidades > 100 ? 100 : porcentajeComunidades"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-1 text-muted xx-small">
+              <span>Meta inicial: <strong>{{ comunidadesIniciales | number }}</strong></span>
+              <span class="text-verde font-weight-bold" >+{{ comunidadesGestion - comunidadesIniciales | number }} s/meta</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Productores: Metas vs Gestión -->
+      <div class="kpi-card-modern kpi-card-highlight">
+        <div class="kpi-card-glow"></div>
+        <div class="kpi-card-inner">
+          <div class="kpi-icon-square badge-soft-vino" >
+            <mat-icon>groups</mat-icon>
+          </div>
+          <div class="kpi-data flex-grow-1">
+            <span class="kpi-label-text">Productores activos</span>
+            <div class="d-flex align-items-baseline gap-2">
+              <h3 class="kpi-value-text m-0 text-primary" >{{ productoresGestion | number }}</h3>
+              <span class="badge badge-kpi-danger" >
+                {{ porcentajeProductores }}%
+              </span>
+            </div>
+            <!-- Barra de avance visual -->
+            <div class="progress mt-2 kpi-progress-track" >
+              <div class="progress-bar kpi-progress-bar-vino" [style.width.%]="porcentajeProductores > 100 ? 100 : porcentajeProductores"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mt-1 text-muted xx-small">
+              <span>Meta inicial: <strong>{{ productoresIniciales | number }}</strong></span>
+              <span>Faltan: <strong>{{ (productoresIniciales - productoresGestion) > 0 ? (productoresIniciales - productoresGestion | number) : 0 }}</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Técnicos con comunidades milperas, con desglose -->
+      <div class="kpi-card-modern">
+        <div class="kpi-card-glow"></div>
+        <div class="kpi-card-inner">
+          <div class="kpi-icon-square badge-soft-ambar" >
+            <mat-icon>engineering</mat-icon>
+          </div>
+          <div class="kpi-data flex-grow-1 overflow-hidden">
+            <span class="kpi-label-text">Técnicos con comunidades milperas</span>
+            <h3 class="kpi-value-text m-0 text-dark">{{ tecnicosActivos }}</h3>
+            <div class="d-flex flex-wrap gap-1 mt-2">
+              <span class="badge bg-light text-dark border d-inline-flex align-items-center gap-1 badge-micro" >
+                <mat-icon class="icon-11 text-blue" inline >male</mat-icon>
+                <span>{{ tecnicosHombres }} H ({{ getPorcentaje(tecnicosHombres, tecnicosActivos) }}%)</span>
+              </span>
+              <span class="badge bg-light text-dark border d-inline-flex align-items-center gap-1 badge-micro" >
+                <mat-icon class="icon-11 text-pink" inline >female</mat-icon>
+                <span>{{ tecnicosMujeres }} M ({{ getPorcentaje(tecnicosMujeres, tecnicosActivos) }}%)</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Productores que hablan una lengua indígena -->
+      <div class="kpi-card-modern">
+        <div class="kpi-card-glow"></div>
+        <div class="kpi-card-inner">
+          <div class="kpi-icon-square badge-soft-oro" >
+            <mat-icon>language</mat-icon>
+          </div>
+          <div class="kpi-data flex-grow-1">
+            <span class="kpi-label-text">Lengua Indígena</span>
+            <h3 class="kpi-value-text m-0 text-mostaza">{{ productoresLenguaIndigena | number }}</h3>
+            <div class="mt-2">
+              <span class="badge bg-light text-muted border xx-small">
+                {{ getPorcentaje(productoresLenguaIndigena, productoresGestion) }}% de los productores
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =======================
+       REPORTES DESCARGABLES
+       ======================= -->
+  <app-reportes-descarga [iCveEntidadFederativa]="entidadDeAlcance()"></app-reportes-descarga>
+
+  <!-- =======================
+       AVANCE DE LA PRIMERA REVISIÓN
+       ======================= -->
+  <section *ngIf="avance.length" class="card border-0 shadow-sm rounded-4 bg-white p-3 p-md-4 mb-4 animate-premium-slide-up" aria-label="Avance de la primera revisión">
+    <h3 class="m-0 text-noto-sans-bold text-dark fs-15">Avance de la primera revisión</h3>
+    <p class="avance-resumen">
+      De <strong>{{ iTotalAvance | number }}</strong> comunidades milperas, <strong>{{ iEnRevision | number }}</strong> están en revisión
+      y <strong>{{ iValidadas | number }}</strong> ya se validaron.
+    </p>
+    <div class="avance-filas">
+      <div *ngFor="let a of avance; trackBy: trackPorEtapa" class="avance-fila">
+        <span class="avance-nombre">{{ a.cNombre }}</span>
+        <div class="avance-pista"><div class="avance-relleno" [style.width.%]="a.dPorcentaje" [style.background]="a.cColor"></div></div>
+        <span class="avance-cifra"><strong>{{ a.iTotal | number }}</strong> <small>{{ a.dPorcentaje | number:'1.1-1' }}%</small></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================
+       TABLA DE DETALLE POR ENTIDAD
+       Oculta por ahora (mostrarDesglose = false); se conserva por si se vuelve a pedir.
+       ======================= -->
+  <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white animate-premium-slide-up" *ngIf="mostrarDesglose && !isLoading">
+    
+    <!-- Encabezado de la Tarjeta -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-3 p-md-4 border-bottom bg-white">
+      <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center justify-content-center rounded-3 text-vino icon-avatar-38-vino" >
+          <mat-icon>table_chart</mat-icon>
+        </div>
+        <div>
+          <h3 class="m-0 text-noto-sans-bold text-dark fs-15" >Desglose Comparativo por Entidad Federativa</h3>
+          <p class="m-0 text-muted xx-small">Monitoreo de metas vs avance operativo real por estado y técnico</p>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-light text-dark border font-monospace px-3 py-2 text-xs" >
+          {{ dataSource.data.length }} Estados Monitoreados
+        </span>
+      </div>
+    </div>
+    
+    <!-- Buscador Global de Técnicos -->
+    <div class="p-3 bg-light border-bottom d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="flex-grow-1 max-w-520 min-w-280">
+        <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+          <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+          <input matInput 
+                 [(ngModel)]="filtroGlobal"
+                 (keyup)="applyFilterGlobal($any($event.target).value)"
+                 placeholder="Buscar técnico por nombre o CURP en todos los estados...">
+          <button mat-icon-button matSuffix *ngIf="filtroGlobal" (click)="applyFilterGlobal('')" title="Limpiar búsqueda" class="btn-icon-dense">
+            <mat-icon class="icon-sm">close</mat-icon>
+          </button>
+        </mat-form-field>
+      </div>
+
+      <div *ngIf="filtroGlobal" class="badge badge-info-pill">
+        <mat-icon inline class="me-1 text-14 vertical-align-middle">info</mat-icon>
+        <strong>{{ getTotalResultadosBusqueda() }}</strong> técnico(s) coinciden con "{{ filtroGlobal }}"
+      </div>
+    </div>
+
+    <!-- Contenedor de Tabla Responsive -->
+    <div class="table-responsive">
+      <table mat-table [dataSource]="dataSource" multiTemplateDataRows matSort class="w-100 premium-dashboard-table">
+
+        <!-- Columna Expandir -->
+        <ng-container matColumnDef="expand">
+          <th mat-header-cell *matHeaderCellDef class="text-center w-50px"></th>
+          <td mat-cell *matCellDef="let element" class="text-center">
+            <button class="btn-action-close-dense" mat-icon-button (click)="toggleRow(element); $event.stopPropagation()" [title]="expandedElement === element ? 'Ocultar técnicos' : 'Ver técnicos del estado'" >
+              <mat-icon class="text-vino transition-transform" [style.transform]="expandedElement === element ? 'rotate(180deg)' : 'rotate(0)'" >
+                expand_more
+              </mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <!-- Entidad Federativa -->
+        <ng-container matColumnDef="cDescEntidadFederativa">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold"> Entidad Federativa </th>
+          <td mat-cell *matCellDef="let element">
+            <div class="d-flex align-items-center gap-2">
+              <mat-icon class="icon-16 text-oro" >place</mat-icon>
+              <span class="text-noto-sans-bold text-dark" [class.text-muted]="!element.cDescEntidadFederativa" [class.fst-italic]="!element.cDescEntidadFederativa">
+                {{element.cDescEntidadFederativa || 'Sin Entidad Asignada'}}
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Técnicos Activos -->
+        <ng-container matColumnDef="tecnicosActivos">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center text-noto-sans-bold"> Técnicos </th>
+          <td mat-cell *matCellDef="let element" class="text-center">
+            <span class="badge bg-light text-dark border font-monospace px-2 py-1 text-xs" >
+              {{element.tecnicosActivos}}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Municipios -->
+        <ng-container matColumnDef="municipiosCubiertos">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center text-noto-sans-bold"> Municipios </th>
+          <td mat-cell *matCellDef="let element" class="text-center text-muted">
+            {{element.municipiosCubiertos}}
+          </td>
+        </ng-container>
+
+        <!-- Comunidades Iniciales -->
+        <ng-container matColumnDef="comunidadesIniciales">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end text-noto-sans-bold"> Com. Meta </th>
+          <td mat-cell *matCellDef="let element" class="text-end text-muted">
+            {{element.comunidadesIniciales | number}}
+          </td>
+        </ng-container>
+
+        <!-- Comunidades Gestión Real con Avance -->
+        <ng-container matColumnDef="comunidadesGestion">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end text-noto-sans-bold"> Com. Gestión </th>
+          <td mat-cell *matCellDef="let element" class="text-end">
+            <div class="d-flex align-items-center justify-content-end gap-2">
+              <span class="text-noto-sans-bold text-secondary" >{{element.comunidadesGestion | number}}</span>
+              <span class="badge text-xxs font-weight-bold" 
+                    [style.background]="getPorcentaje(element.comunidadesGestion, element.comunidadesIniciales) >= 100 ? '#e6f4ea' : '#fef3c7'"
+                    [style.color]="getPorcentaje(element.comunidadesGestion, element.comunidadesIniciales) >= 100 ? '#137333' : '#92400e'">
+                {{ getPorcentaje(element.comunidadesGestion, element.comunidadesIniciales) }}%
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Productores Iniciales -->
+        <ng-container matColumnDef="productoresIniciales">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end text-noto-sans-bold"> Prod. Meta </th>
+          <td mat-cell *matCellDef="let element" class="text-end text-muted">
+            {{element.productoresIniciales | number}}
+          </td>
+        </ng-container>
+
+        <!-- Productores Gestión Real con Avance -->
+        <ng-container matColumnDef="productoresGestion">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end text-noto-sans-bold"> Prod. Gestión </th>
+          <td mat-cell *matCellDef="let element" class="text-end">
+            <div class="d-flex align-items-center justify-content-end gap-2">
+              <span class="text-noto-sans-bold text-primary" >{{element.productoresGestion | number}}</span>
+              <span class="badge text-xxs font-weight-bold" 
+                    [style.background]="getPorcentaje(element.productoresGestion, element.productoresIniciales) >= 100 ? '#e6f4ea' : (getPorcentaje(element.productoresGestion, element.productoresIniciales) >= 60 ? '#fef3c7' : '#fce8e6')"
+                    [style.color]="getPorcentaje(element.productoresGestion, element.productoresIniciales) >= 100 ? '#137333' : (getPorcentaje(element.productoresGestion, element.productoresIniciales) >= 60 ? '#92400e' : '#c5221f')">
+                {{ getPorcentaje(element.productoresGestion, element.productoresIniciales) }}%
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Promedio Com/Técnico -->
+        <ng-container matColumnDef="promComunidadesPorTecnico">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center text-noto-sans-bold"> Prom. Com/Téc </th>
+          <td mat-cell *matCellDef="let element" class="text-center font-monospace">
+            {{element.promComunidadesPorTecnico | number:'1.1-2'}}
+          </td>
+        </ng-container>
+
+        <!-- Fila de Detalle Expandible -->
+        <ng-container matColumnDef="expandedDetail">
+          <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length" class="p-0">
+            <div class="element-detail" [@detailExpand]="element === expandedElement ? 'expanded' : 'collapsed'">
+              <div *ngIf="expandedElement === element" class="tecnicos-nested-container p-3 p-md-4 bg-light border-top">
+                
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div class="d-flex align-items-center gap-2">
+                    <mat-icon class="text-primary">badge</mat-icon>
+                    <h4 class="m-0 text-noto-sans-bold text-dark font-size-base" >
+                      Técnicos {{ element.cDescEntidadFederativa ? ('de ' + element.cDescEntidadFederativa) : 'Sin Entidad Asignada' }}
+                    </h4>
+                    <span class="badge bg-white border text-dark font-monospace">
+                      {{ element.tecnicosActivos }} técnico(s)
+                    </span>
+                  </div>
+                  
+                  <!-- Buscador de Técnicos por Entidad -->
+                  <mat-form-field appearance="outline" class="dense-form-field w-320px" subscriptSizing="dynamic">
+                    <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+                    <input matInput 
+                           [value]="getFilterValue(element.iCveEntidadFederativa)"
+                           (keyup)="applyFilterTecnicos(element.iCveEntidadFederativa, $any($event.target).value)" 
+                           placeholder="Buscar por CURP o Nombre...">
+                    <button mat-icon-button matSuffix *ngIf="getFilterValue(element.iCveEntidadFederativa)" 
+                            (click)="applyFilterTecnicos(element.iCveEntidadFederativa, '')" class="btn-icon-dense">
+                      <mat-icon class="icon-sm">close</mat-icon>
+                    </button>
+                  </mat-form-field>
+                </div>
+
+                <!-- Tabla Anidada de Técnicos -->
+                <div class="table-responsive bg-white rounded-3 border shadow-sm">
+                  <table mat-table [dataSource]="getTecnicosDataSource(element.iCveEntidadFederativa)!" matSort #nestedSort="matSort" class="w-100 nested-table">
+                    <!-- CURP -->
+                    <ng-container matColumnDef="cCURP">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold"> CURP </th>
+                      <td mat-cell *matCellDef="let tecnico" class="font-monospace small"> {{tecnico.cCURP}} </td>
+                    </ng-container>
+
+                    <!-- Nombre Completo -->
+                    <ng-container matColumnDef="cNombreCompleto">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-noto-sans-bold"> Nombre del Técnico </th>
+                      <td mat-cell *matCellDef="let tecnico" class="text-noto-sans-bold text-dark"> {{tecnico.cNombreCompleto}} </td>
+                    </ng-container>
+
+                    <!-- Municipios -->
+                    <ng-container matColumnDef="municipiosCubiertos">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center text-noto-sans-bold"> Municipios </th>
+                      <td mat-cell *matCellDef="let tecnico" class="text-center text-muted"> {{tecnico.municipiosCubiertos}} </td>
+                    </ng-container>
+
+                    <!-- Comunidades -->
+                    <ng-container matColumnDef="comunidades">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center text-noto-sans-bold"> Comunidades </th>
+                      <td mat-cell *matCellDef="let tecnico" class="text-center">
+                        <span class="badge badge-soft-verde font-weight-bold" >
+                          {{tecnico.comunidades}}
+                        </span>
+                      </td>
+                    </ng-container>
+
+                    <!-- Productores -->
+                    <ng-container matColumnDef="productores">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-end text-noto-sans-bold"> Productores </th>
+                      <td mat-cell *matCellDef="let tecnico" class="text-end font-monospace"> {{tecnico.productores | number}} </td>
+                    </ng-container>
+
+                    <!-- Promedio -->
+                    <ng-container matColumnDef="promProductoresPorComunidad">
+                      <th mat-header-cell *matHeaderCellDef mat-sort-header class="text-center text-noto-sans-bold"> Prom. Prod/Com </th>
+                      <td mat-cell *matCellDef="let tecnico" class="text-center font-monospace"> {{tecnico.promProductoresPorComunidad | number:'1.1-2'}} </td>
+                    </ng-container>
+
+                    <tr mat-header-row *matHeaderRowDef="displayedColumnsTecnicos"></tr>
+                    <tr mat-row *matRowDef="let tecnico; columns: displayedColumnsTecnicos;" class="nested-row"></tr>
+
+                    <!-- Mensaje cuando no hay resultados en búsqueda -->
+                    <tr class="mat-row" *matNoDataRow>
+                      <td class="mat-cell text-center p-4 text-muted" [attr.colspan]="displayedColumnsTecnicos.length">
+                        <mat-icon class="icon-32 text-slate-light" >search_off</mat-icon>
+                        <p class="m-0 mt-2 small">No se encontraron técnicos que coincidan con la búsqueda.</p>
+                      </td>
+                    </tr>
+                  </table>
+                </div>
+
+                <!-- Paginador para Tabla Anidada -->
+                <mat-paginator #nestedPaginator [pageSizeOptions]="[5, 10, 25]" [pageSize]="5" showFirstLastButtons class="nested-paginator mt-2"></mat-paginator>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let element; columns: displayedColumns;" class="element-row" [class.expanded-row]="expandedElement === element"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="detail-row"></tr>
+      </table>
+    </div>
+
+  </div>
+
+</div>

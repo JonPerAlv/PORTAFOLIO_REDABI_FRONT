@@ -1,0 +1,10 @@
+/* page-header pinta el degradado guinda de los títulos de pantalla: aquí todo el texto va claro
+   (la nota de "Actualizar ahora" lo hereda). */
+.oc-acciones { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; color: #ffffff; }
+
+.oc-estado { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; color: #ffffff; margin: 0; }
+.oc-estado select {
+  min-height: 44px; min-width: 190px; padding: 0 12px; border: 1px solid #ebd9b4; border-radius: 8px;
+  font: inherit; font-size: 15px; font-weight: 700; color: #611323; background: #ffffff;
+}
+.oc-estado select:disabled { opacity: 1; color: #611323; background: #fbf8f0; }

@@ -1,0 +1,7 @@
+/* Tarjetas de descarga de reportes */
+.kpi-card-descarga { cursor: pointer; text-align: left; font: inherit; color: inherit; width: 100%; }
+.kpi-card-descarga:disabled { cursor: progress; opacity: 0.75; transform: none; }
+.kpi-card-descarga:focus-visible { outline: 3px solid var(--color-primary-600); outline-offset: 2px; }
+.kpi-descarga-cifras { font-size: 0.95rem; color: var(--color-gray-900); margin-top: 4px; }
+.kpi-descarga-cifras strong { font-size: 1.15rem; font-weight: 800; }
+.kpi-descarga-pie { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.75rem; font-weight: 700; color: var(--color-primary-600); }

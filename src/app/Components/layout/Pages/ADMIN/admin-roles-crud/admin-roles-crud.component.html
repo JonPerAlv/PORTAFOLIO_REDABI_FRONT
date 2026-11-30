@@ -1,0 +1,120 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Gestión de Roles</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Control de acceso y permisos del sistema en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions d-flex align-items-center gap-2">
+      <button type="button" class="btn-action-new" (click)="nuevoRol()" matTooltip="Crear nuevo rol">
+        <mat-icon>add</mat-icon> Nuevo Rol
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-roles-container">
+  <!-- Contenido Principal -->
+  <div class="roles-content-wrapper">
+    <div class="roles-card shadow-sm">
+      <div *ngIf="cargando" class="loading-overlay">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Actualizando roles...</p>
+      </div>
+
+      <div class="table-container">
+        <table mat-table [dataSource]="dataSource" matSort>
+          
+          <!-- Columna ID -->
+          <ng-container matColumnDef="iCveRol">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
+            <td mat-cell *matCellDef="let rol">
+              <span class="id-badge">#{{ rol.iCveRol }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Columna Nombre -->
+          <ng-container matColumnDef="cDescRol">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Nombre del Rol</th>
+            <td mat-cell *matCellDef="let rol">
+              <div class="role-name-cell">
+                <span class="role-title">{{ rol.cDescRol }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Columna Estatus -->
+          <ng-container matColumnDef="estatus">
+            <th mat-header-cell *matHeaderCellDef>Estatus</th>
+            <td mat-cell *matCellDef="let rol">
+              <div class="status-indicator" [ngClass]="rol.iCveEstatus === 1 ? 'status-active' : 'status-inactive'">
+                <span class="status-dot"></span>
+                {{ rol.nombreEstatus || (rol.iCveEstatus === 1 ? 'Activo' : 'Inactivo') }}
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Columna Total Usuarios -->
+          <ng-container matColumnDef="totalUsuarios">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Usuarios</th>
+            <td mat-cell *matCellDef="let rol">
+              <div class="user-count-badge">
+                <mat-icon>group</mat-icon>
+                <span>{{ rol.totalUsuarios || 0 }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Columna Fecha Registro -->
+          <ng-container matColumnDef="dFechaRegistro">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Fecha Creación</th>
+            <td mat-cell *matCellDef="let rol">
+              <span class="date-text">{{ rol.dFechaRegistro | date:'dd/MM/yyyy' }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Columna Acciones -->
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="text-center">Acciones</th>
+            <td mat-cell *matCellDef="let rol" class="text-center">
+              <div class="d-flex align-items-center justify-content-center gap-2">
+                <button mat-icon-button class="btn-action-edit" (click)="editarRol(rol)" matTooltip="Editar detalles">
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button class="btn-action-view" (click)="gestionarPermisos(rol)" matTooltip="Configurar permisos">
+                  <mat-icon>vpn_key</mat-icon>
+                </button>
+                <button mat-icon-button class="btn-action-delete" (click)="eliminarRol(rol)" 
+                        [disabled]="rol.totalUsuarios > 0 || rol.iCveRol === 0"
+                        [matTooltip]="rol.totalUsuarios > 0 ? 'No se puede eliminar (tiene usuarios)' : 'Eliminar rol'">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnasTabla"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnasTabla;" class="row-hover"></tr>
+
+          <!-- Mensaje si no hay datos -->
+          <tr class="mat-row" *matNoDataRow>
+            <td class="mat-cell text-center py-5" [attr.colspan]="columnasTabla.length">
+              <div class="empty-state">
+                <mat-icon>sentiment_dissatisfied</mat-icon>
+                <p>No se encontraron roles en el sistema</p>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50]" 
+                     showFirstLastButtons
+                     class="custom-paginator">
+      </mat-paginator>
+    </div>
+  </div>
+</div>

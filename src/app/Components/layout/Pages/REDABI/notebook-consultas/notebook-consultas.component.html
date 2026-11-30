@@ -1,0 +1,79 @@
+<!-- Encabezado Institucional Compacto -->
+<div class="page-header premium-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 py-2 px-3">
+  <div class="d-flex align-items-center gap-2">
+    <h1 class="page-title m-0 text-noto-sans-bold fs-15" >Consulta de Asistente IA</h1>
+    <span class="header-separator text-gold">|</span>
+    <span class="page-subtitle text-muted text-noto-sans-regular text-xs" >Estrategia “El maíz es la raíz”</span>
+  </div>
+  <span class="badge-assistant-chip">
+    <mat-icon class="style-icon-inline me-1">smart_toy</mat-icon>
+    DISPONIBLE 24/7
+  </span>
+</div>
+
+<!-- Card Dividida en 2 Columnas (Todo visible sin scroll) -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white p-3 p-md-4 hero-card-horizontal">
+        <div class="row g-4 align-items-center">
+
+          <!-- Columna Izquierda: Mascota + Botón Principal Inmediato -->
+          <div class="col-md-5 col-lg-4 text-center border-end-md pe-md-4 d-flex flex-column align-items-center justify-content-center">
+            <div class="assistant-avatar-wrapper mb-2">
+              <img src="assets/images/asistenteIA3.jpeg" alt="Maíztro - Asistente IA" class="assistant-avatar-img">
+            </div>
+            <h3 class="assistant-title text-noto-sans-bold mb-0 fs-4">“El Maíztro”</h3>
+            <span class="badge-rol mt-1 mb-3">Tu Guía Personal</span>
+
+            <!-- Botón CTA prominente con acceso inmediato -->
+            <button class="btn-action-primary w-100 justify-content-center py-2" (click)="abrirNotebook()" title="Abrir chat con El Maíztro">
+              <mat-icon>chat</mat-icon>
+              <span>Preguntar a Maíztro</span>
+              <mat-icon class="ms-1 icon-15">open_in_new</mat-icon>
+            </button>
+
+            <div class="text-muted xx-small mt-2 d-flex align-items-center gap-1 justify-content-center">
+              <mat-icon class="icon-13 text-oro" >lock</mat-icon>
+              <span>Requiere cuenta de Google</span>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Orientación + Consultas Sugeridas -->
+          <div class="col-md-7 col-lg-8 ps-md-3">
+            <h4 class="text-noto-sans-bold text-dark mb-1 fs-15" >
+              Orientación y resolución inmediata de procesos
+            </h4>
+            <p class="text-secondary text-noto-sans-regular mb-3 text-xs lh-base">
+              Resuelve dudas sobre lineamientos operativos, requisitos de alta de productores, llenado de actas comunitarias y seguimiento técnico territorial.
+            </p>
+
+            <!-- Consultas Sugeridas Rápidas (Clickables) -->
+            <div class="consultas-sugeridas-box p-3 rounded-3 mb-2">
+              <div class="d-flex align-items-center gap-2 mb-2 text-dark small text-noto-sans-bold">
+                <mat-icon class="icon-16 text-oro" >lightbulb</mat-icon>
+                <span>Consultas frecuentes que puedes hacerle:</span>
+              </div>
+              <div class="d-flex flex-column gap-2">
+                <div class="chip-query d-flex align-items-center justify-content-between p-2 rounded-2" (click)="abrirNotebook()" title="Hacer esta consulta">
+                  <span class="small text-dark text-noto-sans-regular">¿Cuáles son los requisitos para registrar a un productor milpero?</span>
+                  <mat-icon class="text-muted icon-15">arrow_forward</mat-icon>
+                </div>
+                <div class="chip-query d-flex align-items-center justify-content-between p-2 rounded-2" (click)="abrirNotebook()" title="Hacer esta consulta">
+                  <span class="small text-dark text-noto-sans-regular">¿Cómo se realiza la Cédula de Control Documental (Anexo II)?</span>
+                  <mat-icon class="text-muted icon-15">arrow_forward</mat-icon>
+                </div>
+                <div class="chip-query d-flex align-items-center justify-content-between p-2 rounded-2" (click)="abrirNotebook()" title="Hacer esta consulta">
+                  <span class="small text-dark text-noto-sans-regular">¿Qué procedimiento seguir para transferencias de comunidades?</span>
+                  <mat-icon class="text-muted icon-15">arrow_forward</mat-icon>
+                </div>
+              </div>
+            </div>
+
+            <!-- Footer Informativo -->
+            <div class="d-flex align-items-center gap-1 text-muted xx-small mt-2">
+              <mat-icon class="icon-14 text-verde">check_circle</mat-icon>
+              <span>En pantallas de escritorio el asistente se abre en un panel lateral derecho para que no pierdas de vista tu trabajo.</span>
+            </div>
+
+          </div>
+
+        </div>
+      </div>

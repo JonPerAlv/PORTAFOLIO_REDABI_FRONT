@@ -1,0 +1,27 @@
+<div class="bodylogin">
+  <mat-card class="loginCard">
+    <mat-card-content class="loginCard-content">
+      <form>
+        <img class="login-logo" src="assets/images/LogoMascotaBienvenida.png" alt="El Maiztro">
+        <h2 class="login-subtitle0">REDABI</h2>
+        <h1 class="login-title">Registro Digital para la Alimentación para el Bienestar</h1>
+
+        <div class="mat-label">
+          La herramienta se encuentra fuera de servicio temporalmente.
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="status-container">
+    <button mat-raised-button color="primary" (click)="verificarConexion(true)" [disabled]="isLoading">
+      Verificar Estatus
+    </button>
+    <div *ngIf="isLoading" class="loading">
+      <mat-spinner diameter="30"></mat-spinner>
+      <p class="status-message">Verificando conexión...</p>
+    </div>
+    <p *ngIf="statusMessage" class="status-message">{{ statusMessage }}</p>
+  </div>
+</div>
+

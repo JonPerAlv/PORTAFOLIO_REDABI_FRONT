@@ -1,0 +1,70 @@
+<div class="page-header premium-header animate-premium-fade-in">
+    <div class="header-overlay"></div>
+    <div class="header-content-wrapper">
+        <div class="header-text-group">
+            <h2 class="premium-title text-noto-sans-bold">Reportes Compartidos</h2>
+            <span class="title-separator">|</span>
+            <div class="premium-subtitle text-noto-sans-regular">
+                Generación y consulta de reportes compartidos en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper p-4 animate-premium-slide-up">
+    <!-- Filtros y Selección -->
+    <mat-card class="p-4 mb-4 shadow-sm border-0 rounded-card-lg">
+        <div class="row align-items-center">
+            <div class="col-12 col-md-6 mb-3 mb-md-0">
+                <mat-form-field appearance="outline" class="w-100" subscriptSizing="dynamic">
+                    <mat-label class="text-noto-sans-regular">Seleccione un Reporte</mat-label>
+                    <mat-select [(ngModel)]="reporteSeleccionado" class="text-noto-sans-bold">
+                        <mat-option *ngFor="let reporte of listaReportes" [value]="reporte">
+                            {{reporte.cDescripcion}}
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
+            <div class="col-12 col-md-6 d-flex gap-2">
+                <button type="button" class="btn-action-primary flex-grow-1 h-48px" (click)="generarReporte()" [disabled]="cargando || !reporteSeleccionado" *ngIf="!reporteSeleccionado?.bSoloCSV">
+                    <mat-icon *ngIf="!cargando">play_arrow</mat-icon>
+                    <mat-spinner diameter="20" *ngIf="cargando"></mat-spinner>
+                    <span>Generar Reporte</span>
+                </button>
+                <button type="button" class="btn-action-back h-48px" (click)="exportarCSV()" [disabled]="descargando || !reporteSeleccionado">
+                    <mat-icon *ngIf="!descargando">download</mat-icon>
+                    <mat-spinner diameter="20" *ngIf="descargando"></mat-spinner>
+                    <span>{{descargando ? 'Generando CSV...' : 'Exportar CSV'}}</span>
+                </button>
+            </div>
+        </div>
+    </mat-card>
+
+    <!-- Tabla Dinámica (Material) -->
+    <mat-card class="shadow-sm overflow-auto" [hidden]="!datosReporte || datosReporte.length === 0">
+        <div class="table-container">
+            <table mat-table [dataSource]="dataSource" class="w-100 compact-table" matSort>
+                <ng-container *ngFor="let col of columnas" [matColumnDef]="col">
+                    <th mat-header-cell *matHeaderCellDef mat-sort-header> {{col}} </th>
+                    <td mat-cell *matCellDef="let element"> {{element[col]}} </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+            </table>
+        </div>
+        <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    </mat-card>
+
+    <!-- Loading State -->
+    <div class="text-center p-5" *ngIf="cargando">
+        <mat-spinner diameter="50" class="mx-auto"></mat-spinner>
+        <p class="mt-3">Generando reporte, por favor espere...</p>
+    </div>
+
+    <!-- Empty State -->
+    <mat-card class="p-5 text-center shadow-sm" *ngIf="!cargando && (!datosReporte || datosReporte.length === 0)">
+        <mat-icon class="text-muted icon-48" >info</mat-icon>
+        <h3 class="mt-3 text-muted">Seleccione un reporte y presione "Generar Reporte" para ver los datos.</h3>
+    </mat-card>
+</div>

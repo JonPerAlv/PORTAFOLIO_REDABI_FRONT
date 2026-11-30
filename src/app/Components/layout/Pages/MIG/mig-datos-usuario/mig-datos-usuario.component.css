@@ -1,0 +1,17 @@
+/**
+ * Estilos locales para MIG_DatosUsuario
+ * La mayoría de los estilos premium se encuentran en premium-theme.css
+ */
+
+.action-buttons-group {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* Ajustes específicos para esta página si son necesarios */
+.text-muted {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  display: block;
+}

@@ -1,0 +1,1065 @@
+/**
+ * ============================================================================
+ * LAYOUT COMPONENT - ESTILOS MODERNOS v2.0
+ * ============================================================================
+ */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.sidenav-container {
+  display: flex;
+  flex: 1;
+}
+
+.mat-sidenav {
+  width: 300px;
+  max-width: 300px;
+}
+
+.mat-sidenav-content {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 56px);
+}
+
+/* =======================
+   MAIN TOOLBAR - Estilo Mediterráneo
+   ======================= */
+.main-toolbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: 56px;
+  padding: 0 var(--space-5);
+  background: linear-gradient(to right, var(--color-primary-700) 0%, var(--color-primary-800) 100%) !important;
+  color: var(--color-white) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.menu-toggle-btn {
+  color: var(--color-white) !important;
+  margin-right: var(--space-2);
+  transition: all 0.2s ease;
+}
+
+.menu-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-base);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: 4px;
+}
+
+.brand-logo-small {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  max-height: 36px !important;
+  border-radius: 50% !important;
+  background-color: #ffffff !important;
+  padding: 4px !important;
+  box-sizing: border-box !important;
+  object-fit: contain;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  display: block;
+}
+
+.brand-text {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.03em;
+  color: var(--color-white);
+  opacity: 0.95;
+}
+
+.spacer {
+  flex: 1;
+}
+
+/* =======================
+   USER INFO (Desktop)
+   ======================= */
+.desktop-user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius-base);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.user-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--color-secondary-300);
+}
+
+.user-name {
+  font-weight: var(--font-medium);
+  font-size: var(--text-sm);
+  color: var(--color-white);
+}
+
+.user-separator {
+  color: rgba(255, 255, 255, 0.3);
+  font-size: var(--text-xs);
+}
+
+.user-role {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.user-location {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.logout-btn {
+  color: rgba(255, 255, 255, 0.8) !important;
+  transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #FCA5A5 !important;
+  border-radius: var(--radius-base);
+}
+
+/* =======================
+   MOBILE MENU
+   ======================= */
+.mobile-menu-trigger {
+  display: flex;
+  align-items: center;
+}
+
+.user-btn-mobile {
+  color: var(--color-white) !important;
+}
+
+.mobile-user-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  font-weight: var(--font-semibold);
+  color: var(--color-white);
+  background: linear-gradient(135deg, var(--color-primary-800) 0%, var(--color-primary-900) 100%);
+}
+
+.mobile-user-info mat-icon {
+  color: var(--color-secondary-300);
+  font-size: 32px;
+  width: 32px;
+  height: 32px;
+}
+
+.mobile-user-details {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-gray-700);
+  background: var(--color-gray-50);
+}
+
+.mobile-user-details div {
+  padding: var(--space-2) 0;
+}
+
+.mobile-menu-panel .mat-mdc-menu-content {
+  padding: 0 !important;
+}
+
+.mobile-menu-panel .mat-mdc-menu-item {
+  min-height: 48px;
+  padding: 0 var(--space-4) !important;
+}
+
+.logout-item {
+  color: var(--color-danger) !important;
+}
+
+.logout-item:hover {
+  background: var(--color-danger-light) !important;
+}
+
+.logout-item mat-icon {
+  color: var(--color-danger) !important;
+}
+
+/* =======================
+   MAIN CONTAINER
+   ======================= */
+.main-container {
+  margin-top: 56px;
+  height: calc(100vh - 56px);
+}
+
+.main-sidenav {
+  background: linear-gradient(165deg,
+      #627A51 0%,
+      #556B47 50%,
+      #4A5F3E 100%) !important;
+  border-right: none;
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.03);
+}
+
+.main-content {
+  background: var(--color-gray-50);
+  height: calc(100vh - 56px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.page-content {
+  flex: 1;
+  padding: 8px 20px 20px 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Eliminar padding redundante en container-fluid dentro de page-content */
+.page-content>.container-fluid {
+  max-width: 100%;
+  padding: 0 !important;
+  margin: 0;
+}
+
+/* Wrapper premium que necesita padding mínimo */
+.page-content>.premium-content-wrapper {
+  padding: 0;
+}
+
+/* Pantallas de bienvenida/dashboard sin margen perimetral redundante */
+.page-content:has(app-mig-tecnico-inicio),
+.page-content:has(app-mig-nc-inicio),
+.page-content:has(app-mig-ee-inicio),
+.page-content:has(app-redabi-dashboard-general) {
+  padding: 0 !important;
+}
+
+.main-footer {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-white);
+  border-top: 1px solid var(--color-gray-200);
+  font-size: var(--text-xs);
+  color: var(--color-gray-500);
+}
+
+/* =======================
+   NAVIGATION - Elegante y fluido
+   ======================= */
+.nav-list {
+  padding: var(--space-4) var(--space-3);
+  position: relative;
+  z-index: 1;
+}
+
+.nav-item {
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-4) !important;
+  background: rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-left: 2px solid transparent;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  height: 46px !important;
+}
+
+.nav-item:hover {
+  background: rgba(0, 0, 0, 0.1) !important;
+  border-left-color: rgba(193, 155, 114, 0.6);
+  transform: translateX(2px);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.nav-item.active,
+.nav-item.mat-mdc-list-item-active {
+  background: rgba(193, 155, 114, 0.12) !important;
+  border-left-color: var(--color-secondary-400);
+  border-color: rgba(193, 155, 114, 0.15);
+}
+
+.nav-icon {
+  color: var(--color-secondary-300) !important;
+  font-size: 20px !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin-right: var(--space-3) !important;
+  opacity: 0.9;
+}
+
+.nav-title {
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: rgba(255, 255, 255, 0.95) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.2 !important;
+
+}
+
+
+
+
+/* =======================
+   PREMIUM GROUPED MENU - Minimalista elegante
+   ======================= */
+.menu-panel {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin-bottom: var(--space-2) !important;
+}
+
+.menu-panel ::ng-deep .mat-expansion-panel-body {
+  padding: 0 !important;
+}
+
+.menu-panel .mat-expansion-panel-header {
+  height: 50px !important;
+  padding: 0 var(--space-4) !important;
+  background: rgba(0, 0, 0, 0.08) !important;
+  border-left: 2px solid rgba(193, 155, 114, 0.25);
+  border-radius: var(--radius-lg);
+  margin: 0 var(--space-3);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.menu-panel .mat-expansion-panel-header:hover {
+  background: rgba(0, 0, 0, 0.12) !important;
+  transform: translateX(2px);
+  border-left-color: rgba(193, 155, 114, 0.5);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.menu-panel.mat-expanded .mat-expansion-panel-header {
+  background: rgba(0, 0, 0, 0.14) !important;
+  border-left-color: var(--color-secondary-400);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-bottom: 1px solid rgba(193, 155, 114, 0.1);
+}
+
+.menu-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.menu-icon {
+  color: var(--color-secondary-300);
+  font-size: 21px;
+  width: 21px;
+  height: 21px;
+  opacity: 0.9;
+}
+
+.menu-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.submenu-list {
+  padding: var(--space-2) 0 var(--space-3) 0 !important;
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  margin: 0 var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: none;
+}
+
+.submenu-item {
+  height: 42px !important;
+  margin: 1px var(--space-3) 1px var(--space-4);
+  border-radius: var(--radius-md);
+  padding: 0 var(--space-4) !important;
+  font-size: 13.5px !important;
+  color: rgba(255, 255, 255, 0.88) !important;
+  border-left: 2px solid transparent;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: transparent;
+}
+
+.submenu-item:hover {
+  background: rgba(0, 0, 0, 0.08) !important;
+  color: rgba(255, 255, 255, 0.98) !important;
+  transform: translateX(2px);
+  border-left-color: rgba(193, 155, 114, 0.5);
+}
+
+.submenu-item.active {
+  background: rgba(193, 155, 114, 0.15) !important;
+  color: rgba(255, 255, 255, 1) !important;
+  border-left-color: var(--color-secondary-400);
+  font-weight: 600;
+}
+
+.submenu-item mat-icon {
+  font-size: 19px !important;
+  width: 19px !important;
+  height: 19px !important;
+  margin-right: var(--space-3) !important;
+  color: inherit !important;
+  opacity: 0.85;
+}
+
+.submenu-item.active mat-icon {
+  opacity: 1;
+  color: var(--color-secondary-300) !important;
+}
+
+.nav-divider {
+  margin: var(--space-3) var(--space-5) !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.home-item {
+  margin: var(--space-2) var(--space-3) var(--space-3) var(--space-3) !important;
+}
+
+.menu-panel.mat-expanded .mat-expansion-panel-header {
+  background: linear-gradient(135deg, var(--color-primary-700) 0%, var(--color-primary-600) 100%) !important;
+  border-left-color: var(--color-secondary-400);
+}
+
+.menu-panel .mat-expansion-indicator::after {
+  color: var(--color-secondary-200) !important;
+}
+
+.menu-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.menu-icon {
+  color: var(--color-secondary-200);
+  font-size: var(--text-xl);
+  width: var(--text-xl);
+  height: var(--text-xl);
+  margin-right: 10px;
+}
+
+.menu-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-white);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  flex: 1;
+}
+
+.submenu-list {
+  padding: var(--space-2) 0 !important;
+  background-color: transparent !important;
+}
+
+.submenu-item {
+  display: flex;
+  align-items: center;
+  padding: var(--space-3) var(--space-6) !important;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  margin: var(--space-1) var(--space-2);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  transition: all var(--transition-fast);
+  min-height: 44px;
+}
+
+.submenu-item:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-left-color: var(--color-secondary-400);
+  padding-left: var(--space-7) !important;
+}
+
+.submenu-item.active,
+.submenu-item.mat-mdc-list-item-active {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-left-color: var(--color-secondary-400);
+}
+
+.submenu-item.active::before,
+.submenu-item.mat-mdc-list-item-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 60%;
+  background: var(--color-secondary-400);
+  border-radius: 0 2px 2px 0;
+}
+
+.submenu-item mat-icon {
+  color: var(--color-secondary-200) !important;
+  margin-right: var(--space-3);
+  font-size: 20px;
+}
+
+.submenu-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-secondary-50);
+  white-space: normal;
+  line-height: 1.4;
+}
+
+.submenu-description {
+  font-size: var(--text-xs);
+  color: var(--color-secondary-300);
+  margin-top: var(--space-1);
+}
+
+/* Submenú anidado */
+.submenu-panel {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  margin: var(--space-1) 0;
+  border-radius: var(--radius-md) !important;
+}
+
+.submenu-panel .mat-expansion-panel-header {
+  padding: var(--space-3) var(--space-5) !important;
+  height: auto !important;
+  background: rgba(0, 0, 0, 0.15) !important;
+  border-radius: var(--radius-md) !important;
+  transition: all var(--transition-fast);
+  border-left: 2px solid transparent;
+}
+
+.submenu-panel .mat-expansion-panel-header:hover {
+  background: rgba(0, 0, 0, 0.25) !important;
+  border-left-color: var(--color-secondary-400);
+  padding-left: var(--space-6) !important;
+}
+
+.submenu-panel.mat-expanded .mat-expansion-panel-header {
+  background: rgba(0, 0, 0, 0.25) !important;
+  border-left-color: var(--color-secondary-400);
+}
+
+.submenu-panel .submenu-icon {
+  color: var(--color-secondary-200) !important;
+  font-size: 18px;
+  margin-right: var(--space-2);
+}
+
+.submenu-panel .mat-expansion-indicator::after {
+  color: var(--color-secondary-300) !important;
+}
+
+.submenu-panel .mat-expansion-panel-header-title {
+  color: var(--color-secondary-50);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  align-items: center;
+  margin-right: 0 !important;
+}
+
+.submenu2Padding {
+  padding-left: var(--space-4) !important;
+  font-size: var(--text-xs) !important;
+}
+
+/* Nested nav list */
+.nested-nav-list {
+  padding: var(--space-1) var(--space-2) !important;
+}
+
+.nested-nav-list .submenu-item {
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-1);
+  padding: 0 var(--space-3) !important;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 3px solid transparent;
+  transition: all var(--transition-fast);
+  height: 36px !important;
+}
+
+.nested-nav-list .submenu-item:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-left-color: var(--color-secondary-400);
+}
+
+.nested-nav-list .submenu-item.active,
+.nested-nav-list .submenu-item.mat-mdc-list-item-active {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-left-color: var(--color-secondary-400);
+}
+
+.nested-nav-list .nav-icon {
+  color: var(--color-secondary-200) !important;
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin-right: var(--space-2) !important;
+}
+
+.submenu-title-text {
+  font-size: var(--text-xs) !important;
+  font-weight: var(--font-semibold) !important;
+  color: var(--color-secondary-50) !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Expansión panel body */
+.menu-panel .mat-expansion-panel-body {
+  padding: 0 var(--space-2);
+}
+
+.submenu-panel .mat-expansion-panel-body {
+  padding: var(--space-1) 0;
+}
+
+/* Estilos para los items dentro del submenu anidado */
+.submenu-panel .mat-nav-list {
+  padding: 0 var(--space-2);
+}
+
+.submenu-panel .submenu-item {
+  padding: var(--space-2) var(--space-4) !important;
+  min-height: 40px;
+  margin: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: 2px solid transparent;
+}
+
+.submenu-panel .submenu-item:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-left-color: var(--color-secondary-400);
+  padding-left: var(--space-5) !important;
+}
+
+.submenu-panel .submenu-item.active,
+.submenu-panel .submenu-item.mat-mdc-list-item-active {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-left-color: var(--color-secondary-400);
+}
+
+.submenu-panel .submenu-item mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  margin-right: var(--space-2);
+  color: var(--color-secondary-300) !important;
+}
+
+.submenu-panel .submenu-title {
+  font-size: var(--text-xs);
+}
+
+/* =======================
+   SIDENAV FOOTER - Minimalista
+   ======================= */
+.sidenav-footer {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  padding: var(--space-4);
+  text-align: center;
+  background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(0, 0, 0, 0.12) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.sidenav-footer span {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.4);
+  font-family: var(--font-family-mono);
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+/* =======================
+   USER SETTINGS MENU - Estilo Compacto Mediterráneo
+   ======================= */
+.settings-btn {
+  color: rgba(255, 255, 255, 0.85) !important;
+  transition: all 0.2s ease;
+}
+
+.settings-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-white) !important;
+  border-radius: var(--radius-base);
+}
+
+.settings-btn:hover mat-icon {
+  transform: rotate(90deg);
+}
+
+.settings-btn mat-icon {
+  font-size: 20px;
+  transition: transform 0.25s ease;
+}
+
+/* Settings Menu Panel - Compacto */
+::ng-deep .user-settings-menu.mat-mdc-menu-panel {
+  min-width: 240px;
+  max-width: 240px;
+  margin-top: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06),
+    0 0 0 1px rgba(0, 0, 0, 0.04);
+}
+
+::ng-deep .user-settings-menu .mat-mdc-menu-content {
+  padding: var(--space-2) 0 !important;
+}
+
+/* Settings Menu Header - Compacto */
+.settings-menu-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-primary-50);
+  border-bottom: 1px solid var(--color-primary-100);
+}
+
+.settings-menu-header .header-icon {
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  color: var(--color-primary-600);
+}
+
+.settings-menu-header .header-text {
+  flex: 1;
+}
+
+.settings-menu-header .header-title {
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--color-gray-700);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  margin-bottom: 1px;
+}
+
+.settings-menu-header .header-subtitle {
+  font-size: var(--text-xs);
+  color: var(--color-gray-500);
+  font-weight: var(--font-normal);
+}
+
+/* Settings Menu Items - Compactos */
+.settings-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px !important;
+  padding: var(--space-2) var(--space-4) !important;
+  transition: all 0.15s ease;
+  border-left: 2px solid transparent;
+}
+
+.settings-menu-item:hover {
+  background: var(--color-primary-50) !important;
+  border-left-color: var(--color-primary-500);
+}
+
+.settings-menu-item .item-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: var(--color-gray-500);
+  transition: color 0.15s ease;
+}
+
+.settings-menu-item:hover .item-icon {
+  color: var(--color-primary-600);
+}
+
+.settings-menu-item .item-label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-normal);
+  color: var(--color-gray-700);
+}
+
+.settings-menu-item:hover .item-label {
+  font-weight: var(--font-medium);
+  color: var(--color-gray-900);
+}
+
+/* Subtle Divider */
+.subtle-divider {
+  margin: var(--space-2) var(--space-4) !important;
+  opacity: 0.3;
+}
+
+/* Logout Item Variant */
+.settings-menu-item.logout-item:hover {
+  background: #FEF2F2 !important;
+  border-left-color: var(--color-danger);
+}
+
+.settings-menu-item.logout-item .item-icon {
+  color: var(--color-gray-500);
+}
+
+.settings-menu-item.logout-item:hover .item-icon {
+  color: var(--color-danger);
+}
+
+.settings-menu-item.logout-item:hover .item-label {
+  color: var(--color-danger);
+}
+
+/* Mobile Settings Item */
+.mobile-menu-panel .settings-item {
+  border-left: 2px solid transparent;
+  transition: all 0.15s ease;
+  min-height: 40px !important;
+}
+
+.mobile-menu-panel .settings-item:hover {
+  background: var(--color-primary-50) !important;
+  border-left-color: var(--color-primary-500);
+}
+
+.mobile-menu-panel .settings-item mat-icon {
+  color: var(--color-primary-600);
+}
+
+/* =======================
+   RESPONSIVE
+   ======================= */
+@media (max-width: 1024px) {
+  .mat-sidenav {
+    width: 280px;
+    max-width: 280px;
+  }
+}
+
+@media (max-width: 768px) {
+  .mat-sidenav {
+    width: 260px;
+    max-width: 260px;
+  }
+
+  .menu-title {
+    font-size: var(--text-xs);
+  }
+
+  .submenu-title {
+    font-size: var(--text-xs);
+  }
+
+  .desktop-user {
+    display: none !important;
+  }
+
+  .brand-text {
+    font-size: var(--text-lg);
+  }
+
+  .sidenav-footer span {
+    font-size: 10px;
+  }
+}
+
+@media (min-width: 769px) {
+  .mobile-menu-trigger {
+    display: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .mat-sidenav {
+    width: calc(100vw - 60px);
+    max-width: calc(100vw - 60px);
+  }
+
+  .brand-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .brand-text {
+    font-size: var(--text-base);
+  }
+
+  .page-content {
+    padding: var(--space-3);
+  }
+}
+
+/* =======================
+   ANIMACIONES
+   ======================= */
+.submenu-item {
+  animation: slideInMenu 0.3s ease-out backwards;
+}
+
+.submenu-item:nth-child(1) {
+  animation-delay: 0.02s;
+}
+
+.submenu-item:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.submenu-item:nth-child(3) {
+  animation-delay: 0.06s;
+}
+
+.submenu-item:nth-child(4) {
+  animation-delay: 0.08s;
+}
+
+.submenu-item:nth-child(5) {
+  animation-delay: 0.1s;
+}
+
+.submenu-item:nth-child(6) {
+  animation-delay: 0.12s;
+}
+
+.submenu-item:nth-child(7) {
+  animation-delay: 0.14s;
+}
+
+.submenu-item:nth-child(8) {
+  animation-delay: 0.16s;
+}
+
+@keyframes slideInMenu {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+
+/* Notificaciones Campana - Colores oficiales */
+/* El mat-sidenav global (assets/styles/layout.css) es guinda con texto blanco y !important;
+   el panel de la campana es claro, así que lo reclama con su propia clase. */
+.drawer-avisos {
+  background: var(--color-secondary-50) !important;
+  color: var(--color-gray-900) !important;
+}
+
+.notif-card {
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-left: 4px solid;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.notif-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+}
+
+/* color = etiqueta de tipo; todas las parejas texto/fondo pasan 4.5:1 */
+.notif-observacion {
+  border-left-color: var(--color-primary-600);
+  color: var(--color-primary-600);
+  background-color: var(--color-primary-50);
+}
+
+.notif-por-revisar {
+  border-left-color: var(--color-info-dark);
+  color: var(--color-info-dark);
+  background-color: var(--color-info-light);
+}
+
+.notif-correccion {
+  border-left-color: var(--color-warning-dark);
+  color: var(--color-secondary-800);
+  background-color: var(--color-warning-light);
+}
+
+.notif-recordatorio {
+  border-left-color: var(--color-secondary-500);
+  color: var(--color-secondary-700);
+  background-color: var(--color-secondary-100);
+}
+
+.notif-informativa {
+  border-left-color: var(--color-redmaiz-verde);
+  color: var(--color-redmaiz-verde);
+  background-color: var(--color-success-light);
+}
+
+.notif-aviso-general {
+  border-left-color: var(--color-gray-500);
+  color: var(--color-gray-800);
+  background-color: var(--color-white, #ffffff);
+}
+
+.btn-manita {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-manita:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.btn-manita.btn-manita-up:hover {
+  background-color: #dcfce7;
+  border-color: #86efac;
+  color: #15803d;
+}
+
+.btn-manita.btn-manita-down:hover {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}

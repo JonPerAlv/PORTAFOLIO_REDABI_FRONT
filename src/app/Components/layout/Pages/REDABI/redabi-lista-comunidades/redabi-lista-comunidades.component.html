@@ -1,0 +1,265 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Gestión de Comunidades</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">Administración y control avanzado de comunidades milperas en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>  <span *ngIf="nombreTecnico">| Técnico: <strong>{{nombreTecnico}}</strong></span></div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-action-new" (click)="nuevaComunidad()">
+        <mat-icon>add</mat-icon>
+        <span>Nueva Comunidad</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper animate-premium-slide-up mt-4">
+  <div class="row">
+    <div class="col-12">
+      <mat-card class="premium-card shadow-sm border-0 rounded-card bg-white" >
+        <mat-card-content class="p-4">
+          <!-- Selector de Vista y Resumen Georreferenciado -->
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge bg-light text-dark border p-2 text-noto-sans-bold font-size-sm">
+                {{ comunidadesConCoordenadasCount }} / {{ (dataSource.filteredData || dataSource.data).length }} Georreferenciadas
+              </span>
+            </div>
+
+            <div class="btn-group" role="group">
+              <button type="button" class="btn btn-outline-success text-noto-sans-bold" [class.active]="vistaActual === 'dividida'" (click)="cambiarVista('dividida')" matTooltip="Vista Combinada (Mapa + Lista)">
+                <mat-icon class="icon-sm">view_quilt</mat-icon> Dividida
+              </button>
+              <button type="button" class="btn btn-outline-success text-noto-sans-bold" [class.active]="vistaActual === 'mapa'" (click)="cambiarVista('mapa')" matTooltip="Vista Completa de Mapa">
+                <mat-icon class="icon-sm">map</mat-icon> Mapa
+              </button>
+              <button type="button" class="btn btn-outline-success text-noto-sans-bold" [class.active]="vistaActual === 'tabla'" (click)="cambiarVista('tabla')" matTooltip="Vista Tabla Tradicional">
+                <mat-icon class="icon-sm">table_chart</mat-icon> Tabla
+              </button>
+            </div>
+          </div>
+
+          <!-- Spinner -->
+          <div class="d-flex justify-content-center my-4" *ngIf="isLoading">
+            <mat-spinner diameter="40"></mat-spinner>
+          </div>
+
+          <!-- Contenedor del Mapa Interactivo -->
+          <div class="mb-4 position-relative" [hidden]="vistaActual === 'tabla' || isLoading">
+            <div class="d-flex justify-content-between align-items-center border-top border-start border-end p-2 px-3 surface-box-slate-soft" >
+              <div class="d-flex align-items-center gap-2">
+                <mat-icon color="primary">place</mat-icon>
+                <strong class="text-14 text-dark" >Mapa de Comunidades Milperas</strong>
+              </div>
+              <div class="d-flex gap-2 align-items-center">
+                <small class="text-muted d-none d-sm-inline">Haz clic en un marcador para ver detalles e ingresar</small>
+                <button mat-stroked-button color="primary" size="small" (click)="centrarMapa()" matTooltip="Recalibrar vista del mapa">
+                  <mat-icon class="text-16" >center_focus_strong</mat-icon> Centrar Mapa
+                </button>
+              </div>
+            </div>
+            <div class="map-container-420" id="mapaComunidades" ></div>
+          </div>
+
+          <!-- Filtro de Búsqueda y Filtros Rápidos de Tarjeta (Arriba de la tabla, abajo del mapa) -->
+          <div class="row mb-3 align-items-center" *ngIf="vistaActual !== 'mapa'" [hidden]="isLoading">
+            <div class="col-12 col-md-5">
+              <mat-form-field appearance="outline" class="w-100 m-0">
+                <mat-label class="text-noto-sans-bold">Buscar Comunidad / Ubicación</mat-label>
+                <input matInput (keyup)="aplicarFiltro($event)" [(ngModel)]="filtroTexto" placeholder="Ej. San Miguel, Municipio, Clave...">
+                <mat-icon matSuffix>search</mat-icon>
+              </mat-form-field>
+            </div>
+
+            <div class="col-12 col-md-7 d-flex justify-content-md-end align-items-center gap-2 mt-2 mt-md-0 flex-wrap">
+              <!-- Selector Activas / Dadas de baja: oculto. Con "Dadas de baja" aparece el botón que reincorpora la
+                   comunidad con todos sus productores sin pedir CURP ni motivo; la lista vuelve a mostrar solo activas. -->
+              <div class="btn-group me-2" role="group" *ngIf="false">
+                <button type="button" class="btn btn-sm btn-outline-success text-noto-sans-bold"
+                        [class.active]="filtroEstatusComunidad === 'activas'"
+                        (click)="cambiarFiltroComunidad('activas')">
+                  <mat-icon class="icon-14 vertical-align-middle">check_circle</mat-icon> Activas
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-danger text-noto-sans-bold"
+                        [class.active]="filtroEstatusComunidad === 'bajas'"
+                        (click)="cambiarFiltroComunidad('bajas')"
+                        matTooltip="Ver comunidades dadas de baja para su reactivación o consulta">
+                  <mat-icon class="icon-14 vertical-align-middle">archive</mat-icon> Dadas de baja
+                </button>
+              </div>
+
+              <span class="text-12 text-muted fw-bold d-none d-sm-inline">Filtro Tarjeta:</span>
+              <div class="btn-group" role="group">
+                <button type="button" class="btn btn-sm btn-outline-secondary text-noto-sans-bold"
+                        [class.active]="filtroEstatusTarjeta === 'todas'"
+                        (click)="cambiarFiltroTarjeta('todas')">
+                  Todas ({{ dataSource.data.length }})
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-success text-noto-sans-bold"
+                        [class.active]="filtroEstatusTarjeta === 'listas'"
+                        (click)="cambiarFiltroTarjeta('listas')"
+                        matTooltip="Mostrar solo comunidades 100% listas para asignación de Tarjeta Bienestar">
+                  <mat-icon class="icon-14 vertical-align-middle">credit_score</mat-icon> Listas para Tarjeta ({{ comunidadesListasTarjetaCount }})
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-warning text-noto-sans-bold"
+                        [class.active]="filtroEstatusTarjeta === 'pendientes'"
+                        (click)="cambiarFiltroTarjeta('pendientes')"
+                        matTooltip="Mostrar comunidades con algún requisito pendiente para Tarjeta Bienestar">
+                  <mat-icon class="icon-14 vertical-align-middle">pending_actions</mat-icon> En Proceso ({{ comunidadesPendientesTarjetaCount }})
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla de Datos con Scroll Horizontal -->
+          <div class="tabla-con-scroll" *ngIf="vistaActual !== 'mapa'" [hidden]="isLoading">
+            <table mat-table [dataSource]="dataSource" matSort class="w-100 compact-table" >
+              
+              <!-- 1. Comunidad Milpera (Nombre, Clave, Estatus Revisión) -->
+              <ng-container matColumnDef="comunidad">
+                <th class="th-col-min-220" mat-header-cell *matHeaderCellDef mat-sort-header="cNombreComunidad"> COMUNIDAD MILPERA </th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="d-flex flex-column py-1">
+                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                      <span class="fw-bold text-dark text-14">{{element.cNombreComunidad}}</span>
+                      <span *ngIf="element.estadoRevision" 
+                            class="badge text-10 d-inline-flex align-items-center gap-1 px-2 py-0"
+                            [style.background-color]="element.estadoBg"
+                            [style.color]="element.estadoColor"
+                            [style.border]="'1px solid ' + element.estadoColor">
+                        <mat-icon class="icon-12">{{element.estadoIcono}}</mat-icon>
+                        {{element.estadoRevision}}
+                      </span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                      <span class="badge text-11 text-muted border bg-light">{{element.identificadorComunidad}}</span>
+                      <span *ngIf="!element.bActivo" class="badge bg-danger text-white text-10">Inactiva</span>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- 2. Ubicación Geográfica (Municipio, Entidad, Localidad) -->
+              <ng-container matColumnDef="ubicacion">
+                <th class="th-col-min-180" mat-header-cell *matHeaderCellDef mat-sort-header="cMunicipio"> UBICACIÓN </th>
+                <td mat-cell *matCellDef="let element">
+                  <div class="d-flex flex-column py-1">
+                    <span class="fw-semibold text-dark text-13">{{element.cMunicipio}}, {{element.cEntidad}}</span>
+                    <span class="text-muted text-12 d-flex align-items-center gap-1">
+                      <mat-icon class="icon-12 text-secondary">place</mat-icon>
+                      {{element.cDescLocalidad || element.cLocalidad || '-'}}
+                    </span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- 3. Padrón y Fecha Constitución -->
+              <ng-container matColumnDef="padron">
+                <th class="th-col-min-130 text-center" mat-header-cell *matHeaderCellDef mat-sort-header="iNumeroProductores"> PADRÓN </th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                  <div class="d-flex flex-column align-items-center py-1">
+                    <span class="fw-bold text-dark text-13">
+                      {{element.iNumeroProductores || 0}}
+                      <span class="text-muted text-11 fw-normal" *ngIf="element.iTotalProductoresParticipantes">
+                        / {{element.iTotalProductoresParticipantes}}
+                      </span>
+                    </span>
+                    <span *ngIf="esAdmin && element.iProductoresBaja > 0" 
+                          class="badge bg-warning-subtle text-dark border border-warning mt-1 px-2 py-0 cursor-pointer d-inline-flex align-items-center gap-1 font-size-11"
+                          matTooltip="Esta comunidad tiene productores dados de baja. Clic para verlos y reincorporarlos"
+                          (click)="irAProductoresBaja(element, $event)">
+                      <mat-icon class="icon-12 text-warning">person_off</mat-icon> {{element.iProductoresBaja}} baja
+                    </span>
+                    <span class="text-muted text-11 mt-1">
+                      Const: {{element.dFechaConstitucion ? (element.dFechaConstitucion | date:'dd/MM/yyyy') : '-'}}
+                    </span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- 4. Expediente Técnico y Validación General -->
+              <ng-container matColumnDef="expediente">
+                <th class="th-col-min-150 text-center" mat-header-cell *matHeaderCellDef> EXPEDIENTE </th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                  <div class="d-flex flex-column align-items-center gap-1 py-1">
+                    <span class="badge-micro" [ngClass]="(element.bComunidadCompleta || element.bComunidadCompleta === 1) ? 'badge-verde-soft' : 'badge-rojo-soft'">
+                      <mat-icon class="icon-12">{{(element.bComunidadCompleta || element.bComunidadCompleta === 1) ? 'check' : 'hourglass_empty'}}</mat-icon>
+                      {{(element.bComunidadCompleta || element.bComunidadCompleta === 1) ? 'Datos Validados' : 'Datos Pendientes'}}
+                    </span>
+                    <span class="badge-micro" [ngClass]="element.bExpedienteCompletoTecnico ? 'badge-verde-soft' : 'badge-rojo-soft'">
+                      <mat-icon class="icon-12">{{element.bExpedienteCompletoTecnico ? 'verified' : 'folder_open'}}</mat-icon>
+                      {{element.bExpedienteCompletoTecnico ? 'Docs. Validados' : 'Docs. Pendientes'}}
+                    </span>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- 5. Tarjeta Bienestar y Requisitos -->
+              <ng-container matColumnDef="tarjetaBienestar">
+                <th class="th-col-min-160 text-center" mat-header-cell *matHeaderCellDef mat-sort-header="estatusTarjeta"> TARJETA BIENESTAR </th>
+                <td mat-cell *matCellDef="let element" class="text-center">
+                  <div class="d-flex flex-column align-items-center gap-1 py-1">
+                    <!-- Estado oficial de Revisión si ya fue enviada -->
+                    <span *ngIf="element.cEtapaExpedienteRevision === 'VALIDADO'" class="badge-micro badge-verde-soft" matTooltip="Expediente dictaminado: avanza">
+                      <mat-icon class="icon-12">verified</mat-icon> Avanza
+                    </span>
+                    <span *ngIf="element.cEtapaExpedienteRevision === 'PAGADA'" class="badge-micro badge-verde-soft" matTooltip="Comunidad pagada; lo que falte se puede seguir cargando">
+                      <mat-icon class="icon-12">paid</mat-icon> Pagada
+                    </span>
+                    <span *ngIf="element.cEtapaExpedienteRevision && element.cEtapaExpedienteRevision !== 'VALIDADO' && element.cEtapaExpedienteRevision !== 'PAGADA'" class="badge-micro" style="background-color: #fef3c7; color: #92400e; border: 1px solid #fde68a;" [matTooltip]="'En proceso de revisión: ' + (nombreEtapaRevision[element.cEtapaExpedienteRevision] || element.cEtapaExpedienteRevision)">
+                      <mat-icon class="icon-12">pending_actions</mat-icon> En revisión: {{ nombreEtapaRevision[element.cEtapaExpedienteRevision] || element.cEtapaExpedienteRevision }}
+                    </span>
+                    <!-- Estado de checklist si no se ha enviado a revisión -->
+                    <span *ngIf="!element.cEtapaExpedienteRevision" class="text-11 px-2 py-1" [ngClass]="element.tarjetaInfo?.clase" [matTooltip]="element.tarjetaInfo?.detalle">
+                      <mat-icon class="icon-14 vertical-align-middle pr-1">{{element.tarjetaInfo?.icono}}</mat-icon>
+                      {{element.tarjetaInfo?.label}}
+                    </span>
+                    <button type="button" class="btn btn-sm btn-outline-success text-noto-sans-bold d-inline-flex align-items-center gap-1 py-0 px-2 shadow-xs font-size-11"
+                            (click)="abrirDialogTarjeta(element, $event)"
+                            matTooltip="Abrir panel integral de requisitos y elegibilidad para Tarjeta Bienestar">
+                      <mat-icon class="icon-14">credit_card</mat-icon>
+                      <span>Requisitos</span>
+                    </button>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- 6. Acciones -->
+              <ng-container matColumnDef="acciones">
+                <th class="th-col-min-90 text-center" mat-header-cell *matHeaderCellDef> ACCIONES </th>
+                <td mat-cell *matCellDef="let element" class="text-center" (click)="$event.stopPropagation()">
+                  <div class="d-flex align-items-center gap-1 justify-content-center">
+                    <button mat-icon-button class="btn-action-edit" *ngIf="element.bActivo" (click)="editarComunidad(element)" matTooltip="Editar Comunidad">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button *ngIf="element.bActivo && element.svMostrar" class="btn-sembrando-vida"
+                            [class.sv-declarada]="element.svDeclarada"
+                            (click)="abrirDialogSembrandoVida(element, $event)"
+                            [matTooltip]="element.svTitulo" [attr.aria-label]="element.svTitulo">
+                      <mat-icon>forest</mat-icon>
+                    </button>
+                    <button mat-icon-button color="accent" *ngIf="esAdmin && element.bActivo && element.iProductoresBaja > 0" (click)="irAProductoresBaja(element, $event)" matTooltip="Reincorporar productores dados de baja en esta comunidad">
+                      <mat-icon class="text-warning">person_add</mat-icon>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-success text-noto-sans-bold d-inline-flex align-items-center gap-1 py-1 px-2" *ngIf="esAdmin && !element.bActivo" (click)="reactivarComunidad(element)" matTooltip="Reincorporar comunidad y sus productores">
+                      <mat-icon class="icon-14">restore</mat-icon>
+                      <span>Reincorporar</span>
+                    </button>
+                  </div>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;" [ngClass]="row.estadoClase" class="clickable-row" (click)="editarComunidad(row)"></tr>
+            </table>
+
+            <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons class="mt-2"></mat-paginator>
+          </div>
+
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

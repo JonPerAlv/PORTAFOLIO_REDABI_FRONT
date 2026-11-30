@@ -1,0 +1,9 @@
+/**
+ * MIG_NCInicio - Inicio Nivel Central REDABI
+ */
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+}

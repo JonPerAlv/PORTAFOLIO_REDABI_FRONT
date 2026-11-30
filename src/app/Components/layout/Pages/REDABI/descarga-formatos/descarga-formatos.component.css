@@ -1,0 +1,155 @@
+/* ====================================================
+   Descarga de Formatos - Estándar Institucional REDMAÍZ
+   ==================================================== */
+
+/* Helper Utilitarios */
+.fs-7 {
+  font-size: 0.75rem !important;
+}
+
+.xx-small {
+  font-size: 0.65rem !important;
+  font-weight: 600 !important;
+}
+
+.style-icon-inline {
+  vertical-align: middle;
+  line-height: 1 !important;
+}
+
+.btn-pill.pill-word.active {
+  background-color: #185abd !important;
+  border-color: #185abd !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(24, 90, 189, 0.25) !important;
+}
+
+.btn-pill.pill-excel.active {
+  background-color: #107c41 !important;
+  border-color: #107c41 !important;
+  color: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(16, 124, 65, 0.25) !important;
+}
+
+/* Badge de Contador */
+.badge-contador-formatos {
+  background-color: #f8fafc !important;
+  color: #1e293b !important;
+  border: 1px solid #cbd5e1 !important;
+  font-weight: 700 !important;
+}
+
+/* Badge de Anexo */
+.badge-anexo {
+  background-color: #fdfbf7;
+  color: #611323 !important;
+  border: 1px solid #ebd9b4;
+  border-left: 4px solid #a57f2c;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: inline-block;
+  letter-spacing: 0.02em;
+}
+
+/* Badges de Tipo de Documento */
+.badge-type-word {
+  background-color: #ebf3fb;
+  color: #185abd;
+  border: 1px solid #c8ddf7;
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-weight: 700;
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: 0 1px 2px rgba(24, 90, 189, 0.08);
+}
+
+.badge-type-excel {
+  background-color: #edf7ed;
+  color: #107c41;
+  border: 1px solid #c3e6cb;
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-weight: 700;
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: 0 1px 2px rgba(16, 124, 65, 0.08);
+}
+
+/* Botón Institucional de Descarga en Fila */
+.btn-download-format {
+  background: linear-gradient(135deg, #611323 0%, #7a182d 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  height: 34px !important;
+  padding: 0 16px !important;
+  font-family: 'NotoSans-Bold', sans-serif !important;
+  font-size: 0.8125rem !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(97, 19, 35, 0.22);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  white-space: nowrap;
+}
+
+.btn-download-format:hover {
+  background: linear-gradient(135deg, #4a0d1b 0%, #611323 100%) !important;
+  box-shadow: 0 4px 12px rgba(97, 19, 35, 0.35);
+  transform: translateY(-1px);
+}
+
+.btn-download-format mat-icon,
+.btn-action-primary mat-icon {
+  font-size: 17px !important;
+  width: 17px !important;
+  height: 17px !important;
+  color: #edd899 !important; /* Dorado institucional */
+  line-height: 1 !important;
+  overflow: visible !important;
+}
+
+/* Animación para generación de ZIP */
+.spin-icon {
+  animation: spin 1s infinite linear;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Eliminación definitiva de scroll en tabla de formatos */
+.table-container {
+  width: 100% !important;
+  overflow: visible !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+}
+
+.table {
+  width: 100% !important;
+  margin-bottom: 0 !important;
+  table-layout: auto !important;
+}
+
+.bg-guinda-light {
+  background-color: #fce8ec !important;
+  border: 1px solid #f5c2cb !important;
+}
+
+.text-guinda {
+  color: #691c32 !important;
+}
+
+.table-row-special {
+  background-color: #fffbfc !important;
+}

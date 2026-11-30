@@ -1,0 +1,103 @@
+<div class="jcf-modulo">
+
+  <div class="jcf-banner jcf-banner--columna">
+    <h1 class="jcf-titulo">Padrón de bajas</h1>
+    <span class="jcf-subtitulo">
+      {{ alcance }} · bajas ya confirmadas por la reconciliación
+    </span>
+  </div>
+
+  <!-- Resumen -->
+  <div class="resumen">
+    <div class="jcf-card tarjeta">
+      <span class="jcf-etiqueta">Total</span>
+      <span class="jcf-metrica">{{ conteos.total | number }}</span>
+    </div>
+    <div class="jcf-card tarjeta">
+      <span class="jcf-etiqueta">Con solicitud</span>
+      <span class="jcf-metrica">{{ conteos.solicitadas | number }}</span>
+    </div>
+    <div class="jcf-card tarjeta">
+      <span class="jcf-etiqueta">Externas</span>
+      <span class="jcf-metrica">{{ conteos.externas | number }}</span>
+      <span class="jcf-subtitulo">Sin solicitud previa</span>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="jcf-card filtros">
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="desde">Desde</label>
+      <input id="desde" type="date" class="jcf-input" [(ngModel)]="desde" (change)="cargarBajas()">
+    </div>
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="hasta">Hasta</label>
+      <input id="hasta" type="date" class="jcf-input" [(ngModel)]="hasta" (change)="cargarBajas()">
+    </div>
+    <div class="jcf-campo">
+      <label class="jcf-etiqueta" for="origen">Origen</label>
+      <select id="origen" class="jcf-select" [(ngModel)]="filtroOrigen" (change)="aplicarFiltroOrigen()">
+        <option value="TODAS">Todas</option>
+        <option value="SOLICITADAS">Con solicitud</option>
+        <option value="EXTERNAS">Externas</option>
+      </select>
+    </div>
+    <span class="jcf-espacio"></span>
+    <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm"
+            [disabled]="cargando" (click)="limpiarFechas()">
+      <mat-icon>restart_alt</mat-icon>Limpiar fechas
+    </button>
+  </div>
+
+  <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+
+  <div class="jcf-card jcf-vacio" *ngIf="!cargando && !bajasFiltradas.length">
+    <mat-icon>inbox</mat-icon>
+    <span>No hay bajas confirmadas con estos filtros.</span>
+  </div>
+
+  <!-- Tabla -->
+  <div class="jcf-card" *ngIf="!cargando && bajasFiltradas.length">
+    <div class="jcf-tabla-wrap">
+      <table class="jcf-tabla">
+        <thead>
+          <tr>
+            <th>Joven</th>
+            <th>CURP</th>
+            <th>Técnico</th>
+            <th>Entidad</th>
+            <th>Motivo</th>
+            <th>Origen</th>
+            <th>Solicitada</th>
+            <th>Confirmada</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let b of bajasFiltradas; trackBy: trackPorBaja">
+            <td>{{ b.cNombreAprendiz }}</td>
+            <td class="jcf-tenue">{{ b.cCURP || '—' }}</td>
+            <td>{{ b.cNombreTecnico || '—' }}</td>
+            <td>{{ b.cEntidad || '—' }}</td>
+            <td>{{ b.cMotivoBaja || '—' }}</td>
+            <td>
+              <span class="jcf-chip" [ngClass]="b.bEsBajaExterna ? 'jcf-chip--warning' : 'jcf-chip--info'">
+                {{ b.bEsBajaExterna ? 'Externa' : 'Con solicitud' }}
+              </span>
+            </td>
+            <td>{{ (b.dFechaSolicitud | date:'dd/MM/yy') || '—' }}</td>
+            <td>{{ (b.dFechaConfirmacion | date:'dd/MM/yy') || '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="jcf-nota">
+    <mat-icon>verified</mat-icon>
+    <span>
+      Una baja llega aquí cuando el archivo de la STPS deja de traer al joven. Las
+      externas son las que aparecieron sin una solicitud tramitada.
+    </span>
+  </div>
+
+</div>

@@ -1,0 +1,156 @@
+<!-- Encabezado Institucional Premium -->
+<div class="page-header premium-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div class="d-flex align-items-center gap-3">
+    <div class="d-flex align-items-baseline gap-2">
+      <h1 class="page-title m-0 text-noto-sans-bold">Descarga tus Formatos</h1>
+      <span class="header-separator text-gold">|</span>
+      <span class="page-subtitle text-muted text-noto-sans-regular">Catálogo de formatos y anexos oficiales vigentes para el registro y seguimiento territorial</span>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <button class="btn-action-primary" (click)="descargarTodos()" [disabled]="descargandoZip">
+      <mat-icon *ngIf="!descargandoZip">archive</mat-icon>
+      <mat-icon *ngIf="descargandoZip" class="spin-icon">sync</mat-icon>
+      <span>{{ descargandoZip ? 'Generando ZIP...' : 'Descargar Paquete (.ZIP)' }}</span>
+    </button>
+  </div>
+</div>
+
+<!-- Barra de Filtros y Búsqueda -->
+<div class="card border-0 shadow-sm rounded-3 p-3 mb-3 bg-white">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <!-- Buscador -->
+    <div class="flex-grow-1 min-w-280 max-w-420">
+      <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+        <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+        <input class="text-noto-sans-regular" matInput [(ngModel)]="filtroTexto" placeholder="Buscar por anexo, título o archivo...">
+        <button *ngIf="filtroTexto" mat-icon-button matSuffix (click)="filtroTexto=''" title="Limpiar búsqueda" class="btn-icon-dense">
+          <mat-icon class="icon-sm">close</mat-icon>
+        </button>
+      </mat-form-field>
+    </div>
+
+    <!-- Filtros por tipo de archivo -->
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <button class="btn-pill" [class.active]="filtroTipo === 'todos'" (click)="filtroTipo = 'todos'">
+        Todos ({{documentos.length + (esTecnico ? 1 : 0)}})
+      </button>
+      <button class="btn-pill pill-word" [class.active]="filtroTipo === 'Word'" (click)="filtroTipo = 'Word'">
+        <mat-icon class="style-icon-inline me-1 icon-14">description</mat-icon>
+        Word ({{totalWord + (esTecnico ? 1 : 0)}})
+      </button>
+      <button class="btn-pill pill-excel" [class.active]="filtroTipo === 'Excel'" (click)="filtroTipo = 'Excel'">
+        <mat-icon class="style-icon-inline me-1 icon-14">table_chart</mat-icon>
+        Excel ({{totalExcel}})
+      </button>
+    </div>
+
+    <!-- Contador de resultados -->
+    <span class="badge badge-contador-formatos font-monospace text-noto-sans-bold px-2 py-1 fs-7">
+      {{documentosFiltrados.length + (coincideCartaSembrandoVida ? 1 : 0)}} de {{documentos.length + (esTecnico ? 1 : 0)}} formatos
+    </span>
+  </div>
+</div>
+
+<!-- Tabla de Formatos Oficiales (Sin scroll horizontal) -->
+<div class="card border-0 shadow-sm rounded-3 overflow-hidden bg-white mb-3">
+  <div class="table-container">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="bg-light border-bottom">
+        <tr>
+          <th class="ps-3 text-noto-sans-bold text-muted small w-130px">ANEXO</th>
+          <th class="text-noto-sans-bold text-muted small">DOCUMENTO Y ARCHIVO OFICIAL</th>
+          <th class="text-center text-noto-sans-bold text-muted small w-110px">TIPO</th>
+          <th class="pe-3 text-end text-noto-sans-bold text-muted small w-150px">DESCARGA</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Fila especial: Carta de no pertenencia a Sembrando Vida (Rol 1 Técnico) -->
+        <tr *ngIf="coincideCartaSembrandoVida" class="table-row-special">
+          <td class="ps-3">
+            <span class="badge-anexo font-monospace bg-guinda-light text-guinda">SEMBRANDO VIDA</span>
+          </td>
+          <td>
+            <div class="text-noto-sans-bold text-dark fs-6">
+              Carta de no pertenencia a Sembrando Vida
+            </div>
+            <div class="text-muted font-monospace small mt-1 d-flex align-items-center gap-1 overflow-hidden">
+              <mat-icon class="flex-shrink-0 icon-14 text-oro">groups</mat-icon>
+              <span class="text-truncate">Descarga por selección de productores (PSV)</span>
+            </div>
+          </td>
+          <td class="text-center">
+            <span class="badge-type-word">
+              <mat-icon class="style-icon-inline me-1 icon-13">description</mat-icon>
+              DOCX
+            </span>
+          </td>
+          <td class="pe-3 text-end">
+            <button class="btn-download-format" (click)="abrirDialogoCartasSembrandoVida()" title="Seleccionar productores y descargar">
+              <mat-icon>checklist</mat-icon>
+              <span>Seleccionar</span>
+            </button>
+          </td>
+        </tr>
+
+        <!-- Formatos fijos -->
+        <tr *ngFor="let doc of documentosFiltrados">
+          <!-- Anexo -->
+          <td class="ps-3">
+            <span class="badge-anexo font-monospace">{{ doc.anexo }}</span>
+          </td>
+
+          <!-- Documento -->
+          <td>
+            <div class="text-noto-sans-bold text-dark fs-6" [title]="doc.title">
+              {{ doc.title }}
+            </div>
+            <div class="text-muted font-monospace small mt-1 d-flex align-items-center gap-1 overflow-hidden" [title]="doc.file">
+              <mat-icon class="flex-shrink-0 icon-14 text-oro">insert_drive_file</mat-icon>
+              <span class="text-truncate">{{ doc.file }}</span>
+            </div>
+          </td>
+
+          <!-- Tipo -->
+          <td class="text-center">
+            <span class="badge-type-word" *ngIf="doc.kind === 'Word'">
+              <mat-icon class="style-icon-inline me-1 icon-13">description</mat-icon>
+              DOCX
+            </span>
+            <span class="badge-type-excel" *ngIf="doc.kind === 'Excel'">
+              <mat-icon class="style-icon-inline me-1 icon-13">table_chart</mat-icon>
+              XLSX
+            </span>
+          </td>
+
+          <!-- Acción -->
+          <td class="pe-3 text-end">
+            <button class="btn-download-format" (click)="descargar(doc)" title="Descargar {{doc.file}}">
+              <mat-icon>download</mat-icon>
+              <span>Descargar</span>
+            </button>
+          </td>
+        </tr>
+
+        <tr *ngIf="documentosFiltrados.length === 0 && !coincideCartaSembrandoVida">
+          <td colspan="4" class="text-center py-5 text-muted">
+            <mat-icon class="fs-1 text-muted opacity-50 mb-2">find_in_page</mat-icon>
+            <div class="text-noto-sans-bold text-dark">No se encontraron formatos coincidentes</div>
+            <div class="small text-muted">Prueba modificando los términos de búsqueda o el tipo seleccionado.</div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Pie Informativo -->
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 text-muted small px-1">
+  <div class="d-flex align-items-center gap-1">
+    <mat-icon class="icon-16 text-oro">info</mat-icon>
+    <span>Todos los formatos deben ser requisitados conforme a los lineamientos operativos de REDMAÍZ.</span>
+  </div>
+  <div class="font-monospace xx-small text-muted">
+    Última actualización: Catálogo oficial vigente
+  </div>
+</div>

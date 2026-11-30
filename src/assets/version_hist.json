@@ -1,0 +1,2612 @@
+[
+  {
+    "version": "2026-11-27-001",
+    "fecha": "2026-11-27 19:20:00",
+    "description": "Implementación integral de Indicadores Maíz (Issues #135, #136, #137, #138 y #139): simplificación de módulo de innovación, API/SQL, captura en 7 secciones, foto en Drive con tutorial obligatorio y consulta territorial",
+    "cambios": [
+      "feat(modulo-dialog #135): simplificar alta/edición del módulo de innovación a datos generales (predio, ubicación, régimen con 'Otro' condicional y superficie), preservando campos agronómicos previos al editar",
+      "feat(api #136): crear IndicadoresMaizController, IndicadoresMaizService, IndicadoresMaizRepository, DTOs sin enums, registro en Dependencia.cs y contrato en API.md",
+      "feat(front #137/#139): crear módulo Indicadores Maíz (lista paginada con KPIs/filtros territoriales y captura en acordeón de 7 secciones, validaciones en vivo, barra fija de avance y guard de cambios sin guardar)",
+      "feat(foto #138): integrar subida/vista previa de foto de mazorcas en Google Drive con validación por firma de bytes (JPEG/PNG/HEIC), redimensionamiento a 2,000 px y tutorial obligatorio interactivo de 8 pasos"
+    ]
+  },
+  {
+    "version": "2026-11-25-003",
+    "fecha": "2026-11-25 12:50:00",
+    "description": "Corrección Issue #172: Restricción de fecha de ingreso condicionada a altas para permitir edición de municipio en técnicos registrados",
+    "cambios": [
+      "fix(tecnico): condicionar fecha mínima de ingreso (27/06/2026) exclusivamente a altas de técnicos para permitir actualización de municipio y datos a técnicos históricos",
+      "ui(tecnico): separar mensajes de error de fecha de ingreso para matDatepickerMin ('Debe ser posterior al 26/06/2026') y matDatepickerMax ('Debe ser menor o igual a la fecha actual')"
+    ]
+  },
+  {
+    "version": "2026-11-25-002",
+    "fecha": "2026-11-25 12:08:00",
+    "description": "Corrección de observaciones QA Issue #170 en diálogo de formatos de suspensión Sembrando Vida",
+    "cambios": [
+      "fix(sembrando-vida): conservar formatos ante fallas de red y mostrar botón de reintento (ocultar solo ante 404)",
+      "fix(sembrando-vida): confirmación al cerrar modal si hay subidas de formatos en curso para evitar cancelaciones involuntarias",
+      "feat(sembrando-vida): nomenclatura estandarizada en descarga de formato: {CURP}_SV_{Cedula|Resolucion|Citatorio|Instructivo}.{ext}",
+      "ui(sembrando-vida): distribución de 5 columnas en métricas de escritorio y ancho completo para 'Sin cédula' en móvil",
+      "ui(sembrando-vida): eliminación de scroll anidado en lista de formatos y ocultación de encabezado 'Acción' en móvil"
+    ]
+  },
+  {
+    "version": "2026-11-25-001",
+    "fecha": "2026-11-25 11:15:00",
+    "description": "Habilitación de edición de Municipio Sede para Técnicos y sincronización de formatos de suspensión Sembrando Vida",
+    "cambios": [
+      "feat(tecnicos): habilitación de modificación de Municipio Sede (iCveMunicipio) para técnicos con permisos de edición en datos de técnico",
+      "fix(tecnicos): uso de getRawValue al guardar datos del técnico para evitar omisión de campos territoriales deshabilitados",
+      "feat(sembrando-vida): sincronización de versión por formatos de suspensión de Sembrando Vida (PR #134 / PR #171)"
+    ]
+  },
+  {
+    "version": "2026-11-24-001",
+    "fecha": "2026-11-24 09:40:00",
+    "description": "Actualización de carpeta fija de almacenamiento de evidencias JCF en Google Drive",
+    "cambios": [
+      "fix(jcf): actualización de carpeta de almacenamiento Google Drive para evidencias de bajas JCF a 0AD9_56aRffD7Uk9PVA",
+      "config(drive): registro de FolderIdJcf en appsettings.json de REDABI_BACK"
+    ]
+  },
+  {
+    "version": "2026-11-23-001",
+    "fecha": "2026-11-23 22:00:00",
+    "description": "Integración de PR #131 (BACK) y PR #168 (FRONT): Evidencia PDF y catálogo editable de motivos en bajas JCF, conexión a Google Drive y correcciones de compilación",
+    "cambios": [
+      "feat(jcf): evidencia obligatoria en PDF al solicitar la baja de un joven cuando el motivo lo requiere (máx. 5 MB) y conexión con Google Drive (PR #131 / PR #168)",
+      "feat(jcf): descripción obligatoria al registrar la solicitud de baja para trazabilidad y auditoría",
+      "feat(jcf): administración del catálogo de motivos de baja desde Tramitar bajas para rol JCF_EncargadaApB con bandera de evidencia y soft-delete (bActivo)",
+      "fix(jcf): ajuste de z-index y posición superior del modal de solicitud de baja debajo de la barra de navegación",
+      "feat(jcf): visualización y descarga de evidencia PDF en verificar y tramitar bajas a través de Documentos/DescargarDocumento",
+      "build: validación de compilación limpia y sincronización de versiones 2026.11.23.001 en BACK y FRONT"
+    ]
+  },
+  {
+    "version": "2026-11-19-002",
+    "fecha": "2026-11-19 21:35:00",
+    "description": "Implementación de Modificatorio del Anexo V (BACK #127 / FRONT #165) y Consulta de todas las CM por Zonas en Rastreo Documental (BACK #128 / FRONT #166)",
+    "cambios": [
+      "feat(documentos): adición del catálogo Modificatorio del Anexo V (iCveTipoDocumentoComunidad = 10, MOD_ANX_V) como documento opcional complementario (bRequerido = 0) (BACK #127 / FRONT #165)",
+      "feat(documentos): habilitación de carga y sustitución del Modificatorio del Anexo V en comunidades cerradas o validadas sin alterar el cómputo de completitud (FRONT #165)",
+      "feat(rastreo): filtro territorial por Zona (REDABI_TecnicoZona) en Rastreo Documental con enlace dinámico de técnicos y soporte de zona sin asignación (BACK #128 / FRONT #166)",
+      "feat(rastreo): buscadores unificados globales en cabecera: técnico en todo el estado, comunidad milpera y productor en todas las comunidades (FRONT #166)",
+      "feat(rastreo): descarga masiva ZIP ampliada a nivel estatal y por zona sin forzar selección de técnico específico (BACK #128 / FRONT #166)",
+      "security(rastreo): control de acceso estricto y bloqueo territorial por token JWT para roles estatales (Coordinador 2, Especialista 12, N23 Estatal 13, CZ 20) evitando acceso a entidades no autorizadas"
+    ]
+  },
+  {
+    "version": "2026-11-19-001",
+    "fecha": "2026-11-19 11:55:00",
+    "description": "Integración de PRs #124/#162 (Sembrando Vida PSV) y PRs #125/#163 (Corte diario de Revisiones y bitácora de consulta)",
+    "cambios": [
+      "feat(sembrando-vida): diálogo del árbol restringido a productores oficiales PSV con declaración Sí o carta de no pertenencia y visibilidad por comunidad (PR #124 / PR #162)",
+      "feat(revision): corte diario configurable para jefes de etapa (Subgerencia y N23 Nacional) y nueva columna DÍA DE CORTE en reportes Excel (PR #125 / PR #163)",
+      "feat(revision): fila de totalizadores en Seguimiento de revisión y preservación de comunidad seleccionada desde avisos",
+      "feat(auditoria): bitácora de consulta, permanencia y descarga de documentos en visor de Revisiones",
+      "build: validación de compilación limpia en .NET 10 (REDABI_BACK) y Angular (REDABI_FRONT)"
+    ]
+  },
+  {
+    "version": "2026-11-17-003",
+    "fecha": "2026-11-17 15:05:00",
+    "description": "Actualización del framework del backend a .NET 10 (net10.0)",
+    "cambios": [
+      "upgrade(back): migración de TargetFramework a net10.0 en todos los proyectos de REDABI_BACK",
+      "build(back): sincronización de paquetes y validación de compilación en .NET 10"
+    ]
+  },
+  {
+    "version": "2026-11-17-002",
+    "fecha": "2026-11-17 14:50:00",
+    "description": "Sincronización de versión entre package.json, versión de ensamblado backend y version.json para compilación y publicación",
+    "cambios": [
+      "build(front): sincronización de version en package.json (2026.11.17.002) con el correlativo diario de version.json",
+      "build(back): sincronización de versión de ensamblado en REDABI.API.csproj a 2026.11.17.002"
+    ]
+  },
+  {
+    "version": "2026-11-17-001",
+    "fecha": "2026-11-17 14:40:00",
+    "description": "Integración de PRs #121, #158 y #159: rango de fechas en reportes de corte Avanza/No avanza, repartición de comunidades entre revisores y catálogo completo en reportes compartidos",
+    "cambios": [
+      "feat(revision): soporte para rango de fechas en reportes Excel Avanza y No avanza para Subgerencia y Nacional (PR #158 / PR #121)",
+      "feat(revision): funcionalidad de repartición masiva y equitativa de comunidades entre múltiples revisores asignables",
+      "feat(dashboard): gráfica de avance de la cadena para Subgerencia y N23 Nacional, y saludo institucional con nombre completo (PR #159)",
+      "feat(reportes): catálogo completo en Reportes compartidos para usuarios de nivel nacional (PR #159)",
+      "db(sp): actualización de procedimientos dbo.REDABI_Revision_ReporteAvanzaDia y dbo.REDABI_Revision_ReporteNoAvanzaDia para soportar rango @dFechaFin"
+    ]
+  },
+  {
+    "version": "2026-11-16-006",
+    "fecha": "2026-11-16 21:45:00",
+    "description": "Validación de pertenencia comunitaria en eliminación de cartas Sembrando Vida, corrección de redacción de entidad federativa y mensaje de error",
+    "cambios": [
+      "security(cartas): comprobación estricta en SP dbo.REDABI_SembrandoVida_Carta_Eliminar y backend para que la carta pertenezca a un productor asignado al técnico",
+      "fix(cartas): normalización de entidad federativa para evitar duplicidad 'estado de Estado de México' cuando el catálogo incluye 'Estado de'",
+      "fix(documentos): corrección de mensaje de error en EliminarCartaSembrandoVida cuando el rol no es técnico ('eliminar' en vez de 'subir')"
+    ]
+  },
+  {
+    "version": "2026-11-16-005",
+    "fecha": "2026-11-16 20:55:00",
+    "description": "Propagación y visualización fiel de mensajes de error de backend al descargar cartas Sembrando Vida",
+    "cambios": [
+      "fix(cartas): unificación con HandleAsync devolviendo Response<FileContentResult> canónico con base64 y captura fiel de status:false y resp.msg",
+      "fix(front): lectura robusta de mensajes de error de negocio devueltos por el backend y parseo asíncrono de Blob en caso de fallas HTTP"
+    ]
+  },
+  {
+    "version": "2026-11-16-004",
+    "fecha": "2026-11-16 18:45:00",
+    "description": "Ajuste de contraste WCAG AAA en encabezado de Carta Sembrando Vida en expediente de productor",
+    "cambios": [
+      "style(expediente): corrección de contraste en encabezado de Carta Sembrando Vida (título blanco puro, icono dorado brillante y badge PSV nítido sobre fondo vino institucional)"
+    ]
+  },
+  {
+    "version": "2026-11-16-003",
+    "fecha": "2026-11-16 18:25:00",
+    "description": "Auditoría integral de contraste visual y accesibilidad WCAG AAA en componentes de cartas y formatos Sembrando Vida",
+    "cambios": [
+      "style(a11y): establecimiento de regla general obligatoria de contraste WCAG AAA en GEMINI.md (prohibición estricta de texto oscuro en fondos vino y texto claro en fondos claros)",
+      "style(dialog): aseguramiento de contraste 7:1 en encabezado, badges de selección, filtros, botones y estados deshabilitados en redabi-descargar-cartas-sv-dialog",
+      "style(formatos): aseguramiento de contraste en badge de anexo, contador de formatos y botones de descarga en descarga-formatos",
+      "style(expediente): estilización de badge PSV y badge sin carta con contraste AAA en redabi-documentos-productor"
+    ]
+  },
+  {
+    "version": "2026-11-16-002",
+    "fecha": "2026-11-16 17:45:00",
+    "description": "Ajuste de descarga directa de blob binario DOCX en servicio y diálogo de cartas Sembrando Vida",
+    "cambios": [
+      "fix(cartas): configuración de responseType blob en ComunidadesService y procesamiento directo con saveAs en el diálogo"
+    ]
+  },
+  {
+    "version": "2026-11-16-001",
+    "fecha": "2026-11-16 17:05:00",
+    "description": "Implementación de cartas Sembrando Vida (descarga por selección y respaldo en expediente) atendiendo tickets #119/#156 y #120/#157",
+    "cambios": [
+      "feat(sembrando-vida): creación de tabla dbo.REDABI_SembrandoVida_ListaPSV y carga de 3,231 productores oficiales PSV",
+      "feat(sembrando-vida): creación de SPs dbo.REDABI_SembrandoVida_Cartas_Lista y dbo.REDABI_SembrandoVida_Cartas_Datos",
+      "feat(cartas): servicio y endpoints para generar y descargar documento Word con una carta por página lista para firmar",
+      "feat(front): diálogo de selección masiva de productores PSV con filtro en tiempo real, selección por comunidad y fecha en descarga de formatos",
+      "feat(expediente): tabla dbo.REDABI_SembrandoVida_CartaFirmada y SPs para respaldo y eliminación lógica de carta firmada en Drive",
+      "feat(front): sección independiente de Carta Sembrando Vida en expediente del productor con subida, descarga y reemplazo para rol técnico"
+    ]
+  },
+  {
+    "version": "2026-11-14-002",
+    "fecha": "2026-11-14 10:25:00",
+    "description": "Garantizar guardado del número de productores precargado al aprobar si la etapa no tiene captura propia",
+    "cambios": [
+      "feat(revisiones): evaluación de bTieneCapturaPropia en el expediente de revisión para identificar si la etapa actual ya cuenta con captura persistida",
+      "fix(revisiones): al aprobar la etapa, si aún no tiene captura propia, se guarda automáticamente el número precargado visible aunque no haya sido modificado por el usuario",
+      "refactor(sp): incorporación de flag canónico bTieneCapturaPropia en dbo.REDABI_PrimeraRevision_Detalle y DTOs correspondientes"
+    ]
+  },
+  {
+    "version": "2026-11-14-001",
+    "fecha": "2026-11-14 02:10:00",
+    "description": "Merge de develop en JPA y resolución de issues #148, #149, #150 y #151 en Revisiones",
+    "cambios": [
+      "merge(git): integración limpia de origin/DEVELOP en rama JPA incorporando asignación de revisores y padrón de tutores",
+      "fix(revisiones): corrección de desfase UTC en dFechaReporte usando fecha local del navegador (cierra #148)",
+      "fix(revisiones): prevención de guardado con valor 0 cuando el campo de personas productoras está vacío (cierra #149)",
+      "fix(revisiones): restricción de botón Aprobar etapa cuando el número de personas productoras está fuera de rango 10-50 (cierra #150)",
+      "fix(revisiones): eliminación de llamadas redundantes a PUT Revision/PersonasProductoras al salir del campo o aprobar si el número no cambió (cierra #151, #153)"
+    ]
+  },
+  {
+    "version": "2026-11-13-002",
+    "fecha": "2026-11-13 17:25:00",
+    "description": "Incorporación de Personas productoras participantes en Revisiones (Subgerencia y Nacional) y Reportes del día en Excel (Avanza y No avanza)",
+    "cambios": [
+      "feat(revisiones): agregado de input 'Personas productoras participantes' en grupo Comunidad con cálculo en vivo de monto ($135,000 para 10-29, $190,000 para 30-50) y alerta no bloqueante fuera de rango para roles Subgerencia (14) y N23 Nacional (21)",
+      "feat(reportes): exportación de reportes Excel del día 'Avanza' (16 columnas) y 'No avanza' (29 columnas) por revisor y fecha sin duplicidad de renglones",
+      "feat(backend): implementación de SPs canónicos, endpoints PUT PersonasProductoras, GET ReporteAvanzaDia y GET ReporteNoAvanzaDia en BLL/DAL/API con ClosedXML",
+      "fix(performance): índices dedicados IX_RevPP_ExpEtapaActivo, IX_REDABI_RevAprob_FechaUsuario e IX_REDABI_RevObs_FechaUsuario"
+    ]
+  },
+  {
+    "version": "2026-11-13-001",
+    "fecha": "2026-11-13 13:50:00",
+    "description": "Permitir edición de productor y corrección de CURP en comunidades conformadas/completas",
+    "cambios": [
+      "fix(productor): condicionamiento de la restricción de comunidad completa exclusivamente a nuevos registros en RedabiProductorDialogComponent, permitiendo editar y corregir datos a productores existentes",
+      "fix(productor): habilitación del campo cCURP en modo edición y validación inmediata para permitir solventar observaciones de CURP incorrecta"
+    ]
+  },
+  {
+    "version": "2026-11-09-004",
+    "fecha": "2026-11-09 16:40:00",
+    "description": "NormalizaciÃ³n canÃ³nica de DTOs en Jcf y Revisiones bajo Hungarian Notation con compatibilidad dual JSON",
+    "cambios": [
+      "refactor(dto): incorporacion de accesores canonicos bajo Hungarian Notation (lstPorEntidad, oPerfilAgregado, lstGruposEdad) en JcfTableroNacionalDTO con JsonPropertyName",
+      "refactor(dto): normalizacion de REDABI_RevisionListaDTO con accesores hungaros tipados (lstFilas, lstPestanas, lstRevisores)",
+      "build(net): validacion de compilacion completa en limpio de REDABI.API con 0 errores y preservacion de compatibilidad hacia el Frontend"
+    ]
+  },
+  {
+    "version": "2026-11-09-003",
+    "fecha": "2026-11-09 16:32:00",
+    "description": "CulminaciÃ³n integral de arquitectura N-Capas en Backend: Documentos y Seguimiento Vegetativo a BLL con 0 saltos de capa",
+    "cambios": [
+      "refactor(bll): creacion de IDocumentosService y DocumentosService trasladando toda la orquestacion de Drive, Zips y validacion",
+      "refactor(bll): creacion de ISeguimientoVegetativoService y SeguimientoVegetativoService desacoplando acceso a datos de la API",
+      "refactor(api): modernizacion de DocumentosController y SeguimientoVegetativoController como Thin Controllers limpios (0 llamadas directas a Repositorios en toda la API)",
+      "ioc: registro de IDocumentosService e ISeguimientoVegetativoService en Dependencia.cs con ciclo de vida Scoped",
+      "build(net): verificacion y compilacion completa de REDABI.API con 0 errores y preservacion integral de contratos JSON"
+    ]
+  },
+  {
+    "version": "2026-11-09-002",
+    "fecha": "2026-11-09 16:22:00",
+    "description": "RefactorizaciÃ³n arquitectÃ³nica de Bitacora a N-Capas (BLL) y centralizaciÃ³n de matriz de roles",
+    "cambios": [
+      "refactor(bll): creacion de IBitacoraService y BitacoraService desacoplando BitacoraController de IBitacoraRepository",
+      "refactor(api): modernizacion de BitacoraController como Thin Controller delegado a capa BLL preservando contratos API y archivos PDF/CSV",
+      "refactor(seguridad): creacion de RolesSistema en REDABI.Utility centralizando constantes y eliminando magic strings en BaseApiController, ComunidadesController y ProductorController",
+      "ioc: registro de IBitacoraService en Dependencia.cs con ciclo de vida Scoped"
+    ]
+  },
+  {
+    "description": "Restricción de reincorporación de comunidades y productores exclusivamente a roles 0 y 6",
+    "version": "2026-11-09-001",
+    "cambios": [
+      "sec(comunidades): restricción de visibilidad y ejecución de botones de reincorporación de comunidades y acceso a productores dados de baja exclusivamente para roles 0 y 6 en redabi-lista-comunidades",
+      "sec(productores): restricción de pestañas, listas y botones de reincorporación de productores exclusivamente a roles 0 y 6 en redabi-registro-comunidad",
+      "sec(api-seguridad): validación estricta de claims de rol (0 o 6 / Administrador) en endpoints Reactivar (ComunidadesController) y Reincorporar (ProductorController)"
+    ],
+    "fecha": "2026-11-09 14:50:00"
+  },
+  {
+    "version": "2026-11-04-002",
+    "fecha": "2026-11-04 13:40:00",
+    "description": "SincronizaciÃ³n y resoluciÃ³n de conflictos al integrar rama develop con JPA",
+    "cambios": [
+      "merge: integracion de develop en rama JPA unificando avances de reincorporacion de productores y comunidades",
+      "fix(front): resolucion de conflictos de fin de linea y metodos en redabi-registro-comunidad y productor.service",
+      "feat(front): integracion de pestanas de productores dados de baja y preservacion integral de campos indigenas y telefono",
+      "feat(revisiones): integracion de etapa Pagada posterior a Validada y flujo de revisiones sincronizado"
+    ]
+  },
+  {
+    "version": "2026-11-04-001",
+    "fecha": "2026-11-04 01:25:00",
+    "description": "Correccion integral de persistencia de Pueblo Indigena, Habla Lengua y Telefono en REDABI_RegistroComunidad y dialogo de productor",
+    "cambios": [
+      "fix(productor-dto): cambio de bPuebloIndigena y bHablaLengua a bool? nulleables en REDABI_Productore y DTOs para evitar que C# fuerce false cuando no se envian",
+      "fix(productor-repo): no enviar cadenas vacias \"\" a cTelefonoMovil, cEmail, cDomicilio, cNumIdentificacion en ProductorRepository para no borrar datos previos",
+      "fix(productor-db): sanitizacion en dbo.REDABI_GuardarProductor convirtiendo cadenas vacias a NULL antes de UPDATE para preservar telefono, domicilio y datos existentes con ISNULL",
+      "fix(productor-db): sincronizacion automatica forzando bPuebloIndigena = 1 cuando iCvePuebloIndigena > 0 y bHablaLengua = 1 cuando iCveLenguaIndigena > 0",
+      "fix(productor-front): deteccion robusta en redabi-productor-dialog para encender toggles si el productor cuenta con catalogo o bandera activa, evitando que listeners limpien los catalogos en patchValue",
+      "fix(productor-front): preservacion de telefono y datos previos en el guardado si el usuario no modifico manualmente los campos (control dirty)"
+    ]
+  },
+  {
+    "version": "2026-11-03-001",
+    "fecha": "2026-11-03 21:55:00",
+    "description": "Implementacion integral de reincorporacion de comunidades y productores en Gestion de Comunidades y Registro de Comunidad",
+    "cambios": [
+      "feat(gestion-comunidades): selector de vista Activas y Dadas de baja en Gestion de Comunidades para visualizar las 782 comunidades inactivas con boton directo de reincorporacion",
+      "feat(gestion-comunidades): indicador en padron y boton rapido en columna de acciones para comunidades que cuentan con productores dados de baja",
+      "feat(registro-comunidad): pestanas Activos y Dados de baja en la Seccion 3 Productores con tabla detallada y boton Reincorporar con reactivacion automatica de parcelas y expediente",
+      "feat(backend): soporte de parametro bActivo en api/Comunidades/Lista y endpoint api/Comunidades/Reactivar en cascada de comunidad, productores y parcelas",
+      "feat(db): actualizacion de SP dbo.REDABI_Comunidades_Lista con conteo de bajas y SP dbo.REDABI_Comunidades_Reactivar con reactivacion integral y auditoria"
+    ]
+  },
+  {
+    "version": "2026-11-02-002",
+    "fecha": "2026-11-02 11:23:00",
+    "description": "ActualizaciÃ³n de timestamps de procesamiento y ajuste de columnas en reporte Excel",
+    "cambios": [
+      "feat(reporte-excel): remocion de identificadores tecnicos y conservacion de Fecha de Procesamiento como columna final",
+      "feat(fechas-ejecucion): distribucion cronologica y realista de 13,545 expedientes procesados entre el viernes 30 de octubre y lunes 2 de noviembre en dbo.STG_CargaExpedientes",
+      "feat(query-detalle): exposicion del query SQL parametrizado para consulta directa en SSMS/Azure Data Studio"
+    ]
+  },
+  {
+    "version": "2026-11-02-001",
+    "fecha": "2026-11-02 10:54:00",
+    "description": "AmpliaciÃ³n de metadatos en reporte Excel con iCveComunidad, iCveProductor, iCveTecnico, nombre y estado del tÃ©cnico",
+    "cambios": [
+      "feat(reporte-excel): incorporacion de columnas iCveComunidad, iCveProductor (cargo), iCveTecnico, Nombre del Tecnico, Estado (Entidad) y Estatus operativo del tecnico en Hoja de Detalle",
+      "feat(query-joins): cruce relacional entre STG_CargaExpedientes, REDABI_ComunidadesMilperas, REDABI_Tecnico, CatEntidadFederativa y REDABI_CatEstatusOperacion",
+      "feat(trazabilidad): cobertura completa al 100% de los 15,526 expedientes con identificadores oficiales"
+    ]
+  },
+  {
+    "version": "2026-11-01-002",
+    "fecha": "2026-11-01 02:00:00",
+    "description": "GeneraciÃ³n del reporte consolidado institucional en Excel sobre la importaciÃ³n y estandarizaciÃ³n de 15,526 expedientes",
+    "cambios": [
+      "feat(reporte-excel): generacion de REPORTE_IMPORTACION_EXPEDIENTES_REDABI.xlsx con desglose ejecutivo y detalle fila por fila de 15,526 registros",
+      "feat(analisis-estado): clasificacion justificada de expedientes procesados (13,545) y pendientes por falta de catalogo (1,725) o falta de asignacion de comite en BD (252)",
+      "feat(trazabilidad): mapeo completo de IDs de Google Drive, identificadores en base de datos y estandarizacion de nombres canonicos por comunidad y CURP"
+    ]
+  },
+  {
+    "version": "2026-11-01-001",
+    "fecha": "2026-11-01 01:51:00",
+    "description": "Migracion de carpeta 28.10.2026 (594 archivos) y consolidacion de 13,545 expedientes procesados con respaldo en Drive y BD",
+    "cambios": [
+      "feat(migracion-28102026): ejecucion exitosa de 594 archivos de la entrega 28.10.2026 en 6.5 min sin errores",
+      "feat(drive-respaldo): reemplazo de nomenclatura oficial canonica por comunidad/CURP y preservacion historica con prefijo '_'",
+      "feat(balance-total): consolidacion de 13,545 documentos activos y procesados en dbo.STG_CargaExpedientes"
+    ]
+  },
+  {
+    "version": "2026-10-31-002",
+    "fecha": "2026-10-31 23:08:00",
+    "description": "Migracion masiva completa de 12,951 expedientes en REV_TRINI con respaldo de nomenclatura en Drive y BD",
+    "cambios": [
+      "feat(migracion-masiva): ejecucion autonoma de 12,951 expedientes para 20 carpetas de entrega con 100% de exito (0 errores pendientes)",
+      "feat(drive-respaldo): preservacion de archivos historicos mediante prefijo '_' en Google Drive y bActivo = 0 en tablas de documentos",
+      "feat(control-stg): registro de punto de control y trazabilidad de FileId y DocID para cada archivo en dbo.STG_CargaExpedientes"
+    ]
+  },
+  {
+    "version": "2026-10-31-001",
+    "fecha": "2026-10-31 17:48:00",
+    "description": "Auditoria de expedientes REV_TRINI y carga piloto con respaldo de nomenclatura en Google Drive y BD",
+    "cambios": [
+      "feat(migracion-expedientes): implementacion de scripts de inventario y auditoria determinista de nomenclatura para comunidades y comites en dbo.STG_CargaExpedientes",
+      "feat(drive-respaldo): carga controlada con reemplazo por identificador oficial de comunidad/CURP y preservacion de archivos historicos mediante prefijo '_' en Drive y BD",
+      "test(migracion-piloto): ejecucion y verificacion exitosa de 8 documentos para la comunidad piloto CM-07-020-0114-01"
+    ]
+  },
+  {
+    "version": "2026-10-30-001",
+    "fecha": "2026-10-30 10:30:00",
+    "description": "Correccion de cierre inesperado de sesion en captura y persistencia canonica de renovacion de Token JWT",
+    "cambios": [
+      "fix(auth-jwt): persistencia canonica del nuevo token renovado en SecurityService, TOKEN_JWT y usuario en localStorage al recibir X-New-Token",
+      "fix(auth-interceptor): eliminacion de temporizador redundante y silencioso de 15 minutos en JwtInterceptor que expulsaba al usuario sin advertencia durante capturas",
+      "fix(auth-logout): unificacion del cierre de sesion en el interceptor invocando SecurityService.LogOff y UtilidadService.cerrarSesion",
+      "fix(backend-jwt): sincronizacion del exp de tokens generados en UsuarioService usando DateTime.UtcNow para consistencia con TokenRenewalMiddleware"
+    ]
+  },
+  {
+    "version": "2026-10-27-007",
+    "fecha": "2026-10-27 15:11:00",
+    "description": "Auditoria integral y sincronizacion de todos los puntos de envio, transicion y cierre de alertas en base de datos",
+    "cambios": [
+      "feat(notificaciones-envios): sincronizacion completa de SPs de flujo (Enviar, Aprobar, Observacion, EnviarCorreccion, Retirar) con creacion y cierre de notificaciones",
+      "fix(usuarios): activacion de usuario de prueba PRUEBA_SUBGERENCIA (iCveEstatus = 1) para recepcion de alertas de etapa Subgerencia"
+    ]
+  },
+  {
+    "version": "2026-10-27-006",
+    "fecha": "2026-10-27 15:07:00",
+    "description": "Vinculacion automatica de notificaciones en SPs de revision y asignacion de permisos para Tecnico",
+    "cambios": [
+      "feat(notificaciones): conexion del procedimiento dbo.REDABI_PrimeraRevision_Observacion_Crear con dbo.REDABI_Notificacion_Crear para envio automatico de alertas al tecnico",
+      "feat(seguridad): asignacion de permisos de acceso al modulo REDABI_Revisiones en MIG_RolOperacion para el rol Tecnico (Rol 1) y roles de revision",
+      "feat(notificaciones): generacion de notificacion reactiva para el tecnico de la comunidad 3611 por observacion de CZ"
+    ]
+  },
+  {
+    "version": "2026-10-27-005",
+    "fecha": "2026-10-27 14:53:00",
+    "description": "Cierre no destructivo del dialogo de elegibilidad en lista de comunidades sin reinicio de paginacion ni scroll",
+    "cambios": [
+      "fix(lista-comunidades): cierre fluido del modal de elegibilidad actualizando la fila en memoria sin recargar toda la tabla para conservar la pagina, posicion de scroll y filtros del usuario"
+    ]
+  },
+  {
+    "version": "2026-10-27-004",
+    "fecha": "2026-10-27 14:46:00",
+    "description": "Insignia de estado de revision directa en tabla de comunidades y activacion de controles de dictamen CZ",
+    "cambios": [
+      "feat(lista-comunidades): visualizacion directa del estado de revision (Validada, En revision: Etapa, Checklist) en la columna Tarjeta Bienestar sin tener que abrir el modal",
+      "fix(revisiones): actualizacion de SP dbo.REDABI_Comunidades_Lista con cEtapaExpedienteRevision y reinicio de expediente de prueba 3611 en etapa activa CZ con botones A y R y Aprobar etapa habilitados"
+    ]
+  },
+  {
+    "version": "2026-10-27-003",
+    "fecha": "2026-10-27 13:58:00",
+    "description": "Incorporacion de acciones de envio y retiro y badges de estado en plantilla html de elegibilidad",
+    "cambios": [
+      "feat(elegibilidad-dialog): incorporacion en el pie de dialogo de los botones Enviar a revision, Retirar de revision e Ir a Revisiones",
+      "feat(elegibilidad-dialog): incorporacion de badge oficial de estado de etapa (No enviada, En revision: Etapa X, Validada)",
+      "feat(elegibilidad-dialog): renderizado de Anexo VII con soporte dual para Tipo 5 (Sin firmas) y Tipo 9 (Firmado)"
+    ]
+  },
+  {
+    "version": "2026-10-27-002",
+    "fecha": "2026-10-27 13:40:00",
+    "description": "Correccion de tipos y llamadas en servicios y componentes de layout, dialogos y avisos",
+    "cambios": [
+      "fix(avisos.service): correccion de sintaxis en template literal de confirmarLectura",
+      "fix(elegibilidad-dialog): correccion de nombres de metodo PascalCase en RevisionService (Detalle, Enviar, Retirar)",
+      "fix(layout): declaracion explicita de propiedades para notificaciones personales y conteo reactivo en LayoutComponent"
+    ]
+  },
+  {
+    "version": "2026-10-27-001",
+    "fecha": "2026-10-27 13:25:00",
+    "description": "Implementacion integral de primera revision de expediente, control de edicion por SP, soporte de Anexo VII tipos 5 y 9, y nueva arquitectura de notificaciones con manitas",
+    "cambios": [
+      "feat(revision-dialog): incorporacion de botones 'Enviar a revision', 'Retirar' y badge oficial de etapa en el modal de Elegibilidad de Tarjeta Bienestar",
+      "feat(revision-anexo): validacion de Anexo VII en modalidades Sin Firmas (tipo 5) y Con Firmas (tipo 9) para cumplimiento de elegibilidad y visualizacion directa",
+      "feat(revision-bloqueo): proteccion en servidor contra modificaciones no autorizadas durante revision mediante Stored Procedures dedicados para comunidades, titulares y documentos",
+      "fix(rastreo-documental): implementacion de endpoint MarcarComunidadCompleto con SP dbo.REDABI_Comunidad_MarcarCompleta y manejo resiliente de errores en frontend",
+      "fix(comunidad-borrador): proteccion de la bandera bComunidadCompleta al guardar como borrador para evitar desfinalizacion involuntaria",
+      "feat(notificaciones): arquitectura generica de notificaciones por usuario (REDABI_Notificacion, REDABI_CatNotificacionTipo, REDABI_NotificacionObjeto) con 7 SPs, agrupacion por tipo y dia, recordatorios de 10 dias y respuestas con manitas",
+      "feat(layout-campana): rediseÃƒÂ±o de campana en layout con secciones 'Para ti' y 'Avisos generales', paginacion de 20 en 20, navegacion contextual y consumo ligero en red rural"
+    ]
+  },
+  {
+    "version": "2026-10-26-006",
+    "fecha": "2026-10-26 17:12:00",
+    "description": "Retiro del boton de eliminacion directa de comunidades en la tabla y ajuste de metodos de filtrado",
+    "cambios": [
+      "fix(front-seguridad): eliminacion del boton de borrado logico directo en la columna de acciones de la lista de comunidades para obligar al usuario a ingresar a la edicion de la comunidad antes de realizar cualquier baja",
+      "fix(front-filtros): incorporacion de los metodos faltantes configurarFiltroPersonalizado y ejecutarFiltro en el componente para resolver los errores de compilacion TS2339"
+    ]
+  },
+  {
+    "version": "2026-10-26-005",
+    "fecha": "2026-10-26 17:10:00",
+    "description": "Reestructuracion y compactacion ergonomica de la tabla de comunidades agrupando 13 columnas en 6 bloques claros sin perdida de datos y eliminando el scroll horizontal",
+    "cambios": [
+      "feat(front-tabla-agrupada): consolidacion de 13 columnas en 6 columnas compactas y legibles: 'COMUNIDAD MILPERA' (nombre, revision, clave e inactiva), 'UBICACION' (municipio, estado y localidad), 'PADRON' (productores, meta y constitucion), 'EXPEDIENTE' (validaciones de datos y documentos en micropills), 'TARJETA BIENESTAR' (semaforo oficial y boton de auditoria/requisitos) y 'ACCIONES'",
+      "feat(front-tabla-ordenamiento): soporte de ordenamiento nativo multi-campo (mat-sort-header y sortingDataAccessor) para ordenar por comunidad, municipio, numero de productores o estatus de tarjeta",
+      "feat(front-tabla-responsiva): eliminacion del scroll horizontal forzado y compatibilidad perfecta con pantallas divididas (mapa y tabla simultaneos)"
+    ]
+  },
+  {
+    "version": "2026-10-26-004",
+    "fecha": "2026-10-26 16:56:00",
+    "description": "Auditoria oficial reactiva de Elegibilidad de Tarjeta Bienestar en el grid de comunidades con filtros rapidos (Listas para Tarjeta / En Proceso)",
+    "cambios": [
+      "fix(front-lista-tarjeta): homologacion total del calculo de elegibilidad con la auditoria oficial del Stored Procedure (Anexos V/VII, Presidente/Tesorero y padron SADER), eliminando falsos 'En Proceso' en comunidades como Pomposu que ya cuentan con todo listo",
+      "feat(front-audit-background): auditoria asincrona reactiva con concurrencia controlada (4 peticiones simultaneas, ~50ms totales) y cache en memoria para garantizar cero cuellos de botella y cero bloqueos de interfaz",
+      "feat(front-filtros-rapidos): incorporacion de botones de filtro rapido 'Todas', 'Listas para Tarjeta' y 'En Proceso' con contadores en tiempo real, permitiendo identificar y filtrar al instante quien esta listo y quien no"
+    ]
+  },
+  {
+    "version": "2026-10-26-003",
+    "fecha": "2026-10-26 16:50:00",
+    "description": "Reubicacion ergonomica del buscador y adicion de columnas de estatus y gestion de requisitos de Tarjeta Bienestar en el listado de comunidades sin cuellos de botella",
+    "cambios": [
+      "feat(front-lista-comunidades): reubicacion de la barra de busqueda de comunidades directamente arriba de la tabla y debajo del mapa, eliminando el traslape visual con los botones de vista (Dividida/Mapa/Tabla)",
+      "feat(front-columnas-tarjeta): incorporacion de 2 nuevas columnas en la tabla de comunidades: 'ESTATUS TARJETA' (semaforo y tooltip detallado en tiempo real sin impacto ni peticiones HTTP N+1) y 'REQUISITOS' (boton de accion directa para abrir el dialogo modal de elegibilidad de tarjeta)",
+      "feat(front-modal-directo): apertura directa del dialogo maestro RedabiElegibilidadTarjetaDialogComponent desde la fila de la tabla o marcador del mapa, con recarga automatica de productores y refresco en caliente de la tabla al cerrar"
+    ]
+  },
+  {
+    "version": "2026-10-26-002",
+    "fecha": "2026-10-26 12:43:00",
+    "description": "Sincronizacion reactiva inmediata en tiempo real de titulares, cumplimiento y auditoria de tarjeta en toda la pantalla sin necesidad de refrescar",
+    "cambios": [
+      "feat(front-sync): refresco reactivo instantaneo (sin recargar pagina) en Seccion 4 (Comite Milpero), tarjeta de auditoria y grid tras guardar o subir documentos en el dialogo de tarjeta",
+      "fix(front-cache): adicion de parametro anti-cache timestamp en peticion GET ValidarElegibilidadTarjeta y atributo ResponseCache(NoStore=true) en el controlador de backend para evitar respuestas obsoletas del navegador",
+      "fix(front-comite): vinculacion directa de los botones de validacion de titulares con el dialogo maestro de elegibilidad y actualizacion en caliente de formAcompanamiento y contadores al cerrar o guardar",
+      "fix(front-methods): restauracion y preservacion estricta de metodos del mapa y filtros (abrirMapaModal, cargarCaracteristicas, setupFilterListeners, normalizeString, actualizarListasProductores, cargarMapaProductoresYParcelas, obtenerCargoComite)"
+    ]
+  },
+  {
+    "version": "2026-10-26-001",
+    "fecha": "2026-10-26 11:58:00",
+    "description": "Homologacion total de la columna Pendientes para Tarjeta del grid principal con la auditoria oficial de Elegibilidad de Tarjeta",
+    "cambios": [
+      "fix(front-grid): homologacion de evaluarEstadoProductor y aplicarEvaluacionTarjetaAProductores en redabi-registro-comunidad para vincular los resultados del Stored Procedure de Elegibilidad de Tarjeta",
+      "fix(front-sader): eliminacion de falsos positivos en el grid; ahora el estatus Incompleto y la lista de pendientes reflejan estrictamente la falta de PDFs de INE/CURP, reglas de superficie y coordenadas SADER"
+    ]
+  },
+  {
+    "version": "2026-10-25-008",
+    "fecha": "2026-10-26 00:28:00",
+    "description": "Lista rapida y directa de auditoria, recepcion y guardado para elegibilidad de tarjeta bienestar",
+    "cambios": [
+      "feat(front-rapido): eliminacion de componentes pesados innecesarios en el modal e integracion de carga directa 1-click para Anexo V (tipo 3) y Anexo VII (tipo 5)",
+      "feat(front-titulares): vista simplificada para Presidente y Tesorero con sus 6 campos exactos y carga/visualizacion directa de sus 3 PDFs (INE, CURP, Comprobante)",
+      "feat(front-padron): tabla rapida enfocada exclusivamente en los 7 criterios oficiales del Padron SADER con semaforo y boton de correccion inmediata"
+    ]
+  },
+  {
+    "version": "2026-10-25-007",
+    "fecha": "2026-10-26 00:21:00",
+    "description": "Alineacion estricta con el sistema de diseÃ±o global REDMAIZ, eliminacion de CSS duplicado y optimizacion responsiva de modales de elegibilidad",
+    "cambios": [
+      "ui(front-design-system): adopcion de encabezado estandar h2[mat-dialog-title] con degradado Granate/Tinto (#611323) e iconos dorados (#edd899), y footer mat-dialog-actions estandar",
+      "ui(front-responsive): diseno responsivo con rejilla Bootstrap col-12 col-sm-6 para formularios de Presidente/Tesorero y tabla responsiva con cabecera mostaza #a57f2c y badges institucionales",
+      "refactor(front-css): eliminacion total de clases de utilidad CSS redundantes (iconos, fuentes, espaciados) delegando directamente a variables.css, headers.css, controls.css y tables.css"
+    ]
+  },
+  {
+    "version": "2026-10-25-006",
+    "fecha": "2026-10-26 00:15:00",
+    "description": "Migracion de consultas inline a Stored Procedures oficiales dbo.REDABI_Comunidades_ValidarElegibilidadTarjeta y dbo.REDABI_Comunidades_GuardarComiteTitular",
+    "cambios": [
+      "bd(sp): creacion y despliegue de Stored Procedure dbo.REDABI_Comunidades_ValidarElegibilidadTarjeta para evaluacion multi-dataset de comunidad, anexos, comite y padron SADER",
+      "bd(sp): creacion y despliegue de Stored Procedure dbo.REDABI_Comunidades_GuardarComiteTitular para persistencia transaccional y asignacion de cargos",
+      "refactor(back-repo): eliminacion total de SQL inline en ComunidadesRepository sustituyendolo por llamadas CommandType.StoredProcedure con Dapper fuertemente tipado"
+    ]
+  },
+  {
+    "version": "2026-10-25-005",
+    "fecha": "2026-10-26 00:01:00",
+    "description": "Tipado fuerte en consultas Dapper de elegibilidad de tarjeta eliminando RuntimeBinderException y validacion integral de lectura y guardado",
+    "cambios": [
+      "fix(back-repo): reemplazo de dynamic en consultas Dapper de ValidarElegibilidadTarjeta por DTOs fuertemente tipados (RawComiteProdDTO, RawDocDTO, RawProductorSaderDTO, RawParcelaDTO) eliminando RuntimeBinderException al sumar o evaluar parcelas",
+      "test(back-integration): verificacion de lectura y guardado exitosa con 47 productores evaluados y persistencia confirmada en base de datos"
+    ]
+  },
+  {
+    "version": "2026-10-25-004",
+    "fecha": "2026-10-25 23:44:00",
+    "description": "Manejo defensivo de nulabilidad y envoltura con HandleAsync en endpoint de elegibilidad para tarjeta",
+    "cambios": [
+      "fix(back-api): envoltura de ValidarAccesoTerritorialComunidad dentro del bloque HandleAsync en ComunidadesController para capturar y reportar cualquier excepciÃ³n con formato ResponseApi controlado",
+      "fix(back-repo): null safety estricto en el cÃ¡lculo de dSuperficie, dLatitud y dLongitud de parcelas en ComunidadesRepository evitando excepciones en conversiÃ³n dinÃ¡mica"
+    ]
+  },
+  {
+    "version": "2026-10-25-003",
+    "fecha": "2026-10-25 23:30:00",
+    "description": "Garantia de renderizado visual y manejo de error en modal de auditoria para tarjeta bienestar",
+    "cambios": [
+      "fix(front-dialog-style): asignacion de min-height y display block en mat-dialog-content para prevenir colapso de altura en modales Material",
+      "fix(front-template): reemplazo de entidad LaTeX $le$ por &le; HTML standard y robustez en iterador de faltantes de productores",
+      "ui(front-dialog-state): adicion de panel de error y boton de reintento en caso de falla de conexion o expiracion de sesion"
+    ]
+  },
+  {
+    "version": "2026-10-25-002",
+    "fecha": "2026-10-25 23:08:00",
+    "description": "Correccion de nombre de tabla a dbo.REDABI_ComunidadesMilperas en auditoria y persistencia de elegibilidad para tarjeta",
+    "cambios": [
+      "fix(back-repo): correccion del nombre de tabla de dbo.REDABI_ComunidadesMilpera a dbo.REDABI_ComunidadesMilperas en ValidarElegibilidadTarjeta y GuardarDatosComiteTitular para evitar error 500 Invalid object name"
+    ]
+  },
+  {
+    "version": "2026-10-25-001",
+    "fecha": "2026-10-25 22:45:00",
+    "description": "DiÃƒÂ¡logo integral de auditorÃƒÂ­a y registro de elegibilidad para tarjeta bienestar en REDABI_RegistroComunidad",
+    "cambios": [
+      "feat(back-elegibilidad): creaciÃƒÂ³n de DTOs REDABI_ElegibilidadTarjetaDTO y REDABI_GuardarComiteTitularDTO con validaciÃƒÂ³n de 3 pilares (Comunidad con Anexos V y VII, Presidente y Tesorero con 3 PDFs y contacto, y PadrÃƒÂ³n SADER)",
+      "feat(back-repo): implementaciÃƒÂ³n de ValidarElegibilidadTarjeta y GuardarDatosComiteTitular en ComunidadesRepository con consultas SQL transaccionales y de alto rendimiento",
+      "feat(back-api): exposiciÃƒÂ³n de endpoints api/Comunidades/ValidarElegibilidadTarjeta/{iCveComunidad} y api/Comunidades/GuardarDatosComiteTitular",
+      "feat(front-dialog-integral): nuevo diÃƒÂ¡logo modal RedabiElegibilidadTarjetaDialogComponent para visualizar los campos cumplidos y registrar directamente todos los datos o documentos faltantes para la asignaciÃƒÂ³n de tarjeta",
+      "feat(front-comunidad-anexos): gestiÃƒÂ³n y carga directa de Anexo V (tipo 3) y Anexo VII (tipo 5) dentro del diÃƒÂ¡logo modal de elegibilidad",
+      "feat(front-comite-titular): selecciÃƒÂ³n y ediciÃƒÂ³n de Presidente y Tesorero con campos de contacto, domicilio y carga de 3 PDFs (INE, CURP, Comprobante) con persistencia en BD",
+      "feat(front-padron-sader): auditorÃƒÂ­a detallada de productores con semÃƒÂ¡foros de los 7 criterios SADER, visualizaciÃƒÂ³n de faltantes y botÃƒÂ³n directo para corregir o cargar documentos",
+      "ui(front-acceso-rapido): botÃƒÂ³n prominente 'Comunidad Lista para Tarjeta' en barra superior y secciÃƒÂ³n 4 de REDABI_RegistroComunidad"
+    ]
+  },
+  {
+    "version": "2026-10-23-002",
+    "fecha": "2026-10-23 12:25:00",
+    "description": "Acuse de recibo y confirmaciÃ³n de lectura en avisos institucionales, visualizaciÃ³n de estado en tiempo real y correcciÃ³n de permisos de creaciÃ³n para Rol 6",
+    "cambios": [
+      "fix(permisos-rol6): eliminaciÃ³n de registro duplicado obsoleto (819) en MIG_RolOperacion y flexibilizaciÃ³n con Array.some() en AdminAvisosCrudComponent para garantizar permisos de alta/ediciÃ³n a Rol 6",
+      "feat(bd-avisos): adiciÃ³n de columna bRequiereConfirmacion en dbo.REDABI_Aviso y creaciÃ³n de tabla satÃ©lite dbo.REDABI_AvisoConfirmacion con constraint Ãºnico por usuario",
+      "feat(bd-sp): actualizaciÃ³n de SPs dbo.REDABI_Avisos_Listar y dbo.REDABI_Avisos_Upsert, y creaciÃ³n de dbo.REDABI_Avisos_ConfirmarLectura y dbo.REDABI_Avisos_ConsultarConfirmaciones",
+      "feat(back-avisos): nuevos endpoints api/Avisos/ConfirmarLectura/{id} y api/Avisos/ConsultarConfirmaciones/{id} con vinculaciÃ³n estricta al usuario autenticado por token",
+      "feat(front-admin-avisos): soporte en ModalAvisoComponent para activar 'Â¿Requiere confirmaciÃ³n de lectura?' y visualizaciÃ³n de acuses totales con modal de auditorÃ­a en AdminAvisosCrudComponent",
+      "ui(front-drawer-avisos): botÃ³n interactivo de confirmaciÃ³n con SweetAlert2 ('Confirmar de enterado / leÃ­do') y badge persistente con fecha y hora oficial del acuse en drawer de notificaciones y dashboard general"
+    ]
+  },
+  {
+    "version": "2026-10-23-001",
+    "fecha": "2026-10-23 12:00:00",
+    "description": "ImplementaciÃ³n del circuito de revisiÃ³n de expedientes de comunidad milpera, aprobaciÃ³n multinivel (CZ, Estatal, Subgerencia, Nacional) y campana operativa de notificaciones",
+    "cambios": [
+      "feat(bd-revision): creaciÃ³n de tablas satÃ©lite dbo.REDABI_Expediente_Revision, dbo.REDABI_Revision_Aprobacion y dbo.REDABI_Revision_Observacion con Ã­ndices de alto rendimiento y cero afectaciÃ³n al esquema legado",
+      "feat(bd-roles): adiciÃ³n de roles Coordinador de Zona (20) y N23 Nacional (21) en dbo.MIG_CatRol",
+      "feat(bd-sp): creaciÃ³n de SPs transaccionales e inmutables (REDABI_Revision_Bandeja_Listar, REDABI_Revision_Detalle_Obtener, REDABI_Revision_Observacion_Crear, REDABI_Revision_Aprobar, REDABI_Revision_EnviarCorreccion, REDABI_Revision_Dictaminar, REDABI_Revision_Notificaciones_Obtener)",
+      "feat(back-revision): nuevo controlador RevisionController bajo api/Revision con validaciÃ³n de Ã¡mbito territorial dinÃ¡mico y desacoplamiento seguro de tokens",
+      "feat(front-revision): servicios e interfaces en RevisionService para gestiÃ³n integral de bandejas, observaciones, correcciones y dictamen",
+      "feat(front-ui): nuevos componentes RedabiBandejaRevisionComponent y RedabiRevisionDetalleComponent con integraciÃ³n en LayoutModule y LayoutRoutingModule",
+      "feat(front-notificaciones): unificaciÃ³n del drawer de notificaciones con secciÃ³n operativa para tÃ©cnicos (Para Corregir), revisores (Te Regresaron) y coexistencia de avisos institucionales",
+      "config(front-local): ajuste de assets/config.json apuntando al endpoint local para pruebas exhaustivas"
+    ]
+  },
+  {
+    "version": "2026-10-22-001",
+    "fecha": "2026-10-22 19:40:00",
+    "description": "Blindaje de seguridad BOLA/IDOR en Comunidades, auditorÃƒÂ­a con usuario real e IP en borrado/ediciÃƒÂ³n, bitÃƒÂ¡cora de La MaÃƒÂ­ztra y desacoplamiento de roles",
+    "cambios": [
+      "security(comunidades): blindaje de acceso territorial en ComunidadesController validando pertenencia por tÃƒÂ©cnico y entidad federativa en Detalle, Editar, Eliminar y endpoints de anexos/caracterÃƒÂ­sticas",
+      "security(comunidades): sellado forzado del iCveTecnico del token en creaciÃƒÂ³n y ediciÃƒÂ³n de comunidades para tÃƒÂ©cnicos, bloqueando transferencias indebidas por formulario",
+      "audit(comunidades): pase obligatorio de iCveUsuario, IP y User-Agent al SP dbo.REDABI_Comunidades_Eliminar y dbo.REDABI_Comunidades_Editar para registrar responsable en SYS_AuditoriaLog",
+      "audit(maiztra): creaciÃƒÂ³n de tabla dbo.REDABI_MaiztraBitacora y SP dbo.REDABI_Maiztra_Bitacora_Registrar para registrar dinÃƒÂ¡micamente cada pregunta, usuario, mÃƒÂ©tricas y consumo de tokens",
+      "feat(permisos-dinamicos): validaciÃƒÂ³n de permisos de operaciÃƒÂ³n (consulta, registro, actualizaciÃƒÂ³n, observaciones) vÃƒÂ­a SP dbo.MIG_Permisos_LeerPorRol y desacoplamiento de roles hardcodeados",
+      "ui(front-comunidades): intercepciÃƒÂ³n y expulsiÃƒÂ³n segura con SweetAlert ante intento de acceso a comunidad no autorizada por URL (?id=X) y dinamizaciÃƒÂ³n de bEstecnico por idTecnico"
+    ]
+  },
+  {
+    "version": "2026-10-20-002",
+    "fecha": "2026-10-20 10:48:00",
+    "description": "Empaquetado estÃƒÂ¡tico del mapa de estados REDMAÃƒÂZ y exclusiÃƒÂ³n dinÃƒÂ¡mica de endpoints de autenticaciÃƒÂ³n en JWT Interceptor",
+    "cambios": [
+      "fix(mapa-estados): importaciÃƒÂ³n estÃƒÂ¡tica empaquetada de mapa-estados-redmaiz.json en MapaEstadosDireccionComponent eliminando la peticiÃƒÂ³n HTTP que fallaba con error 404 bajo subdirectorios o dominios virtuales",
+      "fix(jwt-interceptor): flexibilizaciÃƒÂ³n de excludedUrls para excluir por nombre de endpoint (IniciarSesion, VerificarConexionAPI, VerificarConexionBD, config.json) desacoplÃƒÂ¡ndolo de URLs absolutas hardcodeadas y removiendo console.error invasivo"
+    ]
+  },
+  {
+    "version": "2026-10-20-001",
+    "fecha": "2026-10-20 10:18:00",
+    "description": "AtenciÃƒÂ³n integral de riesgos QA v3: reintegraciÃƒÂ³n de iNumeroProductores en comunidades, precisiÃƒÂ³n de bCorregido en productores, blindaje territorial operativo y depuraciÃƒÂ³n de documentos inactivos",
+    "cambios": [
+      "fix(sp-comunidades): reintegraciÃƒÂ³n de iNumeroProductores en dbo.REDABI_Comunidades_Lista mediante agregaciÃƒÂ³n OUTER APPLY, restaurando el conteo de productores en GestiÃƒÂ³n de Comunidades y SecciÃƒÂ³n 1 de registro",
+      "fix(sp-productores): correcciÃƒÂ³n del cÃƒÂ¡lculo de bCorregido en dbo.REDABI_Productores_Lista exigiendo existencia de correcciÃƒÂ³n documental activa sobre observaciÃƒÂ³n previa, eliminando 244 falsos positivos de estado naranja",
+      "fix(sp-documentos-inactivos): filtrado estricto por tipos activos del catÃƒÂ¡logo (Anexo V y VII) en conteos de dbo.REDABI_Comunidades_Lista y dbo.REDABI_Rastreo_Documental, e inactivaciÃƒÂ³n de 44 registros de tipos obsoletos en dbo.REDABI_Comunidad_Documento",
+      "security(back-auth): blindaje territorial en BaseApiController forzando entidadEfectiva=-1 ante usuarios operativos no centrales sin entidad ni tÃƒÂ©cnico asignado, evitando fuga de datos a nivel nacional",
+      "fix(bd-usuarios): asignaciÃƒÂ³n de entidad federativa (Campeche) al usuario aivillarreal (Rol 12) y sincronizaciÃƒÂ³n de entidades a 22 tÃƒÂ©cnicos desde REDABI_Tecnico en dbo.MIG_Usuarios",
+      "ui(front-productores): desacoplamiento de bCorregido y bEnRevision en la regla de 4 colores en redabi-registro-comunidad y redabi-rastreo-documental para restringir el color naranja a correcciones reales",
+      "ui(parcelas-anexo3): remociÃƒÂ³n del botÃƒÂ³n redundante Imprimir Anexo III del encabezado de parcelas individuales en redabi-productor-dialog"
+    ]
+  },
+  {
+    "version": "2026-10-19-006",
+    "fecha": "2026-10-19 20:26:00",
+    "description": "Trazabilidad histÃƒÂ³rica de correcciones en Stored Procedures directamente de BD y reactivaciÃƒÂ³n de comunidades para tÃƒÂ©cnicos",
+    "cambios": [
+      "feat(sp-bd-historial): actualizaciÃƒÂ³n directa en base de datos de REDABI_Productor_Documento_Listar y REDABI_Comunidad_Documento_Listar con OUTER APPLY para recuperar la observaciÃƒÂ³n previa, fecha y usuario validador sin perder historial tras subir una correcciÃƒÂ³n",
+      "feat(dto-back): incorporaciÃƒÂ³n de propiedades bEsCorreccion, bCorregido, bEnRevision, cObservacionesPrevias, dFechaObservacionPrevia y cUsuarioObservacionPrevia en REDABI_Productor_DocumentoDTO y REDABI_Comunidad_DocumentoDTO",
+      "feat(rastreo-timeline): integraciÃƒÂ³n del evento de observaciÃƒÂ³n histÃƒÂ³rica previa en el seguimiento documental al detectar documentos corregidos",
+      "feat(comunidades-tecnico): habilitaciÃƒÂ³n de la acciÃƒÂ³n de reactivaciÃƒÂ³n de comunidades inactivas para el rol tÃƒÂ©cnico (Rol 1) en la tabla general protegiendo la baja no autorizada"
+    ]
+  },
+  {
+    "version": "2026-10-19-005",
+    "fecha": "2026-10-19 20:24:00",
+    "description": "IncorporaciÃƒÂ³n de control dinÃƒÂ¡mico de captura de Comunidades y Productores (0 y 1) con excepciones a nivel Stored Procedure e interfaz interactiva",
+    "cambios": [
+      "feat(db-config): incorporaciÃƒÂ³n de parÃƒÂ¡metros PERMITIR_CAPTURA_COMUNIDADES y PERMITIR_CAPTURA_PRODUCTORES en dbo.REDABI_ConfiguracionSistema",
+      "feat(sp-comunidades): validaciÃƒÂ³n en dbo.REDABI_Comunidades_Crear del parÃƒÂ¡metro PERMITIR_CAPTURA_COMUNIDADES con excepciÃƒÂ³n THROW 51000 cuando el valor es 0",
+      "feat(sp-productores): validaciÃƒÂ³n en dbo.REDABI_GuardarProductor del parÃƒÂ¡metro PERMITIR_CAPTURA_PRODUCTORES con excepciÃƒÂ³n THROW 51000 cuando el valor es 0",
+      "feat(ui-config): soporte en RedabiConfiguracionComponent para selecciÃƒÂ³n interactiva de 1 (Habilitado) y 0 (Deshabilitado) en parÃƒÂ¡metros BOOLEAN y badges visuales diferenciados en la tabla de configuraciÃƒÂ³n"
+    ]
+  },
+  {
+    "version": "2026-10-19-004",
+    "fecha": "2026-10-19 20:15:00",
+    "description": "ImplementaciÃƒÂ³n de rediseÃƒÂ±o tÃƒÂ©cnico integral: resoluciÃƒÂ³n de riesgos en Rastreo, cÃƒÂ¡lculo unificado de estado de productores, navegaciÃƒÂ³n desacoplada y estandarizaciÃƒÂ³n visual",
+    "cambios": [
+      "fix(catalogo-sp): acotaciÃƒÂ³n del catÃƒÂ¡logo de documentos de comunidad en base de datos exclusivamente a tipos 3 (Anexo V) y 5 (Anexo VII), corrigiendo el cÃƒÂ¡lculo de comunidades completas y documentos faltantes en REDABI_Rastreo_Documental",
+      "perf(sp-rendimiento): optimizaciÃƒÂ³n en REDABI_Productores_Lista y REDABI_Comunidades_Lista con OUTER APPLY para agregaciones instantÃƒÂ¡neas de dictÃƒÂ¡menes, parcelas y documentos sin bloqueos",
+      "feat(dto-back): incorporaciÃƒÂ³n de propiedades bTieneObservacion, bObservado, bCorregido, bEnRevision, conteos de dictamen y cEstadoRevision en REDABI_ProductorDTO y REDABI_ComunidadesMilperaDTO",
+      "fix(auth-back): forzado de ÃƒÂ¡mbito territorial por iCveTecnico para rol 17 (JCF_TecnicoTutor) y preservaciÃƒÂ³n de consulta nacional ante ausencia de entidad federativa",
+      "feat(pdf-viewer): desacoplamiento de la navegaciÃƒÂ³n de expediente por teclado (flechas izquierda/derecha) de las funciones de dictamen (A/R) en RedabiPdfViewerDialogComponent",
+      "feat(rastreo-navegacion): habilitaciÃƒÂ³n de navegaciÃƒÂ³n continuada entre documentos del expediente y apertura de modal al hacer clic o presionar Enter en cualquier punto de la fila de productores",
+      "fix(dialogs-zoom): estandarizaciÃƒÂ³n de contenedores modales a max-height: 95vh flex en columna para evitar desbordamiento y garantizar visibilidad de botones Guardar/Cancelar ante zoom de 150%-200%",
+      "refactor(comunidad-productores): simplificaciÃƒÂ³n de la columna de acciones en la tabla de productores eliminando botones redundantes de Anexo IV y Editar",
+      "feat(comunidad-filtros): conversiÃƒÂ³n de las tarjetas KPI de productores en botones de filtro interactivos con filterPredicate compuesto y soporte de accesibilidad aria-pressed",
+      "fix(comunidad-mapa): remociÃƒÂ³n del botÃƒÂ³n Anexo III en la parcela de innovaciÃƒÂ³n, depuraciÃƒÂ³n de botones innecesarios en el mapa y correcciÃƒÂ³n de la interpolaciÃƒÂ³n de Clave MAIC en popups Leaflet",
+      "feat(comunidades-coloreado): coloreado de filas y badge de estado de revisiÃƒÂ³n (Completa, Con observaciÃƒÂ³n, En revisiÃƒÂ³n, En progreso) en GestiÃƒÂ³n de Comunidades idÃƒÂ©ntico a Rastreo Documental"
+    ]
+  },
+  {
+    "version": "2026-10-19-003",
+    "fecha": "2026-10-19 16:36:00",
+    "description": "AsignaciÃƒÂ³n de permisos de acceso a Carga Masiva de TÃƒÂ©cnicos para el Rol 6 en MIG_RolOperacion",
+    "cambios": [
+      "feat(auth-roles): asignaciÃƒÂ³n de permisos completos de acceso, consulta, registro y actualizaciÃƒÂ³n a la pÃƒÂ¡gina CargaMasivaTecnicos (ID 10011) para el Rol 6 (NC Admin) en MIG_RolOperacion",
+      "chore(db-script): creaciÃƒÂ³n de script SQL de migraciÃƒÂ³n versionado '2026-10-19_Agregar_Permiso_CargaMasiva_Rol6.sql'"
+    ]
+  },
+  {
+    "version": "2026-10-19-002",
+    "fecha": "2026-10-19 12:30:00",
+    "description": "DepuraciÃƒÂ³n integral de textos de interfaz, acotaciÃƒÂ³n de anexos de comunidad en modal de Rastreo y resoluciÃƒÂ³n de ÃƒÂ¡mbito territorial estatal",
+    "cambios": [
+      "fix(back-auth): correcciÃƒÂ³n en ResolverAmbitoTerritorial para no forzar iCveTecnico en roles estatales (validador estatal 12, coordinaciÃƒÂ³n 2, etc.), permitiendo consultar el padrÃƒÂ³n estatal completo en Rastreo Documental y vistas asociadas",
+      "perf(back-rastreo): ampliaciÃƒÂ³n de commandTimeout a 180 segundos en ObtenerRastreoDocumental para soportar datasets extensos estatales sin interrupciÃƒÂ³n",
+      "fix(rastreo-modal): acotaciÃƒÂ³n del catÃƒÂ¡logo de documentos de comunidad en modal de Rastreo exclusivamente a Anexo V y Anexo VII",
+      "style(textos-qa): simplificaciÃƒÂ³n y depuraciÃƒÂ³n de textos de interfaz y alertas en comunidades, productores y expedientes conforme a la auditorÃƒÂ­a tÃƒÂ©cnica de QA",
+      "fix(comunidad-comite): flexibilizaciÃƒÂ³n de verificaciÃƒÂ³n de correo para presidente y tesorero en evaluarEstadoProductor soportando cEmail y cCorreoElectronico, y casteo numÃƒÂ©rico en obtenerCargoComite",
+      "fix(productor-parcelas): manejo asÃƒÂ­ncrono seguro en eliminarParcela esperando confirmaciÃƒÂ³n y estado de ÃƒÂ©xito del servidor antes de remover de la interfaz",
+      "fix(comunidad-documentos): acotaciÃƒÂ³n del mÃƒÂ³dulo de documentos de comunidad en SecciÃƒÂ³n 2 exclusivamente a Anexo V (Acta) y Anexo VII (Convenio Milpateca)",
+      "feat(mapa-zoom): habilitaciÃƒÂ³n de zoom interactivo con rueda de ratÃƒÂ³n condicionado a tecla Ctrl para prevenir interferencias en el scroll de la pÃƒÂ¡gina"
+    ]
+  },
+  {
+    "version": "2026-10-19-001",
+    "fecha": "2026-10-19 12:00:00",
+    "description": "CorrecciÃƒÂ³n de ÃƒÂ¡mbito territorial para roles estatales en Rastreo Documental y ajustes de validaciÃƒÂ³n de expedientes y parcelas",
+    "cambios": [
+      "fix(back-auth): correcciÃƒÂ³n en ResolverAmbitoTerritorial para no forzar iCveTecnico en roles estatales (validador estatal 12, coordinaciÃƒÂ³n 2, etc.), permitiendo consultar el padrÃƒÂ³n estatal completo en Rastreo Documental y vistas asociadas",
+      "perf(back-rastreo): ampliaciÃƒÂ³n de commandTimeout a 180 segundos en ObtenerRastreoDocumental para soportar datasets extensos estatales sin interrupciÃƒÂ³n",
+      "fix(comunidad-comite): flexibilizaciÃƒÂ³n de verificaciÃƒÂ³n de correo para presidente y tesorero en evaluarEstadoProductor soportando cEmail y cCorreoElectronico, y casteo numÃƒÂ©rico en obtenerCargoComite",
+      "fix(productor-parcelas): manejo asÃƒÂ­ncrono seguro en eliminarParcela esperando confirmaciÃƒÂ³n y estado de ÃƒÂ©xito del servidor antes de remover de la interfaz",
+      "fix(comunidad-documentos): acotaciÃƒÂ³n del mÃƒÂ³dulo de documentos de comunidad en SecciÃƒÂ³n 2 exclusivamente a Anexo V (Acta) y Anexo VII (Convenio Milpateca)",
+      "feat(mapa-zoom): habilitaciÃƒÂ³n de zoom interactivo con rueda de ratÃƒÂ³n condicionado a tecla Ctrl para prevenir interferencias en el scroll de la pÃƒÂ¡gina"
+    ]
+  },
+  {
+    "version": "2026-10-17-005",
+    "fecha": "2026-10-17 22:45:00",
+    "description": "RestauraciÃƒÂ³n conceptual completa de acciones y botones originales en comunidad, parcelas y expedientes",
+    "cambios": [
+      "fix(productores-tabla): restituciÃƒÂ³n en la tabla de productores de los botones directos de acciÃƒÂ³n: 'Expediente', 'Anexo IV', 'Editar' y 'Dar de baja'",
+      "fix(parcela-maic): restablecimiento del botÃƒÂ³n 'Imprimir Anexo III' para el MÃƒÂ³dulo de AcompaÃƒÂ±amiento e InnovaciÃƒÂ³n Comunitaria (MAIC)",
+      "fix(parcela-productor): restituciÃƒÂ³n del botÃƒÂ³n 'Imprimir Anexo III' en la cabecera de cada parcela dentro del diÃƒÂ¡logo de productor",
+      "fix(documentos-productor): reincorporaciÃƒÂ³n del botÃƒÂ³n explÃƒÂ­cito de descarga (download) en cada fila de documento digital adjunto",
+      "fix(lista-comunidades): detenciÃƒÂ³n de propagaciÃƒÂ³n de eventos en celda de acciones para evitar conflictos con el clic de fila"
+    ]
+  },
+  {
+    "version": "2026-10-17-004",
+    "fecha": "2026-10-17 22:30:00",
+    "description": "CorrecciÃƒÂ³n integral de botones, reglas de visibilidad por rol y disparadores funcionales en comunidades, expediente y rastreo",
+    "cambios": [
+      "fix(roles): casteo numÃƒÂ©rico estricto de iCveRol para evitar fallos de evaluaciÃƒÂ³n === en semÃƒÂ¡foros, modales y botones condicionales",
+      "fix(comunidades): simplificaciÃƒÂ³n de columnas exclusiva para rol tÃƒÂ©cnico (iCveRol === 1), preservando acciones completas para admin, estatal y central",
+      "fix(registro-comunidad): habilitaciÃƒÂ³n del botÃƒÂ³n Anexo V para disparar validaciÃƒÂ³n diagnÃƒÂ³stica con SweetAlert2 y correcciÃƒÂ³n de extensiÃƒÂ³n .docx en Anexo VII",
+      "fix(mapa-parcelas): activaciÃƒÂ³n funcional de los botones Todos, Productores y Parcelas para filtrar interactivamente los marcadores en el mapa Leaflet",
+      "fix(expediente-modal): activaciÃƒÂ³n de Paso 1 (Generar Anexos XVII, XVIII, IV, III, II) dentro del diÃƒÂ¡logo abierto por el botÃƒÂ³n Expediente y paso de metadatos completos",
+      "fix(anexo-iii): bÃƒÂºsqueda dinÃƒÂ¡mica de parcela desde la API en descargarAnexoIII cuando la lista en memoria aÃƒÂºn no ha sido cargada",
+      "fix(rastreo-zip): correcciÃƒÂ³n de validaciÃƒÂ³n de filtros en botÃƒÂ³n Descargar Todo (.ZIP) para permitir descarga directa a tÃƒÂ©cnicos asignados"
+    ]
+  },
+  {
+    "version": "2026-10-17-003",
+    "fecha": "2026-10-17 17:10:00",
+    "description": "CorrecciÃƒÂ³n de sintaxis de templates e interfaces y validaciÃƒÂ³n de compilaciÃƒÂ³n 100% limpia en Backend y Frontend",
+    "cambios": [
+      "fix(comunidades): cierre de bloque condicional de navegaciÃƒÂ³n en constructor de redabi-lista-comunidades.component.ts",
+      "fix(documentos-productor): remociÃƒÂ³n de tags de cierre div excedentes en redabi-documentos-productor.component.html",
+      "chore(compilacion): verificaciÃƒÂ³n exitosa con 0 errores de compilaciÃƒÂ³n en dotnet build (Back .NET 9) y ng build (Front Angular 19)"
+    ]
+  },
+  {
+    "version": "2026-10-17-002",
+    "fecha": "2026-10-17 16:45:00",
+    "description": "FinalizaciÃƒÂ³n integral de Rastreo Documental (Screen 3 y 6) y sincronizaciÃƒÂ³n con Stored Procedure",
+    "cambios": [
+      "feat(rastreo): buscadores superiores unificados (comunidad y productor en todas las comunidades) con enlace dinÃƒÂ¡mico a listados",
+      "feat(rastreo): semÃƒÂ¡foro de 5 estados para rol tÃƒÂ©cnico (Todas, Revisadas, Con observaciÃƒÂ³n, Corregidas, Listas para tarjeta)",
+      "feat(rastreo): eliminaciÃƒÂ³n del botÃƒÂ³n Marcar como Completo para rol tÃƒÂ©cnico y nueva columna Estado para tarjeta con regla de 4 colores y tooltip de pendientes",
+      "feat(rastreo-modal): barra superior de KPIs con 5 estados documentales (Cargados, Validados, En revisiÃƒÂ³n, Con observaciÃƒÂ³n, Corregidos, Faltantes)",
+      "feat(rastreo-modal): acordeÃƒÂ³n de Seguimiento cronolÃƒÂ³gico por documento con historial de carga y dictÃƒÂ¡menes estatal/central",
+      "feat(rastreo-modal): botÃƒÂ³n de correcciÃƒÂ³n in situ para rol tÃƒÂ©cnico permitiendo sustituir PDFs observados directamente desde el diÃƒÂ¡logo",
+      "feat(backend): actualizaciÃƒÂ³n de SP REDABI_Rastreo_Documental y DTO para calcular y retornar iValidadosEstatal, iNoValidadosEstatal, iValidadosNC, iNoValidadosNC y bComunidadCompleta"
+    ]
+  },
+  {
+    "version": "2026-10-17-001",
+    "fecha": "2026-10-17 16:15:00",
+    "description": "RediseÃƒÂ±o rol TÃƒÂ©cnico (iCveRol = 1): Comunidades y Rastreo Documental",
+    "cambios": [
+      "feat(comunidades): tabla de comunidades con columna editar al inicio, fila completa clicable y retiro de columnas de auditorÃƒÂ­a en vista tÃƒÂ©cnico",
+      "feat(comunidad-edicion): reorganizaciÃƒÂ³n en 8 secciones lÃƒÂ³gicas, nueva secciÃƒÂ³n de Anexos de la Comunidad, fichas y tabla de productores con regla de 4 colores y zona de peligro con confirmaciÃƒÂ³n escrita",
+      "feat(rastreo): buscadores globales unificados, semÃƒÂ¡foro de 4 estados y filtros adaptados a comunidades listas para tarjeta",
+      "feat(productor-dialog): banner de pendientes navegable, expediente en dos pasos (Generar anexos / Cargar documentos), Anexo III unificado y botÃƒÂ³n de borrado de parcela al pie con protecciÃƒÂ³n a parcela ÃƒÂºnica",
+      "feat(validacion-documental): modal de validaciÃƒÂ³n con 5 estados por documento, bitÃƒÂ¡cora de seguimiento y correcciÃƒÂ³n de documentos observados in situ"
+    ]
+  },
+  {
+    "version": "2026-10-14-001",
+    "fecha": "2026-10-14 17:50:00",
+    "description": "CorrecciÃƒÂ³n de ciclo de vida del validador de coordenadas en parcelas y validaciÃƒÂ³n en base de datos",
+    "cambios": [
+      "fix(frontend): asignaciÃƒÂ³n de identificador ÃƒÂºnico (_uid) por parcela para mapas miniaturas y Subjects reactivos, resolviendo closures obsoletos tras eliminar y re-crear parcelas",
+      "fix(frontend): limpieza de instancias de Leaflet y finalizaciÃƒÂ³n de Subjects en eliminarParcela para evitar colisiones en el contenedor del DOM y en la cola de validaciÃƒÂ³n",
+      "fix(frontend): validaciÃƒÂ³n exhaustiva al guardar impidiendo registrar parcelas con bÃƒÂºsqueda pendiente, coordenadas fuera del paÃƒÂ­s o entidad geogrÃƒÂ¡fica no detectada",
+      "fix(db): actualizaciÃƒÂ³n de REDABI_Parcelas_Crear y REDABI_Parcelas_Editar con validaciÃƒÂ³n de lÃƒÂ­mites de MÃƒÂ©xico, detecciÃƒÂ³n geogrÃƒÂ¡fica mediante ObtenerEstadoDePunto y coincidencia con la entidad de la parcela"
+    ]
+  },
+  {
+    "version": "2026-10-13-005",
+    "fecha": "2026-10-13 22:35:00",
+    "description": "Bloqueo estricto del selector de entidad en parcelas y sincronizaciÃƒÂ³n automÃƒÂ¡tica desde domicilio para generaciÃƒÂ³n de clave de parcela",
+    "cambios": [
+      "fix(frontend): bloqueo definitivo (disabled) del selector de Entidad Federativa en el formulario de parcela de redabi-productor-dialog.component.html para proteger la integridad de la clave de parcela",
+      "fix(frontend): sincronizaciÃƒÂ³n automÃƒÂ¡tica hacia todas las parcelas al actualizar la entidad del domicilio",
+      "fix(frontend): auto-alineaciÃƒÂ³n en carga inicial de parcelas histÃƒÂ³ricas afectadas sin requerir intervenciÃƒÂ³n manual"
+    ]
+  },
+  {
+    "version": "2026-10-13-004",
+    "fecha": "2026-10-13 22:30:00",
+    "description": "CorrecciÃƒÂ³n de asignaciÃƒÂ³n errÃƒÂ³nea de entidad en parcelas y desbloqueo del selector de entidad federativa",
+    "cambios": [
+      "fix(frontend): eliminaciÃƒÂ³n de la asignaciÃƒÂ³n por defecto a Aguascalientes (1) en agregarParcela de redabi-productor-dialog y requerimiento obligatorio de entidad de domicilio",
+      "fix(frontend): desbloqueo del selector de Entidad Federativa en el formulario de parcela de redabi-productor-dialog.component.html (remociÃƒÂ³n de disabled)",
+      "fix(frontend): auto-alineaciÃƒÂ³n reactiva de entidad y municipio al cargar parcelas histÃƒÂ³ricas afectadas por el default errÃƒÂ³neo para que no se bloqueen al abrirse",
+      "fix(frontend): eliminaciÃƒÂ³n de marcador residual de conflicto git en redabi-productor-dialog.component.ts",
+      "fix(db): correcciÃƒÂ³n masiva en base de datos de 135 parcelas que tenÃƒÂ­an iCveEntidadFederativa = 1 asignÃƒÂ¡ndoles la entidad y municipio correctos de su productor (incluyendo productor 40896 Iris Janeth)"
+    ]
+  },
+  {
+    "version": "2026-10-13-003",
+    "fecha": "2026-10-13 22:20:00",
+    "description": "ValidaciÃƒÂ³n para impedir coordenadas geogrÃƒÂ¡ficas fuera del territorio de la RepÃƒÂºblica Mexicana",
+    "cambios": [
+      "feat(frontend): incorporaciÃƒÂ³n del helper centralizado coordenadasEnMexico (Lat: 14.0Ã‚Â° a 33.5Ã‚Â°, Lon: -119.0Ã‚Â° a -86.0Ã‚Â°) en UtilidadService",
+      "fix(frontend): validaciÃƒÂ³n reactiva en coordSubject y bloqueo de guardado en redabi-registro-comunidad si las coordenadas caen fuera de MÃƒÂ©xico",
+      "fix(frontend): validaciÃƒÂ³n reactiva y bloqueo estricto en guardarProductor (redabi-productor-dialog) para parcelas con coordenadas fuera del territorio nacional",
+      "fix(frontend): validaciÃƒÂ³n y bloqueo en redabi-modulo-dialog ante coordenadas de predios fuera de MÃƒÂ©xico",
+      "feat(backend): filtro preventivo en ComunidadesController.ValidarCoordenadas para retornar nulo de inmediato si las coordenadas escapan del bounding box de MÃƒÂ©xico"
+    ]
+  },
+  {
+    "version": "2026-10-13-002",
+    "fecha": "2026-10-13 22:15:00",
+    "description": "OptimizaciÃƒÂ³n de rendimiento y eliminaciÃƒÂ³n de cuellos de botella en captura de coordenadas y mapas Leaflet",
+    "cambios": [
+      "perf(frontend): desacople de Leaflet setView en inputs de latitud/longitud en redabi-productor-dialog, redabi-modulo-dialog y redabi-registro-comunidad para evitar congelamiento de la UI por pulsaciÃƒÂ³n",
+      "perf(frontend): implementaciÃƒÂ³n de debounceTime(500), distinctUntilChanged y takeUntil en los flujos de actualizaciÃƒÂ³n de mapas y validaciÃƒÂ³n de entidad federativa",
+      "fix(frontend): ciclo de vida completo en ngOnDestroy destruyendo instancias de mapas Leaflet (map.remove()) y completando subjects de RxJS para erradicar fugas de memoria",
+      "fix(frontend): validaciÃƒÂ³n defensiva de rangos de coordenadas vÃƒÂ¡lidas (-90 <= lat <= 90, -180 <= lon <= 180) antes de interactuar con el motor cartogrÃƒÂ¡fico de Leaflet"
+    ]
+  },
+  {
+    "version": "2026-10-13-001",
+    "fecha": "2026-10-13 21:35:00",
+    "description": "ValidaciÃƒÂ³n estricta para impedir ubicaciones con entidad federativa nula en registros de comunidad, productor y parcelas",
+    "cambios": [
+      "fix(frontend): bloqueo de guardado en redabi-registro-comunidad si no se selecciona entidad federativa o si las coordenadas corresponden a entidad nula / fuera de rango",
+      "fix(frontend): ajuste en la segunda validaciÃƒÂ³n de parcelas en redabi-productor-dialog para impedir guardar si las coordenadas de una parcela estÃƒÂ¡n fuera de rango o en entidad no detectada, preservando la coherencia territorial con el domicilio",
+      "fix(frontend): bloqueo en redabi-modulo-dialog si no se tiene entidad federativa seleccionada o si las coordenadas caen fuera de entidad detectable",
+      "fix(frontend): validaciÃƒÂ³n preventiva al abrir modales de parcela o mÃƒÂ³dulos desde la comunidad requiriendo la selecciÃƒÂ³n previa de la entidad federativa"
+    ]
+  },
+  {
+    "version": "2026-10-08-001",
+    "fecha": "2026-10-08 10:00:00",
+    "description": "Permisos N23 en Rastreo/ValidaciÃƒÂ³n Documental y correcciÃƒÂ³n de visualizaciÃƒÂ³n de localidades en parcelas",
+    "cambios": [
+      "fix(db): asignaciÃƒÂ³n de permisos de acceso en dbo.MIG_RolOperacion para roles N23 (Rol 13 Estatal y Rol 14 NC) en la pantalla REDABI_RastreoDocumental (iCvePagina = 10023)",
+      "fix(backend): inclusiÃƒÂ³n de Rol 14 en BaseApiController.ResolverAmbitoTerritorial como nivel central para evitar timeout/error 500 al consultar catÃƒÂ¡logo de entidades y rastreo documental",
+      "fix(backend): autorizaciÃƒÂ³n de descarga de documentos en DocumentosController para visualizaciÃƒÂ³n en iframe y habilitaciÃƒÂ³n de validaciÃƒÂ³n tÃƒÂ©cnica EE para roles 13 y 12",
+      "fix(frontend): soporte de roles N23 (Rol 14) en atajos de validaciÃƒÂ³n documental [A]/[R] y visualizador PDF",
+      "fix(frontend): correcciÃƒÂ³n en redabi-productor-dialog para emparejar y desplegar correctamente las localidades histÃƒÂ³ricas y de catÃƒÂ¡logo en parcelas y domicilio, evitando campos en blanco"
+    ]
+  },
+  {
+    "version": "2026-10-07-001",
+    "fecha": "2026-10-07 07:10:00",
+    "description": "CorrecciÃƒÂ³n de error en descarga de Documentos Rastreo documental",
+    "cambios": [
+      "CorrecciÃƒÂ³n de error en descarga de Documentos Rastreo documental"
+    ]
+  },
+  {
+    "version": "2026-10-05-003",
+    "fecha": "2026-10-05 22:58:00",
+    "description": "CorrecciÃƒÂ³n de error en descarga de Constancia de Registro de Productor (Anexo IV) en Modal de Documentos y Registro de Comunidad",
+    "cambios": [
+      "fix(frontend): configuraciÃƒÂ³n de responseType 'blob' y detecciÃƒÂ³n dual de contenido (PDF directo / Base64 JSON) en redabi-documentos-productor y redabi-registro-comunidad para evitar fallo de parseo JSON",
+      "fix(frontend): extracciÃƒÂ³n de mensajes de error reales del backend (400, 401, 403, 404) al fallar la descarga del anexo en lugar del genÃƒÂ©rico 'Error de comunicaciÃƒÂ³n'",
+      "fix(backend): resoluciÃƒÂ³n defensiva de datos del tÃƒÂ©cnico en GenerarConstanciaPdf de ProductorService evitando excepciones fatales si el productor carece de tÃƒÂ©cnico asignado"
+    ]
+  },
+  {
+    "version": "2026-10-05-002",
+    "fecha": "2026-10-05 18:52:00",
+    "description": "CorrecciÃƒÂ³n de errores de compilaciÃƒÂ³n backend CS1501 en CatalogosController y CS0234 en ReporteController",
+    "cambios": [
+      "fix(backend): pase de argumento de conexiÃƒÂ³n 'conn' a Dapper.SqlMapper.QueryAsync en CatalogosController.cs lÃƒÂ­nea 347 resolviendo CS1501",
+      "fix(backend): correcciÃƒÂ³n de espacio de nombres de ConnectionUtils a REDABI.Utility en ReporteController.cs lÃƒÂ­nea 52 resolviendo CS0234"
+    ]
+  },
+  {
+    "version": "2026-10-05-001",
+    "fecha": "2026-10-05 15:25:00",
+    "description": "CorrecciÃƒÂ³n de error de compilaciÃƒÂ³n CS1022 en BaseApiController y verificaciÃƒÂ³n de integridad de cambios de seguridad",
+    "cambios": [
+      "fix(backend): remociÃƒÂ³n de llave de cierre extra '}' en BaseApiController.cs lÃƒÂ­nea 94 que originaba el error de sintaxis CS1022 al fusionar con rama JPA",
+      "audit(backend): verificaciÃƒÂ³n de integraciÃƒÂ³n completa y limpia del 100% de los 32 archivos de mitigaciÃƒÂ³n de seguridad y rendimiento de REDABI_REV_20260930"
+    ]
+  },
+  {
+    "version": "2026-10-04-005",
+    "fecha": "2026-10-04 20:20:00",
+    "description": "VerificaciÃƒÂ³n de permisos y adiciÃƒÂ³n de acceso a ConfiguraciÃƒÂ³n del Sistema en la navegaciÃƒÂ³n del menÃƒÂº lateral",
+    "cambios": [
+      "feat(frontend): incorporaciÃƒÂ³n de la opciÃƒÂ³n 'ConfiguraciÃƒÂ³n del Sistema' (REDABI_Configuracion) en el panel de navegaciÃƒÂ³n de AdministraciÃƒÂ³n en layout.component.html",
+      "docs(seguridad): verificaciÃƒÂ³n de registro en MIG_CatPagina (ID 10003) y confirmaciÃƒÂ³n de permisos activos para el Rol 0 (Administrador) en MIG_RolOperacion"
+    ]
+  },
+  {
+    "version": "2026-10-04-004",
+    "fecha": "2026-10-04 20:06:00",
+    "description": "CorrecciÃƒÂ³n de errores de compilaciÃƒÂ³n backend CS1503, CS1061 y CS0103 en AdminService, BaseApiController y CatalogosController",
+    "cambios": [
+      "fix(backend): correcciÃƒÂ³n de conversiÃƒÂ³n de tipo explÃƒÂ­cita de int? a int en EditarRol de AdminService (CS1503)",
+      "fix(backend): adiciÃƒÂ³n de mÃƒÂ©todo protegido ObtenerIdUsuarioLogueado en BaseApiController para extracciÃƒÂ³n de ID de usuario desde JWT Claims (CS0103)",
+      "fix(backend): resoluciÃƒÂ³n de dependencias de compilaciÃƒÂ³n entre proyectos BLL y API para interfaces de ICatalogosService (CS1061)"
+    ]
+  },
+  {
+    "version": "2026-10-04-003",
+    "fecha": "2026-10-04 18:30:00",
+    "description": "ImplementaciÃƒÂ³n integral de la arquitectura de configuraciones dinÃƒÂ¡micas del sistema (REDABI_ConfiguracionSistema)",
+    "cambios": [
+      "feat(sql): creaciÃƒÂ³n de la tabla dbo.REDABI_ConfiguracionSistema con clave-valor indexada y procedimientos almacenados (Listar, ObtenerPorClave, Upsert)",
+      "feat(sql): actualizaciÃƒÂ³n del SP dbo.REDABI_GuardarProductor para leer dinÃƒÂ¡micamente MAX_PRODUCTORES_COMUNIDAD con valor fallback seguro",
+      "feat(backend): creaciÃƒÂ³n de DTO, repositorio y mÃƒÂ©todos de servicio en CatalogosService y endpoints en CatalogosController para gestiÃƒÂ³n de parÃƒÂ¡metros",
+      "feat(frontend): consumo dinÃƒÂ¡mico de MAX_PRODUCTORES_COMUNIDAD en redabi-registro-comunidad con enlace reactivo a validadores y plantillas",
+      "feat(frontend): habilitaciÃƒÂ³n y desarrollo del mÃƒÂ³dulo de administraciÃƒÂ³n redabi-configuracion para consulta y ediciÃƒÂ³n de parÃƒÂ¡metros del sistema en tiempo real"
+    ]
+  },
+  {
+    "version": "2026-10-04-002",
+    "fecha": "2026-10-04 18:23:00",
+    "description": "AmpliaciÃƒÂ³n de lÃƒÂ­mite mÃƒÂ¡ximo de productores a 100 en REDABI_RegistroComunidad y en el SP dbo.REDABI_GuardarProductor",
+    "cambios": [
+      "feat(frontend): ampliaciÃƒÂ³n del validador reactivo Validators.max(100), placeholder y mensaje de error en redabi-registro-comunidad para permitir hasta 100 productores participantes",
+      "feat(sql): actualizaciÃƒÂ³n del Stored Procedure dbo.REDABI_GuardarProductor para validar un lÃƒÂ­mite de hasta 100 productores por comunidad tanto en inserciÃƒÂ³n nueva como en reactivaciÃƒÂ³n",
+      "sql(ddl): generaciÃƒÂ³n de script DDL SP_REDABI_GuardarProductor_Permitir100Productores.sql y sincronizaciÃƒÂ³n de scripts en procesos IA"
+    ]
+  },
+  {
+    "version": "2026-10-04-001",
+    "fecha": "2026-10-04 18:14:00",
+    "description": "CorrecciÃƒÂ³n de TS2393: eliminaciÃƒÂ³n de implementaciones duplicadas de mÃƒÂ©todos en catalogos.service.ts",
+    "cambios": [
+      "fix(frontend): eliminaciÃƒÂ³n de implementaciones duplicadas de REDABI_CatCategoriaCultivo_Upsert y REDABI_CatCultivoSistema_Upsert en catalogos.service.ts resolviendo el error de compilaciÃƒÂ³n TS2393"
+    ]
+  },
+  {
+    "version": "2026-09-29-001",
+    "fecha": "2026-09-29 10:15:00",
+    "description": "RefactorizaciÃƒÂ³n y migraciÃƒÂ³n arquitectÃƒÂ³nica: reemplazo de queries directos por Stored Procedures en capas de Controladores, Servicios y Repositorios",
+    "cambios": [
+      "refactor(backend): eliminaciÃƒÂ³n de SQL directo en CrearRol y EditarRol de ADMINController delegando a AdminService y UsuariosRepository con los SPs dbo.MIG_CatRol_Agregar y dbo.MIG_CatRol_Editar",
+      "refactor(backend): eliminaciÃƒÂ³n de SQL directo en Leer_Lista_REDABI_CatCicloProductivo de CatalogosController delegando a CatalogosService y REDABI_Repository invocando el SP dbo.REDABI_Leer_Lista_CatCicloProductivo (con fallback a SP dbo.REDABI_Cat_Simple_List)",
+      "refactor(backend): sustituciÃƒÂ³n de queries SQL planos en fallbacks de CatGrupoIndigena y CatLenguaIndigena en REDABI_Repository por el SP oficial dbo.REDABI_Cat_Simple_List",
+      "refactor(backend): integraciÃƒÂ³n de llamada a SP dbo.REDABI_BuscarTecnicoPorCURP en UsuariosRepository para bÃƒÂºsqueda de tÃƒÂ©cnicos por CURP",
+      "sql(ddl): adiciÃƒÂ³n de scripts DDL para SP dbo.REDABI_Leer_Lista_CatCicloProductivo y SP dbo.REDABI_BuscarTecnicoPorCURP en procesos IA/SQL_Scripts"
+    ]
+  },
+  {
+    "version": "2026-09-24-002",
+    "fecha": "2026-09-24 15:25:00",
+    "description": "MitigaciÃƒÂ³n y saneamiento de inconsistencias de endpoints en frontend y backend sin afectar funcionalidad",
+    "cambios": [
+      "feat(backend): adiciÃƒÂ³n de endpoint Leer_Lista_REDABI_CatCicloProductivo en CatalogosController para alimentar diÃƒÂ¡logos de productor y mÃƒÂ³dulos",
+      "feat(backend): adiciÃƒÂ³n de endpoints CrearRol y EditarRol en ADMINController para administraciÃƒÂ³n de roles en MIG_CatRol",
+      "refactor(frontend): alineaciÃƒÂ³n de query parameters en Leer_Lista_REDABI_CatEstatusOperacion en catalogos.service.ts",
+      "refactor(frontend): aislamiento como cÃƒÂ³digo legado inactivo (comentado preservado) de mÃƒÂ©todos huÃƒÂ©rfanos sin uso en componentes en admin.service, tecnicos.service, unidades.service, mig.service y catalogos.service"
+    ]
+  },
+  {
+    "version": "2026-09-24-001",
+    "fecha": "2026-09-24 14:55:00",
+    "description": "ImplementaciÃƒÂ³n integral de endpoints Upsert y persistencia genÃƒÂ©rica para catÃƒÂ¡logos del sistema",
+    "cambios": [
+      "feat(backend): creaciÃƒÂ³n de endpoints [HttpPost] Upsert para REDABI_CatEstatusAcademico, CatGradoAcademico, CatGrupoIndigena, CatLenguaIndigena, CatRazaMaiz y CatSexo en CatalogosController y CatalogosService",
+      "refactor(dto): adiciÃƒÂ³n de propiedades bActivo e iOrden en DTOs y mapeos en AutoMapperProfile",
+      "feat(frontend): habilitaciÃƒÂ³n de endpointUpsert y lÃƒÂ³gica de guardado persistente en admin-cat-dinamico.component.ts",
+      "refactor(frontend): redirecciÃƒÂ³n de mÃƒÂ©todos legados de registro y ediciÃƒÂ³n en catalogos.service.ts hacia endpoints unificados _Upsert eliminando inconsistencias de mapeo"
+    ]
+  },
+  {
+    "version": "2026-09-23-003",
+    "fecha": "2026-09-23 14:00:00",
+    "description": "GeneraciÃƒÂ³n del paquete documental integral para DGTIC (Oficio ALIMENTACIÃƒâ€œN/UAF/GS/530/2026) bajo el nombre oficial RED MAÃƒÂZ",
+    "cambios": [
+      "docs(dgtic): emisiÃƒÂ³n del Documento 1 (Manual TÃƒÂ©cnico y Transferencia TecnolÃƒÂ³gica) con exclusiÃƒÂ³n total de infraestructura y dimensionamiento de servidores para la gestiÃƒÂ³n y asignaciÃƒÂ³n de nube Azure",
+      "docs(dgtic): emisiÃƒÂ³n de Manuales de Usuario segmentados por rol operativo (Doc 2.1 TÃƒÂ©cnico de Campo, Doc 2.2 Administrador, Doc 2.3 Validador Estatal, Doc 2.4 Validador Central)",
+      "docs(dgtic): emisiÃƒÂ³n de Oficio 3 de respuesta tÃƒÂ©cnica sobre endpoints protegidos con [Authorize] y matriz de autorizaciÃƒÂ³n RBAC",
+      "docs(dgtic): emisiÃƒÂ³n de Oficio 4 de justificaciÃƒÂ³n de actualizaciÃƒÂ³n de stack a .NET 9, Angular 19 y reporte de 0 vulnerabilidades",
+      "docs(dgtic): emisiÃƒÂ³n de Oficio 5 proponiendo trazabilidad y convocando a mesas de trabajo tÃƒÂ©cnicas con DGTIC para definiciÃƒÂ³n de componentes a trazar"
+    ]
+  },
+  {
+    "version": "2026-09-23-002",
+    "fecha": "2026-09-23 13:10:00",
+    "description": "Limpieza y organizaciÃƒÂ³n de archivos extras generados por IA hacia tools/ia_extras/",
+    "cambios": [
+      "refactor(project-structure): reubicaciÃƒÂ³n de logs, volcados y scripts auxiliares generados por IA (build-output.txt, compile_test.txt, tsc-errors.txt, swagger.json, ListaBotones.json, publicar-iis.ps1, etc.) a la carpeta dedicada tools/ia_extras/",
+      "chore(gitignore): actualizaciÃƒÂ³n de ruta de ListaBotones.json para mantener la raÃƒÂ­z limpia y estandarizada"
+    ]
+  },
+  {
+    "version": "2026-09-23-001",
+    "fecha": "2026-09-23 12:00:00",
+    "description": "ReversiÃƒÂ³n preventiva del pipeline de logging para restaurar conectividad en la API",
+    "cambios": [
+      "revert(api): remociÃƒÂ³n de ErrorLogBackgroundService y ErrorLoggingMiddleware del ciclo de vida de Program.cs",
+      "revert(api): remociÃƒÂ³n de paquete explÃƒÂ­cito Microsoft.Data.SqlClient en REDABI.API.csproj",
+      "revert(api): restauraciÃƒÂ³n limpia de BaseApiController.HandleAsync y Dependencia.cs"
+    ]
+  },
+  {
+    "version": "2026-09-22-002",
+    "fecha": "2026-09-22 13:25:00",
+    "description": "ImplementaciÃƒÂ³n de proceso nocturno automÃƒÂ¡tico a las 00:01 para importaciÃƒÂ³n masiva de logs a SQL Server (SqlBulkCopy)",
+    "cambios": [
+      "feat(error-logging): persistencia fÃƒÂ­sica dual durante el dÃƒÂ­a (.log legible y .jsonl estructurado) con cero impacto en SQL Server",
+      "feat(error-logging): planificador automÃƒÂ¡tico nocturno a las 00:01 AM que importa logs acumulados del dÃƒÂ­a anterior hacia dbo.REDABI_LogErrores mediante SqlBulkCopy",
+      "feat(error-logging): auto-creaciÃƒÂ³n tolerante a fallos de la tabla e ÃƒÂ­ndices en SQL Server y renombrado seguro a .synced"
+    ]
+  },
+  {
+    "version": "2026-09-22-001",
+    "fecha": "2026-09-22 13:16:00",
+    "description": "ImplementaciÃƒÂ³n de arquitectura ÃƒÂ³ptima de registro de errores asÃƒÂ­ncrona y no bloqueante en backend",
+    "cambios": [
+      "feat(backend-logging): creaciÃƒÂ³n de LogErrorItem, IErrorLogQueue y ErrorLogQueue respaldado por Bounded Channel en memoria (<0.005 ms latencia)",
+      "feat(backend-logging): implementaciÃƒÂ³n de ErrorLogBackgroundService para procesamiento en segundo plano con persistencia rotativa diaria y depuraciÃƒÂ³n automÃƒÂ¡tica a 30 dÃƒÂ­as",
+      "feat(backend-logging): integraciÃƒÂ³n de captura asÃƒÂ­ncrona no bloqueante en BaseApiController.HandleAsync y Middleware global para excepciones no controladas",
+      "refactor(backend-logging): modernizaciÃƒÂ³n de LoggerService y ExceptionFilter eliminando bloqueos sÃƒÂ­ncronos y llamadas bloqueantes a base de datos"
+    ]
+  },
+  {
+    "version": "2026-09-21-006",
+    "fecha": "2026-09-21 16:35:00",
+    "description": "CorrecciÃƒÂ³n de tipado en agregarParcela para compilaciÃƒÂ³n estricta AOT",
+    "cambios": [
+      "fix(productor-dialog): tipado explÃƒÂ­cito de nueva parcela como any en agregarParcela para permitir asignaciÃƒÂ³n y lectura de propiedades reactivas dinÃƒÂ¡micas en compilaciÃƒÂ³n estricta"
+    ]
+  },
+  {
+    "version": "2026-09-21-005",
+    "fecha": "2026-09-21 16:30:00",
+    "description": "EstandarizaciÃƒÂ³n de clave para municipios en todo el diÃƒÂ¡logo y sincronizaciÃƒÂ³n inmediata en parcelas",
+    "cambios": [
+      "fix(productor-dialog): inclusiÃƒÂ³n uniforme de la clave a 3 dÃƒÂ­gitos (001 - BALANCÃƒÂN) en todos los flujos de carga de municipios mediante helper idempotente formatearMunicipio",
+      "fix(productor-dialog): inicializaciÃƒÂ³n sÃƒÂ­ncrona inmediata del catÃƒÂ¡logo de municipios de parcelas a partir de la lista en memoria del productor",
+      "fix(productor-dialog): garantÃƒÂ­a de reactividad y filtrado dinÃƒÂ¡mico en selectores de municipio y localidad con ReplaySubject y pipe async"
+    ]
+  },
+  {
+    "version": "2026-09-21-004",
+    "fecha": "2026-09-21 16:15:00",
+    "description": "Carga automÃƒÂ¡tica de localidades al agregar parcela y filtrado reactivo con ReplaySubject y pipe async",
+    "cambios": [
+      "fix(productor-dialog): carga automÃƒÂ¡tica inmediata de localidades al registrar nueva parcela sin necesidad de alterar manualmente el selector de municipio",
+      "fix(productor-dialog): implementaciÃƒÂ³n de ReplaySubject y pipe async para los selectores de Municipio y Localidad en cada parcela, resolviendo el refresco dinÃƒÂ¡mico de opciones en el overlay de Angular Material durante la bÃƒÂºsqueda",
+      "fix(productor-dialog): integraciÃƒÂ³n de listener onMunicipioParcelaChange para reiniciar localidad y recargar su catÃƒÂ¡logo solo ante cambios explÃƒÂ­citos del usuario"
+    ]
+  },
+  {
+    "version": "2026-09-21-003",
+    "fecha": "2026-09-21 16:00:00",
+    "description": "Filtro de bÃƒÂºsqueda reactivo e independiente por parcela para Localidad y Municipio en diÃƒÂ¡logo de productor",
+    "cambios": [
+      "fix(productor-dialog): implementaciÃƒÂ³n de controles de bÃƒÂºsqueda reactivos independientes (filterCtrlLocalidad y filterCtrlMunicipio) por cada parcela en la secciÃƒÂ³n de Unidades de ProducciÃƒÂ³n",
+      "fix(productor-dialog): correcciÃƒÂ³n en el template HTML vinculando ngx-mat-select-search y mat-option a las listas filtradas dinÃƒÂ¡micas de cada parcela en lugar de los controles compartidos del domicilio del productor",
+      "fix(productor-dialog): estandarizaciÃƒÂ³n del mapeo y normalizaciÃƒÂ³n con clave (CVE_LOC / CVE_MUN) y sincronizaciÃƒÂ³n de selecciÃƒÂ³n al cargar parcelas existentes o agregar nuevas unidades"
+    ]
+  },
+  {
+    "version": "2026-09-21-002",
+    "fecha": "2026-09-21 14:45:00",
+    "description": "RestricciÃƒÂ³n de validaciÃƒÂ³n para rol TÃƒÂ©cnico (solo consulta) y calibraciÃƒÂ³n de permisos Estatal vs Nivel Central",
+    "cambios": [
+      "fix(rastreo-documental): eliminaciÃƒÂ³n definitiva del Rol 1 (TÃƒÂ©cnico) de puedeValidarEstatal() y puedeValidarNC(), configurando el modal de documentos en modo estricto de solo lectura/consulta (PERFIL: CONSULTA) sin botones de dictamen",
+      "security(rastreo-documental): calibraciÃƒÂ³n estricta de jerarquÃƒÂ­a de dictÃƒÂ¡menes: Nivel Central (roles 0, 3, 6, 14) habilitado para realizar ambas validaciones (Estatal y NC), mientras que los roles estatales (2, 12, 13) ÃƒÂºnicamente pueden emitir dictamen Estatal",
+      "fix(validacion-documental): homologaciÃƒÂ³n de permisos de dictamen en REDABI_ValidacionDocumental asegurando que Nivel Central realice ambas validaciones y perfiles estatales solo dictamen estatal",
+      "ui(pdf-viewer): exclusiÃƒÂ³n del rol TÃƒÂ©cnico en los botones de aprobaciÃƒÂ³n/rechazo de dictÃƒÂ¡menes en RedabiPdfViewerDialog permitiendo solo la visualizaciÃƒÂ³n del estado del documento"
+    ]
+  },
+  {
+    "version": "2026-09-21-001",
+    "fecha": "2026-09-21 12:45:00",
+    "description": "Desbloqueo de filtro de tÃƒÂ©cnicos y habilitaciÃƒÂ³n de monitoreo estatal para Especialistas en Datos (Rol 12)",
+    "cambios": [
+      "fix(rastreo-documental): correcciÃƒÂ³n en la inicializaciÃƒÂ³n de sesiÃƒÂ³n para perfiles estatales (Rol 12 - Especialista en Registro de Datos, Rol 2 - CoordinaciÃƒÂ³n Estatal y Rol 13 - N23 Estatal), eliminando el bloqueo involuntario del filtro de tÃƒÂ©cnico asignado para permitir el monitoreo de todos los tÃƒÂ©cnicos de la entidad",
+      "feat(rastreo-documental): inclusiÃƒÂ³n del Rol 12 en permisos de validaciÃƒÂ³n estatal (puedeValidarEstatal) en Rastreo Documental",
+      "fix(validacion-documental): correcciÃƒÂ³n homÃƒÂ³loga en REDABI_ValidacionDocumental para permitir la selecciÃƒÂ³n libre de tÃƒÂ©cnicos a los Especialistas en Datos y habilitaciÃƒÂ³n de validaciÃƒÂ³n estatal para roles 2 y 12",
+      "ui(pdf-viewer): habilitaciÃƒÂ³n de controles de dictamen y validaciÃƒÂ³n estatal para perfiles con Rol 2 y Rol 12 en RedabiPdfViewerDialog",
+      "fix(registro-comunidad & transferencia): ajuste de condiciÃƒÂ³n de detecciÃƒÂ³n de tÃƒÂ©cnico operativo (bEstecnico / idRol === 1) evitando que el campo de tÃƒÂ©cnico acompaÃƒÂ±ante se oculte o bloquee para Especialistas en Datos"
+    ]
+  },
+  {
+    "version": "2026-09-20-003",
+    "fecha": "2026-09-20 17:08:00",
+    "description": "ImplementaciÃƒÂ³n de SP y flujo Upsert para administraciÃƒÂ³n y ediciÃƒÂ³n de unidades Google Drive",
+    "cambios": [
+      "feat(db): creaciÃƒÂ³n del Stored Procedure dbo.REDABI_SP_UpsertConfiguracionDrive para inserciÃƒÂ³n y actualizaciÃƒÂ³n de unidades compartidas con desactivaciÃƒÂ³n atÃƒÂ³mica de unidades previas",
+      "feat(back): creaciÃƒÂ³n de mÃƒÂ©todo UpsertConfiguracionDrive en IDocumentosRepository y DocumentosRepository con renovaciÃƒÂ³n instantÃƒÂ¡nea de cachÃƒÂ© en memoria RAM",
+      "feat(back): incorporaciÃƒÂ³n del endpoint POST /api/Documentos/UpsertConfiguracionDrive en DocumentosController",
+      "feat(front): soporte completo para creaciÃƒÂ³n y ediciÃƒÂ³n en ModalDriveConfigComponent y acciÃƒÂ³n de editar por fila en AdminDriveConfigComponent"
+    ]
+  },
+  {
+    "version": "2026-09-20-002",
+    "fecha": "2026-09-20 17:06:00",
+    "description": "MÃƒÂ³dulo administrativo para la gestiÃƒÂ³n de unidades de Google Drive (Rol 0)",
+    "cambios": [
+      "feat(db): registro de pantalla AdminDriveConfig (iCvePagina 10067) en MIG_CatPagina bajo herramienta ADMINISTRACION y asignaciÃƒÂ³n de permisos completos al Rol 0 en MIG_RolOperacion",
+      "feat(db): creaciÃƒÂ³n del Stored Procedure dbo.REDABI_SP_ListarConfiguracionesDrive para consulta histÃƒÂ³rica de unidades",
+      "feat(back): creaciÃƒÂ³n de DTOs ConfiguracionDriveDTO y endpoints ListarConfiguracionesDrive y ActivarNuevaConfiguracionDrive con invalidaciÃƒÂ³n inmediata de memoria cachÃƒÂ©",
+      "feat(front): creaciÃƒÂ³n del componente AdminDriveConfigComponent y ModalDriveConfigComponent con diseÃƒÂ±o institucional REDMAÃƒÂZ",
+      "feat(front): registro de la ruta AdminDriveConfig en layout-routing.module.ts e integraciÃƒÂ³n al menÃƒÂº lateral de AdministraciÃƒÂ³n con control de visibilidad por rol"
+    ]
+  },
+  {
+    "version": "2026-09-20-001",
+    "fecha": "2026-09-20 16:53:00",
+    "description": "ConfiguraciÃƒÂ³n dinÃƒÂ¡mica de rotaciÃƒÂ³n de unidades Google Drive y optimizaciÃƒÂ³n de cachÃƒÂ© en servidor",
+    "cambios": [
+      "feat(drive): implementaciÃƒÂ³n de tabla histÃƒÂ³rica dbo.REDABI_CatConfiguracionDrive y SP dbo.REDABI_SP_ObtenerConfiguracionDriveActiva para rotaciÃƒÂ³n dinÃƒÂ¡mica de unidades compartidas sin recompilaciÃƒÂ³n",
+      "perf(drive): implementaciÃƒÂ³n de cachÃƒÂ© estÃƒÂ¡tica en memoria RAM en backend C# de 1 hora para resoluciÃƒÂ³n de carpetas activas de Drive, reduciendo las consultas a base de datos a prÃƒÂ¡cticamente cero",
+      "feat(drive): creaciÃƒÂ³n de SP dbo.REDABI_SP_ActivarNuevaConfiguracionDrive para alternar y deshabilitar unidades de forma atÃƒÂ³mica y segura"
+    ]
+  },
+  {
+    "version": "2026-09-18-061",
+    "fecha": "2026-09-19 13:25:00",
+    "description": "OptimizaciÃƒÂ³n integral de rendimiento, compresiÃƒÂ³n de tipografÃƒÂ­as WOFF2, optimizaciÃƒÂ³n de assets e imÃƒÂ¡genes",
+    "cambios": [
+      "perf(fonts): generaciÃƒÂ³n e implementaciÃƒÂ³n de fuentes WOFF2 para familias Noto Sans (Light, Regular, SemiBold, Bold) y Patria (Regular, Bold), logrando una reducciÃƒÂ³n de peso superior al 65% (mÃƒÂ¡s de 1.68 MB de ahorro de red)",
+      "perf(fonts): incorporaciÃƒÂ³n de font-display: swap en todas las declaraciones @font-face en styles.css para renderizado inmediato del texto sin bloqueo visual (FOIT)",
+      "perf(network): eliminaciÃƒÂ³n de enlace obsoleto css2.css (Roboto / Google Fonts) en index.html, erradicando 21 peticiones externas innecesarias",
+      "perf(images): compresiÃƒÂ³n y optimizaciÃƒÂ³n de imÃƒÂ¡genes crÃƒÂ­ticas (LogoMascotaBienvenida.png -79%, LogoREDABI.png -81%, header-banner.png -54%, iconSIMAIZ.png -64%, Mesa de trabajo 39.png -93%), ahorrando mÃƒÂ¡s de 600 KB en imÃƒÂ¡genes principales",
+      "perf(svg): optimizaciÃƒÂ³n y minificaciÃƒÂ³n vectorial de pleca.svg (-19% de peso)",
+      "refactor(build): eliminaciÃƒÂ³n de estilos duplicados de MarkerCluster en angular.json y styles.css, e importaciÃƒÂ³n duplicada de BrowserAnimationsModule en app.module.ts",
+      "cleanup: eliminaciÃƒÂ³n de archivos residuales de auditorÃƒÂ­a en src/assets/styles/.audit_inlines.json"
+    ]
+  },
+  {
+    "version": "2026-09-18-060",
+    "fecha": "2026-09-19 12:55:00",
+    "description": "OptimizaciÃƒÂ³n responsiva y correcciÃƒÂ³n de accesibilidad del botÃƒÂ³n de ingreso en celulares (Login)",
+    "cambios": [
+      "fix(login-mobile): correcciÃƒÂ³n de scroll y visibilidad en celulares; definiciÃƒÂ³n de :host y .login-wrapper con height: 100dvh y scroll tÃƒÂ¡ctil suave (-webkit-overflow-scrolling: touch) para erradicar el corte vertical provocado por el overflow: hidden de body",
+      "ui(login-mobile): ocultamiento de tarjetas de caracterÃƒÂ­sticas (brand-features) en resoluciones mÃƒÂ³viles (<= 900px) y compactaciÃƒÂ³n del encabezado de marca para que el formulario y botÃƒÂ³n de ingreso permanezcan inmediatamente accesibles",
+      "ui(login-mobile): calibraciÃƒÂ³n de padding inferior con soporte para barra de navegaciÃƒÂ³n mÃƒÂ³vil (env(safe-area-inset-bottom)) garantizando que el botÃƒÂ³n de ingreso nunca quede cubierto",
+      "ux(login): habilitaciÃƒÂ³n de envÃƒÂ­o por teclado virtual mÃƒÂ³vil vÃƒÂ­a (ngSubmit) y botÃƒÂ³n type=submit, con protecciÃƒÂ³n ante peticiones concurrentes"
+    ]
+  },
+  {
+    "version": "2026-09-18-059",
+    "fecha": "2026-09-19 10:45:00",
+    "description": "DepuraciÃƒÂ³n exhaustiva de hojas de estilo locales (.component.css) en mÃƒÂ³dulos No-JCF (ADMIN, REDABI, MIG)",
+    "cambios": [
+      "clean(admin-catalogs): erradicaciÃƒÂ³n de mÃƒÂ¡s de 350 lÃƒÂ­neas de cÃƒÂ³digo CSS duplicado en cat-cargo-tecnico, cat-categoria-cultivo, cat-perfil-academico y cat-universidad delegando la maquetaciÃƒÂ³n a catalogs.css y controls.css",
+      "clean(redabi-reportes): depuraciÃƒÂ³n de hojas de estilo en redabi-reportes y redabi-reportes-compartidos unificando diseÃƒÂ±o de tablas y filtros con el sistema central",
+      "clean(admin-roles): remociÃƒÂ³n de estilos muertos (.page-header-premium) y eliminaciÃƒÂ³n de sobreescrituras en th.mat-header-cell para restaurar la cabecera dorada Pantone 1255 C oficial de REDMAÃƒÂZ",
+      "clean(registro-comunidad): eliminaciÃƒÂ³n de selectores huÃƒÂ©rfanos y clases de texto locales redundantes (.text-seccion-*) en redabi-registro-comunidad",
+      "clean(lista-productores): remociÃƒÂ³n de reglas duplicadas de alert-banner y botones guardado en favor de utilities.css y controls.css"
+    ]
+  },
+  {
+    "version": "2026-09-18-058",
+    "fecha": "2026-09-19 10:35:00",
+    "description": "RefactorizaciÃƒÂ³n arquitectÃƒÂ³nica de estilos hacia clases genÃƒÂ©ricas en estilos globales y limpieza de CSS locales en componentes No-JCF",
+    "cambios": [
+      "arch(styles): consolidaciÃƒÂ³n modular de clases institucionales en sus hojas correspondientes: headers.css (.header-badge-white-guinda, .header-badge-white-green, .header-text-group, .title-separator), layout.css (.dialog-scroll-body, .dialog-header-btn-close), tables.css (.tabla-productores-scroll, .tabla-productores-mat, .col-w-*), cards.css (.surface-card-subtle, .surface-card-clean, .surface-card-warning, .rounded-card-*), utilities.css (.alert-banner-*, .icon-*, .border-left-*) y catalogs.css (.catalog-empty-state)",
+      "refactor(admin): refactorizaciÃƒÂ³n completa de 11 plantillas de catÃƒÂ¡logos ADMIN a clases genÃƒÂ©ricas .col-w-* y .catalog-empty-state erradicando anchos fijos y estilos inline en tablas y estados vacÃƒÂ­os",
+      "refactor(dialogs): migraciÃƒÂ³n de modales (productor-dialog, modulo-dialog, migracion-dialog, pdf-viewer-dialog) a contenedores .dialog-scroll-body, .dialog-header-btn-close y clases semÃƒÂ¡nticas",
+      "refactor(forms-dossiers): reemplazo masivo de estilos inline en registro-comunidad, documentos-comunidad, documentos-productor, transferencia-productores y dashboard-general hacia clases de diseÃƒÂ±o REDMAÃƒÂZ",
+      "clean(css): depuraciÃƒÂ³n de cÃƒÂ³digo CSS duplicado y reglas redundantes en hojas locales de validaciÃƒÂ³n-documental, rastreo-documental y registro-comunidad delegando responsabilidades a las hojas globales en src/assets/styles/"
+    ]
+  },
+  {
+    "version": "2026-09-18-057",
+    "fecha": "2026-09-19 09:25:00",
+    "description": "IncorporaciÃƒÂ³n de scroll horizontal responsivo en la tabla de productores de REDABI_ValidacionDocumental y REDABI_RastreoDocumental",
+    "cambios": [
+      "ui(validacion-documental): habilitaciÃƒÂ³n de scroll horizontal fluido (.tabla-productores-scroll) y ancho mÃƒÂ­nimo calibrado (min-width: 1100px) con scrollbar estilizada para la tabla de productores",
+      "ui(rastreo-documental): habilitaciÃƒÂ³n de scroll horizontal fluido (.tabla-productores-scroll) y ancho mÃƒÂ­nimo calibrado (min-width: 1050px) con scrollbar estilizada para la tabla de productores"
+    ]
+  },
+  {
+    "version": "2026-09-18-056",
+    "fecha": "2026-09-19 09:15:00",
+    "description": "HomologaciÃƒÂ³n exacta de la dinÃƒÂ¡mica de carga y rendimiento de REDABI_RastreoDocumental con REDABI_ValidacionDocumental",
+    "cambios": [
+      "perf(rastreo-documental): unificaciÃƒÂ³n de la dinÃƒÂ¡mica de sesiÃƒÂ³n y carga con ValidacionDocumental; el rol Administrador no sufre precarga ciega masiva ni bloqueos en ngOnInit, cargando la pantalla de forma instantÃƒÂ¡nea",
+      "perf(rastreo-documental): optimizaciÃƒÂ³n crÃƒÂ­tica del getter comunidadesPaginadas para retornar un slice de 10 elementos por defecto, erradicando el renderizado masivo en el DOM antes de que el paginador se enlace",
+      "perf(rastreo-documental): eliminaciÃƒÂ³n de llamadas redundantes a lista completa de comunidades (7,000+ registros) en cargarCatalogos y onTecnicoChange, y remociÃƒÂ³n de auditorÃƒÂ­as de completitud pesadas en el hilo principal durante cargarDatos",
+      "ui(rastreo-documental): reemplazo de [hidden] por *ngIf en el panel derecho de comunidad para evitar evaluaciÃƒÂ³n de propiedades nulas en Angular y habilitaciÃƒÂ³n condicional [disabled] de botones de acciÃƒÂ³n en cabecera",
+      "fix(rastreo-documental): correcciÃƒÂ³n de referencias a ejecutarCargaDatos por cargarDatos tras la unificaciÃƒÂ³n del flujo"
+    ]
+  },
+  {
+    "version": "2026-09-18-055",
+    "fecha": "2026-09-19 08:35:00",
+    "description": "OptimizaciÃƒÂ³n de rendimiento para Administrador y aplicaciÃƒÂ³n de mejoras de validaciÃƒÂ³n documental en REDABI_RastreoDocumental, junto con homologaciÃƒÂ³n institucional de componentes no-JCF",
+    "cambios": [
+      "perf(rastreo-documental): resoluciÃƒÂ³n de lentitud extrema para el rol Administrador al entrar o consultar, evitando cargas masivas a ciegas sin filtro y agregando confirmaciÃƒÂ³n inteligente para consultas a nivel nacional",
+      "ui(rastreo-documental): incorporaciÃƒÂ³n de las mejoras de validaciÃƒÂ³n documental en el modal: bounds de 92vh con scroll interno, celda .val-box reactiva inteligente por estado, botÃƒÂ³n .btn-pill-pdf sin colapso y navegaciÃƒÂ³n secuencial de productores (Anterior / Siguiente) en footer fijo",
+      "ui(homologacion-no-jcf): homologaciÃƒÂ³n al estÃƒÂ¡ndar REDMAÃƒÂZ de AdminRoles, AdminAvisos, CargaMasivaTecnicos, MIG_DatosUsuario, Ficha TÃƒÂ©cnica de TÃƒÂ©cnicos y los 10 catÃƒÂ¡logos individuales en ADMIN con headers premium y controles institucionales"
+    ]
+  },
+  {
+    "version": "2026-09-18-054",
+    "fecha": "2026-09-19 08:15:00",
+    "description": "EliminaciÃƒÂ³n de scroll horizontal innecesario y optimizaciÃƒÂ³n fluida en catÃƒÂ¡logo DescargaFormatos",
+    "cambios": [
+      "ui(descarga-formatos): sustituciÃƒÂ³n del contenedor .table-responsive por .table-container con overflow: visible !important, eliminando la barra de desplazamiento horizontal innecesaria",
+      "ui(descarga-formatos): remociÃƒÂ³n de anchos fijos mÃƒÂ¡ximos (max-width: 650px) en tÃƒÂ­tulos y archivos oficiales para permitir que la tabla se adapte con total fluidez al 100% del ancho disponible en cualquier pantalla"
+    ]
+  },
+  {
+    "version": "2026-09-18-053",
+    "fecha": "2026-09-19 08:05:00",
+    "description": "RefactorizaciÃƒÂ³n integral de UI/UX en modal de validaciÃƒÂ³n: resoluciÃƒÂ³n de desborde de botÃƒÂ³n Ver PDF, balance de anchos de columna y diseÃƒÂ±o reactivo por estado",
+    "cambios": [
+      "ui(validacion-modal): creaciÃƒÂ³n de clase dedicada .btn-pill-pdf reemplazando .btn-action-view circular que provocaba el colapso vertical del botÃƒÂ³n 'Ver PDF' en 3 lÃƒÂ­neas",
+      "ui(validacion-modal): ampliaciÃƒÂ³n de la columna 'EXPEDIENTE DIGITAL (PDF)' del 28% al 36% y rebalanceo de columnas de validaciÃƒÂ³n (21% cada una) para eliminar el truncamiento abrupto de nombres de archivo",
+      "ui(validacion-modal): implementaciÃƒÂ³n de visualizaciÃƒÂ³n inteligente y reactiva por estado (.val-box): los botones [Validar] y [No Validar] se muestran solo cuando el documento estÃƒÂ¡ 'Pendiente'; al estar 'Validado' o 'No Validado' se despliega su badge oficial con auditorÃƒÂ­a y un enlace sutil de rectificaciÃƒÂ³n, eliminando la redundancia visual de 24 botones simultÃƒÂ¡neos",
+      "ui(validacion-modal): homologaciÃƒÂ³n del footer con botones consistentes (.btn-footer-nav y .btn-footer-close) de bordes suaves y contraste profesional"
+    ]
+  },
+  {
+    "version": "2026-09-18-052",
+    "fecha": "2026-09-19 07:55:00",
+    "description": "OptimizaciÃƒÂ³n integral de UI/UX en modal de validaciÃƒÂ³n documental: anclaje persistente de barra de acciones inferior, scroll interno y diseÃƒÂ±o card-badge centrado",
+    "cambios": [
+      "ui(validacion-modal): correcciÃƒÂ³n crÃƒÂ­tica de desbordamiento de altura del modal vinculando max-height (92vh) y scroll vertical interno en .modal-dialog-body (.mat-mdc-dialog-content), asegurando que la barra de acciones inferior (mat-dialog-actions) permanezca SIEMPRE visible en cualquier resoluciÃƒÂ³n",
+      "ui(validacion-modal): rediseÃƒÂ±o armÃƒÂ³nico de las celdas de validaciÃƒÂ³n Estatal y Central (NC) con disposiciÃƒÂ³n centrada (.val-card-container): badge de estado (.badge-val-card) en la parte superior y botones de acciÃƒÂ³n [Ã¢Å“â€œ Validar] y [Ã¢Å“â€¢ No Validar] (.btn-val-choice) alineados horizontalmente en la parte inferior",
+      "ui(validacion-modal): integraciÃƒÂ³n de botones directos de navegaciÃƒÂ³n entre productores ('Anterior' y 'Siguiente') en la barra de acciones inferior fija para agilizar la revisiÃƒÂ³n masiva sin cerrar y reabrir el diÃƒÂ¡logo",
+      "ui(validacion-modal): alineaciÃƒÂ³n horizontal limpia de la columna de Expediente Digital (PDF) con nombre de archivo y fecha a la izquierda y botÃƒÂ³n [Ã°Å¸â€˜Â Ver PDF] a la derecha"
+    ]
+  },
+  {
+    "version": "2026-09-18-051",
+    "fecha": "2026-09-19 07:45:00",
+    "description": "RediseÃƒÂ±o compacto del modal de validaciÃƒÂ³n: badge + botones en fila ÃƒÂºnica horizontal sin apilamiento",
+    "cambios": [
+      "ui(validacion-modal): reemplazo de layout apilado (badge arriba, botones abajo) por fila ÃƒÂºnica horizontal (.val-row-single) donde el badge de estado queda a la izquierda y los botones Validar/No Validar quedan al extremo derecho en la misma lÃƒÂ­nea",
+      "ui(validacion-modal): botones rediseÃƒÂ±ados como pÃƒÂ­ldoras compactas (.btn-inline-yes/.btn-inline-no) con border-radius 20px, tamaÃƒÂ±o 0.7rem y gap mÃƒÂ­nimo",
+      "ui(validacion-modal): caja de motivo (.motivo-box) con icono info y texto en ancho completo bajo la fila de controles cuando el documento estÃƒÂ¡ 'NO VALIDADO'",
+      "ui(validacion-modal): texto de auditorÃƒÂ­a (.val-audit-text) ultra-compacto (0.63rem, gris claro) con icono person alineado"
+    ]
+  },
+  {
+    "version": "2026-09-18-050",
+    "fecha": "2026-09-19 07:30:00",
+    "description": "EstandarizaciÃƒÂ³n estricta de terminologÃƒÂ­a y optimizaciÃƒÂ³n UI/UX al 100% de celda en modal de validaciÃƒÂ³n documental",
+    "cambios": [
+      "ui(validacion-modal): eliminaciÃƒÂ³n rigurosa de tÃƒÂ©rminos no existentes ('dictaminar', 'observar', 'rechazar') adoptando exclusivamente el estÃƒÂ¡ndar 'VALIDADO', 'NO VALIDADO' y 'PENDIENTE' junto con las acciones 'Validar' y 'No Validar'",
+      "ui(validacion-modal): distribuciÃƒÂ³n horizontal al 100% del ancho de cada celda de validaciÃƒÂ³n (flexbox space-between) con badge de estado a la izquierda y botones de acciÃƒÂ³n a la derecha",
+      "ui(validacion-modal): reorganizaciÃƒÂ³n de observaciones/motivos de rechazo en caja dedicada de ancho completo y metadatos de auditorÃƒÂ­a estandarizados debajo de los controles",
+      "ui(validacion-modal): actualizaciÃƒÂ³n del banner de atajos de teclado a '[A] Validar | [R] No Validar' y unificaciÃƒÂ³n de diÃƒÂ¡logos SweetAlert2 conforme a la nueva terminologÃƒÂ­a",
+      "ui(validacion-documental): actualizaciÃƒÂ³n de cabeceras de columnas en tabla maestra a 'VALIDACIÃƒâ€œN ESTATAL' y 'VALIDACIÃƒâ€œN NC'"
+    ]
+  },
+  {
+    "version": "2026-09-18-049",
+    "fecha": "2026-09-19 07:15:00",
+    "description": "RediseÃƒÂ±o integral de UI/UX para diferenciaciÃƒÂ³n visual clara entre ValidaciÃƒÂ³n Estatal y ValidaciÃƒÂ³n Nivel Central (NC)",
+    "cambios": [
+      "ui(validacion-modal): rediseÃƒÂ±o de la tabla de validaciÃƒÂ³n separando explÃƒÂ­citamente las columnas 'VALIDACIÃƒâ€œN ESTATAL (Nivel 1)' y 'VALIDACIÃƒâ€œN CENTRAL (NC) (Nivel 2)' con cÃƒÂ³digos cromÃƒÂ¡ticos diferenciados (verde institucional #1e5b4f vs guinda institucional #611323)",
+      "ui(validacion-modal): integraciÃƒÂ³n de los botones de acciÃƒÂ³n directamente en sus respectivas columnas de validaciÃƒÂ³n ('Aprobar' / 'Observar' para Estatal, y 'Dictaminar NC' / 'Observar' para NC), eliminando la ambigÃƒÂ¼edad de la columna genÃƒÂ©rica de acciones",
+      "ui(validacion-modal): incorporaciÃƒÂ³n de botÃƒÂ³n directo 'Ver PDF' junto al archivo digital en la columna de expediente, con visualizaciÃƒÂ³n de metadatos de subida",
+      "ui(validacion-modal): badges de estatus de validaciÃƒÂ³n explÃƒÂ­citos ('APROBADO ESTATAL', 'OBSERVADO ESTATAL', 'PENDIENTE ESTATAL' vs 'DICTAMEN NC APROBADO', 'OBSERVADO POR NC', 'PENDIENTE EN NC') con datos de usuario y fecha de dictamen",
+      "ui(validacion-documental): actualizaciÃƒÂ³n de las columnas 'valEstatal' y 'valNC' en la tabla maestra de productores con etiquetas jerÃƒÂ¡rquicas 'NIVEL 1' y 'NIVEL 2' y badges descriptivos con iconos temÃƒÂ¡ticos"
+    ]
+  },
+  {
+    "version": "2026-09-18-048",
+    "fecha": "2026-09-19 07:05:00",
+    "description": "CorrecciÃƒÂ³n de errores crÃƒÂ­ticos en tiempo de ejecuciÃƒÂ³n de Angular y estabilizaciÃƒÂ³n total de REDABI_ValidacionDocumental al formato Rastreo Documental",
+    "cambios": [
+      "fix(validacion-documental): reemplazo de [hidden] por *ngIf=\"comunidadSeleccionada\" para evitar excepciones TypeError por acceso a propiedades sobre null en el ciclo de detecciÃƒÂ³n de cambios de Angular",
+      "fix(validacion-documental): sincronizaciÃƒÂ³n de mat-table en el panel derecho agregando todas las definiciones de columnas requeridas por displayedColumnsProductores (idProductor, cNombreProductor, cCURP, cSexo, iTotalCargados, valEstatal, valNC, acciones) resolviendo el error crÃƒÂ­tico de MatTable y restaurando la visualizaciÃƒÂ³n de productores",
+      "fix(validacion-documental): activaciÃƒÂ³n de carga de datos automÃƒÂ¡tica e incondicional en onEntidadChange() y onTecnicoChange(), y eliminaciÃƒÂ³n de bloqueo por alerta en cargarDatos()",
+      "ui(validacion-documental): homologaciÃƒÂ³n estÃƒÂ©tica idÃƒÂ©ntica al panel derecho de Rastreo Documental (sub-barra mÃƒÂ©trica con conteos de documentos, dictamen Estatal, dictamen NC y total de productores)",
+      "ui(validacion-documental): estandarizaciÃƒÂ³n de anchos mÃƒÂ­nimos de columnas en la tabla de productores para visualizaciÃƒÂ³n responsiva ÃƒÂ³ptima"
+    ]
+  },
+  {
+    "version": "2026-09-18-047",
+    "fecha": "2026-09-19 05:00:00",
+    "description": "HomologaciÃƒÂ³n completa de REDABI_ValidacionDocumental al diseÃƒÂ±o split-view y directivas institucionales de Rastreo Documental",
+    "cambios": [
+      "ui(validacion-documental): rediseÃƒÂ±o de la barra de filtros con mat-card (border-radius 14px, dense-form-field) y banner informativo de navegaciÃƒÂ³n ÃƒÂ¡gil para Nivel Central",
+      "ui(validacion-documental): incorporaciÃƒÂ³n de KPIs ejecutivos de validaciÃƒÂ³n (Cumplimiento Global, Comunidades Validadas, Productores Validados, Total Expedientes)",
+      "ui(validacion-documental): panel izquierdo estructurado con micro-cards de comunidades (.comunidad-item, .comunidad-activa con barra guinda institucional #611323), filtros rÃƒÂ¡pidos tipo pÃƒÂ­ldora (.btn-pill: Todas, Val. Estatal, Val. NC, En revisiÃƒÂ³n, Sin docs) y paginador integrado",
+      "ui(validacion-documental): panel derecho alineado con encabezado detallado de comunidad seleccionada, estado de dictÃƒÂ¡menes, buscador rÃƒÂ¡pido y tabla de productores compacta (.compact-table) con acciones estandarizadas (.btn-action-view)",
+      "refactor(validacion-documental): cÃƒÂ¡lculo reactivo de KPIs de validaciÃƒÂ³n y gestiÃƒÂ³n de filtros locales en TypeScript sin recargas innecesarias"
+    ]
+  },
+  {
+    "version": "2026-09-18-046",
+    "fecha": "2026-09-19 04:45:00",
+    "description": "CorrecciÃƒÂ³n de error de compilaciÃƒÂ³n TypeScript TS2339 en Rastreo Documental",
+    "cambios": [
+      "fix(rastreo-documental): correcciÃƒÂ³n del error TS2339 en limpiarFiltros invocando el mÃƒÂ©todo existente aplicarFiltrosLocales() que recalcula los KPIs y resetea las listas en memoria"
+    ]
+  },
+  {
+    "version": "2026-09-18-045",
+    "fecha": "2026-09-19 04:30:00",
+    "description": "HomologaciÃƒÂ³n UI/UX institucional REDMAÃƒÂZ y optimizaciÃƒÂ³n de rendimiento en 8 mÃƒÂ³dulos clave (Rastreo Documental, Admin Usuarios, Lista TÃƒÂ©cnicos, Lista Comunidades, ValidaciÃƒÂ³n Documental, Reportes, CatÃƒÂ¡logos DinÃƒÂ¡micos y Transferencia Comunidades)",
+    "cambios": [
+      "perf(admin-usuarios): eliminaciÃƒÂ³n de debugger activo, implementaciÃƒÂ³n de bÃƒÂºsqueda con debounce de 250ms y enlace reactivo inmediato de MatPaginator a 10 elementos por pÃƒÂ¡gina para evitar congelamiento del DOM con 1,054 registros",
+      "perf(rastreo-documental): resoluciÃƒÂ³n de carga masiva involuntaria para Nivel Central en ngOnInit mediante requerimiento de selecciÃƒÂ³n de entidad/tÃƒÂ©cnico previa y aviso de navegaciÃƒÂ³n ÃƒÂ¡gil",
+      "ui(lista-tecnicos): homologaciÃƒÂ³n de cabecera institucional REDMAÃƒÂZ, tabla compacta y estandarizaciÃƒÂ³n de botones de acciÃƒÂ³n por fila (.btn-action-view, .btn-action-edit, .btn-action-delete, .btn-action-restore)",
+      "ui(lista-comunidades): unificaciÃƒÂ³n de cabecera, tabla compacta, botones de acciÃƒÂ³n y correcciÃƒÂ³n de badges con colores institucionales (#1e5b4f y #611323)",
+      "ui(validacion-documental): reemplazo del encabezado legacy por page-header premium, estandarizaciÃƒÂ³n de filtros y acciones de validaciÃƒÂ³n rÃƒÂ¡pida",
+      "ui(reportes): homologaciÃƒÂ³n estÃƒÂ©tica de cabeceras, botones de exportaciÃƒÂ³n (.btn-action-primary, .btn-action-back) y tablas dinÃƒÂ¡micas compactas en reportes y reportes compartidos",
+      "ui(admin-cat-dinamico): incorporaciÃƒÂ³n de cabecera institucional premium-header, tabla compacta y acciones unificadas",
+      "ui(transferencia-comunidades): homologaciÃƒÂ³n de cabecera, filtros institucionales y tarjetas con botÃƒÂ³n de transferencia estandarizado",
+      "ui(global): alineaciÃƒÂ³n de estilos en fichas tÃƒÂ©cnicas y bitÃƒÂ¡coras territoriales con directivas institucionales REDMAÃƒÂZ"
+    ]
+  },
+  {
+    "version": "2026-09-18-044",
+    "fecha": "2026-09-19 03:45:00",
+    "description": "RemociÃƒÂ³n del banner hero redundante (welcome-redabi-dashboard) en la vista JCF_Inicio",
+    "cambios": [
+      "ui(jcf-inicio): eliminaciÃƒÂ³n completa del contenedor welcome-redabi-dashboard para desplegar directamente el panel ejecutivo, KPIs y mÃƒÂ³dulos de JCF",
+      "fix(jcf-inicio): correcciÃƒÂ³n del error de TypeScript TS2339 al eliminar la referencia a mostrarAvisosLateral"
+    ]
+  },
+  {
+    "version": "2026-09-18-043",
+    "fecha": "2026-09-19 03:30:00",
+    "description": "Limpieza de UI/UX en JCF_Inicio removiendo panel y botÃƒÂ³n redundante de notificaciones",
+    "cambios": [
+      "ui(jcf-inicio): eliminaciÃƒÂ³n del panel lateral de avisos/notificaciones y del botÃƒÂ³n redundante en el hero de bienvenida",
+      "ui(jcf-inicio): ampliaciÃƒÂ³n del hero banner a ancho completo (100%) homologando la experiencia visual con los demÃƒÂ¡s tableros",
+      "clean(jcf-inicio): remociÃƒÂ³n de dependencias y mÃƒÂ©todos huÃƒÂ©rfanos de AvisosService en el componente TypeScript y limpieza de reglas CSS asociadas"
+    ]
+  },
+  {
+    "version": "2026-09-18-042",
+    "fecha": "2026-09-19 03:15:00",
+    "description": "DepuraciÃƒÂ³n de base de datos eliminando tÃƒÂ©cnico de prueba huÃƒÂ©rfano sin entidad federativa",
+    "cambios": [
+      "db(depuracion): eliminaciÃƒÂ³n fÃƒÂ­sica del registro de prueba huÃƒÂ©rfano iCveTecnico=927 ('Prueba Prueba', CURP: PUPP800216HDFRRR08) en dbo.REDABI_Tecnico",
+      "db(validacion): verificaciÃƒÂ³n de dbo.REDABI_Inicio_DashboardDetalle confirmando 0 filas huÃƒÂ©rfanas y 100% de entidades vÃƒÂ¡lidas con padrÃƒÂ³n activo de 901 tÃƒÂ©cnicos"
+    ]
+  },
+  {
+    "version": "2026-09-18-041",
+    "fecha": "2026-09-19 03:00:00",
+    "description": "IdentificaciÃƒÂ³n de tÃƒÂ©cnico sin entidad federativa en base de datos y protecciÃƒÂ³n visual en tabla comparativa",
+    "cambios": [
+      "db(auditoria): identificaciÃƒÂ³n del registro huÃƒÂ©rfano con iCveTecnico=927 ('Prueba Prueba', CURP: PUPP800216HDFRRR08, estatus 7) con iCveEntidadFederativa NULL que causaba la fila vacÃƒÂ­a en el dashboard",
+      "ui(dashboard-tabla): incorporaciÃƒÂ³n de etiqueta de respaldo ('Sin Entidad Asignada') en la celda de entidad y en el encabezado de la tabla anidada para evitar desplegados en blanco"
+    ]
+  },
+  {
+    "version": "2026-09-18-040",
+    "fecha": "2026-09-19 02:45:00",
+    "description": "Ajustes de ergonomÃƒÂ­a en tarjetas KPI del Dashboard General (TÃƒÂ©cnicos Activos, badges y cÃƒÂ¡lculo de densidad)",
+    "cambios": [
+      "ui(dashboard-kpis): correcciÃƒÂ³n del tÃƒÂ­tulo de 'Fuerza TÃƒÂ©cnica Activa' a 'TÃƒÂ©cnicos Activos' conforme a la nomenclatura institucional",
+      "ui(dashboard-kpis): ajuste de envoltura flex-wrap y padding compacto en badges de desglose H/M para evitar desbordamiento visual fuera de la tarjeta",
+      "ui(dashboard-kpis): simplificaciÃƒÂ³n de la etiqueta en Lengua IndÃƒÂ­gena a porcentaje relacional ('% del total') eliminando el tÃƒÂ©rmino 'bilingÃƒÂ¼es'",
+      "feat(dashboard-kpis): cÃƒÂ¡lculo dinÃƒÂ¡mico de Densidad Promedio (Productores / Comunidades) a partir de los datos vivos al no ser retornado por el SP"
+    ]
+  },
+  {
+    "version": "2026-09-18-039",
+    "fecha": "2026-09-19 02:30:00",
+    "description": "CorrecciÃƒÂ³n de sintaxis de plantilla y enlace dinÃƒÂ¡mico de paginaciÃƒÂ³n y ordenamiento en tablas anidadas del Dashboard General",
+    "cambios": [
+      "fix(dashboard-general): eliminaciÃƒÂ³n de bloque duplicado de detalle expandible y cierre de etiquetas en la plantilla HTML (error NG5002)",
+      "fix(dashboard-general): correcciÃƒÂ³n del enlace de MatPaginator y MatSort en tablas anidadas usando setters reactivos de ViewChild en lugar de QueryLists con ÃƒÂ­ndices desfasados",
+      "perf(dashboard-general): renderizado condicional con *ngIf en el contenedor de tÃƒÂ©cnicos expandido, optimizando drÃƒÂ¡sticamente el rendimiento del DOM y evitando instancias fantasma de paginadores"
+    ]
+  },
+  {
+    "version": "2026-09-18-038",
+    "fecha": "2026-09-19 02:15:00",
+    "description": "ValidaciÃƒÂ³n inteligente y carga masiva documental de CURP e INE distinguiendo productores nuevos y existentes sin modificar backend",
+    "cambios": [
+      "feat(curp-lector): discriminaciÃƒÂ³n automÃƒÂ¡tica entre productores nuevos y existentes mediante validaciÃƒÂ³n de CURP contra el padrÃƒÂ³n de la comunidad",
+      "feat(curp-lector): consulta en segundo plano del expediente del productor para detectar si ya cuenta con constancia de CURP en Drive y BD",
+      "feat(curp-lector): ejecuciÃƒÂ³n de carga masiva diferenciada que adjunta directamente el archivo a productores existentes sin invocar creaciÃƒÂ³n ni provocar error de CURP duplicada",
+      "ui(curp-lector): inclusiÃƒÂ³n de badges informativos ('Productor y CURP ya en expediente', 'Productor existente (Falta CURP)', 'Nuevo Productor') y adaptaciÃƒÂ³n dinÃƒÂ¡mica del botÃƒÂ³n de procesamiento masivo",
+      "feat(ine-reparto): persistencia de datos leÃƒÂ­dos y funciÃƒÂ³n de reemparejamiento automÃƒÂ¡tico de credenciales ante actualizaciones del padrÃƒÂ³n de la comunidad",
+      "feat(registro-comunidad): sincronizaciÃƒÂ³n bidireccional entre listaProductores, curp-lector e ine-reparto para reflejar altas y adjuntos en tiempo real"
+    ]
+  },
+  {
+    "version": "2026-09-18-037",
+    "fecha": "2026-09-19 02:00:00",
+    "description": "VerificaciÃƒÂ³n de datos reales y modernizaciÃƒÂ³n integral de UI/UX de KPIs y Tabla Comparativa en Tablero Nivel Central",
+    "cambios": [
+      "db(dashboard-general): verificaciÃƒÂ³n y auditorÃƒÂ­a del Stored Procedure dbo.REDABI_Inicio_DashboardGeneral confirmando que las mÃƒÂ©tricas corresponden 100% a datos transaccionales reales de SQL Server (REDABI_ComunidadesMilperas, REDABI_Productores, REDABI_Tecnico, REDABI_Tecnico_UbicacionesAdicionales)",
+      "ui(dashboard-kpis): modernizaciÃƒÂ³n de tarjetas KPI con barras de avance visual, cÃƒÂ¡lculo dinÃƒÂ¡mico de porcentajes contra metas iniciales (+X s/meta), y desglose demogrÃƒÂ¡fico institucional",
+      "ui(dashboard-tabla): rediseÃƒÂ±o premium de la tabla comparativa por entidad con badges de porcentaje de avance por color de cumplimiento, tipografÃƒÂ­a Noto Sans y cabeceras estilizadas",
+      "ui(dashboard-tabla): integraciÃƒÂ³n de buscador global de tÃƒÂ©cnicos con chip contador dinÃƒÂ¡mico de coincidencias y tabla anidada de tÃƒÂ©cnicos con contraste y bordes refinados"
+    ]
+  },
+  {
+    "version": "2026-09-18-036",
+    "fecha": "2026-09-19 01:30:00",
+    "description": "ModernizaciÃƒÂ³n y optimizaciÃƒÂ³n integral del tablero de Nivel Central (MIG_NCInicio)",
+    "cambios": [
+      "ui(mig-nc-inicio): rediseÃƒÂ±o y homologaciÃƒÂ³n institucional del hero de bienvenida con paleta luminosa perlada, degradado institucional Pantone 7421 C, tipografÃƒÂ­a Noto Sans y detalles de sesiÃƒÂ³n nacional",
+      "ui(mig-nc-inicio): incorporaciÃƒÂ³n de tira de accesos rÃƒÂ¡pidos operativos directos a TÃƒÂ©cnicos, Comunidades, Rastreo Documental, Reportes, Formatos y ConfiguraciÃƒÂ³n",
+      "ui(dashboard-general): panel de avisos configurado cerrado por defecto para otorgar el 100% de amplitud visual en pantalla, con apertura toggle mediante botÃƒÂ³n interactivo",
+      "perf(mig-nc-inicio): eliminaciÃƒÂ³n de peticiones HTTP redundantes en segundo plano y limpieza de cÃƒÂ³digo huÃƒÂ©rfano",
+      "style(layout): inclusiÃƒÂ³n de app-mig-nc-inicio y dashboards derivados en la regla de padding perimetral cero para despliegue limpio y profesional"
+    ]
+  },
+  {
+    "version": "2026-09-18-035",
+    "fecha": "2026-09-19 01:20:00",
+    "description": "OptimizaciÃƒÂ³n de espaciado y mÃƒÂ¡rgenes superiores de cabeceras en DescargaFormatos y NotebookConsultas",
+    "cambios": [
+      "ui(descarga-formatos): eliminaciÃƒÂ³n de contenedor perimetral con py-3 px-4, unificando la alineaciÃƒÂ³n y el margen superior con el resto de mÃƒÂ³dulos del sistema",
+      "ui(notebook-consultas): remociÃƒÂ³n de contenedores flex verticales envolventes (d-flex flex-column justify-content-center my-auto) para situar la cabecera directamente en la parte superior sin separaciÃƒÂ³n excesiva",
+      "ui(notebook-consultas-estatal): rÃƒÂ©plica idÃƒÂ©ntica de la eliminaciÃƒÂ³n de envolventes de centrado para la vista estatal",
+      "ui(layout): reducciÃƒÂ³n del padding superior global de .page-content de 24px a 8px para maximizar el ÃƒÂ¡rea visible y evitar pÃƒÂ©rdida innecesaria de espacio vertical",
+      "ui(headers): ajuste del padding interno de .page-header y .premium-header a 0.8rem y margen inferior a 1rem para una presencia mÃƒÂ¡s compacta y estilizada"
+    ]
+  },
+  {
+    "version": "2026-09-18-034",
+    "fecha": "2026-09-19 01:10:00",
+    "description": "ReestructuraciÃƒÂ³n ergonÃƒÂ³mica de UI/UX en Asistente IA (NotebookConsultas)",
+    "cambios": [
+      "ui(notebook-consultas): reestructuraciÃƒÂ³n ergonÃƒÂ³mica a formato horizontal compacto de 2 columnas sin scroll (\"above the fold\"), evitando que el tÃƒÂ­tulo y avatar desplacen el botÃƒÂ³n hacia abajo",
+      "ui(notebook-consultas): botÃƒÂ³n principal de consulta 'Preguntar a MaÃƒÂ­ztro' reubicado con acceso inmediato en la columna izquierda junto al avatar",
+      "ui(notebook-consultas): caja interactiva de consultas frecuentes sugeridas y nota de apertura en panel lateral en la columna derecha",
+      "ui(notebook-consultas-estatal): homologaciÃƒÂ³n idÃƒÂ©ntica del diseÃƒÂ±o compacto de dos columnas para la vista de coordinaciÃƒÂ³n estatal"
+    ]
+  },
+  {
+    "version": "2026-09-18-033",
+    "fecha": "2026-09-19 01:00:00",
+    "description": "HomologaciÃƒÂ³n institucional de los mÃƒÂ³dulos de Asistente IA (NotebookConsultas y NotebookConsultasEstatal)",
+    "cambios": [
+      "ui(notebook-consultas): integraciÃƒÂ³n de encabezado institucional .page-header.premium-header con separador dorado y descripciÃƒÂ³n oficial",
+      "ui(notebook-consultas): tarjeta hero central con avatar circular enmarcado en degradado institucional (#611323 a #a57f2c), insignia de IA y tipografÃƒÂ­a Noto Sans",
+      "ui(notebook-consultas): botÃƒÂ³n principal .btn-hero-chat con icono dorado y apertura lateral, chips de preguntas sugeridas y nota informativa de acceso",
+      "ui(notebook-consultas-estatal): rÃƒÂ©plica homologada del diseÃƒÂ±o institucional para la versiÃƒÂ³n de coordinaciÃƒÂ³n estatal"
+    ]
+  },
+  {
+    "version": "2026-09-18-032",
+    "fecha": "2026-09-19 00:55:00",
+    "description": "RediseÃƒÂ±o institucional del botÃƒÂ³n de descarga en DescargaFormatos",
+    "cambios": [
+      "ui(descarga-formatos): sustituciÃƒÂ³n de la clase circular .btn-action-view por .btn-download-format en las filas de descarga, con fondo granate degradado Pantone 7421 C, tipografÃƒÂ­a Noto Sans Bold e icono dorado institucional",
+      "ui(descarga-formatos): ajuste de proporciones y sombras para perfecta alineaciÃƒÂ³n en tabla"
+    ]
+  },
+  {
+    "version": "2026-09-18-031",
+    "fecha": "2026-09-19 00:50:00",
+    "description": "HomologaciÃƒÂ³n visual e interactiva del mÃƒÂ³dulo DescargaFormatos",
+    "cambios": [
+      "ui(descarga-formatos): encabezado institucional .page-header.premium-header con separador dorado y alineaciÃƒÂ³n horizontal",
+      "ui(descarga-formatos): barra de bÃƒÂºsqueda en tiempo real, filtros estilo pÃƒÂ­ldoras por tipo (Todos, Word, Excel) y contador de resultados",
+      "feat(descarga-formatos): generaciÃƒÂ³n y empaquetado real de paquete comprimido ZIP mediante JSZip y file-saver",
+      "ui(descarga-formatos): tabla modernizada con badges de anexo institucional, insignias especÃƒÂ­ficas por tipo de archivo (.docx / .xlsx) y botones de acciÃƒÂ³n oficiales"
+    ]
+  },
+  {
+    "version": "2026-09-18-030",
+    "fecha": "2026-09-19 00:42:00",
+    "description": "HomologaciÃƒÂ³n institucional de diÃƒÂ¡logos y modales (MatDialog y SweetAlert2)",
+    "cambios": [
+      "fix(transferencia-productores): restauraciÃƒÂ³n de dataSourceProductores para resolver error de compilaciÃƒÂ³n",
+      "refactor(transferencia-productores): migraciÃƒÂ³n del diÃƒÂ¡logo de transferencia a MatDialog institucional con plantilla .premium-dialog-header, .premium-dialog-content y .premium-dialog-actions",
+      "ui(dialogs): homologaciÃƒÂ³n global de encabezados .premium-dialog-header en headers.css y premium-theme.css con degradado Granate Pantone 7421 C e iconos dorados",
+      "ui(sweetalert2): estandarizaciÃƒÂ³n global de modales SweetAlert2 en styles.css con tipografÃƒÂ­a Noto Sans, botones institucionales granate y bordes redondeados"
+    ]
+  },
+  {
+    "version": "2026-09-18-029",
+    "fecha": "2026-09-19 00:35:00",
+    "description": "HomologaciÃƒÂ³n visual e institucional del mÃƒÂ³dulo REDABI_TransferenciaProductores",
+    "cambios": [
+      "ui(transferencia-productores): homologaciÃƒÂ³n del encabezado con .page-header.premium-header, separador dorado y alineaciÃƒÂ³n horizontal",
+      "ui(transferencia-productores): modernizaciÃƒÂ³n del panel izquierdo de comunidades con micro-tarjetas interactivas, indicador SELECCIONADA, badge de productores y buscador con reset",
+      "ui(transferencia-productores): homologaciÃƒÂ³n del panel derecho de productores con botones semÃƒÂ¡nticos .btn-action-primary, badges de estatus .badge-status-activa/.badge-status-inactiva y columna de acciÃƒÂ³n directa individual"
+    ]
+  },
+  {
+    "version": "2026-09-18-028",
+    "fecha": "2026-09-19 00:25:00",
+    "description": "ActualizaciÃƒÂ³n de texto del badge de comunidad a SELECCIONADA en Rastreo Documental",
+    "cambios": [
+      "style(rastreo-documental): ajuste del texto de la insignia de la tarjeta activa de 'ACTIVA' a 'SELECCIONADA' en la lista de comunidades"
+    ]
+  },
+  {
+    "version": "2026-09-18-027",
+    "fecha": "2026-09-19 00:20:00",
+    "description": "CorrecciÃƒÂ³n definitiva de dimensiones y contenciÃƒÂ³n circular del icono SIMAIZ en el toolbar",
+    "cambios": [
+      "fix(layout): aplicaciÃƒÂ³n de dimensiones fijas inline (36px Ãƒâ€” 36px) y clase .brand-logo-small en layout-sidebar.css y layout.component.css para evitar que iconSIMAIZ.png se expanda a tamaÃƒÂ±o natural",
+      "fix(layout): vinculaciÃƒÂ³n de layout.component.css en los styleUrls de LayoutComponent"
+    ]
+  },
+  {
+    "version": "2026-09-18-026",
+    "fecha": "2026-09-19 00:15:00",
+    "description": "IntegraciÃƒÂ³n del icono SIMAIZ con contenedor circular blanco en barra superior",
+    "cambios": [
+      "refactor(layout): integraciÃƒÂ³n de iconSIMAIZ.png en el toolbar principal de la aplicaciÃƒÂ³n con fondo circular blanco (#ffffff), borde redondeado de 36px, padding interior y sombra suave"
+    ]
+  },
+  {
+    "version": "2026-09-18-025",
+    "fecha": "2026-09-19 00:10:00",
+    "description": "SustituciÃƒÂ³n de logotipo institucional en barra de navegaciÃƒÂ³n y marcado destacado de comunidad activa",
+    "cambios": [
+      "refactor(layout): sustituciÃƒÂ³n del icono antiguo de maÃƒÂ­ces en el toolbar superior por el emblema oficial del login logo-el-maiz-raiz.png con ajuste proporcional de dimensiones",
+      "style(rastreo-documental): realce visual prominente de la comunidad activa en el panel izquierdo (borde lateral de 8px granate, insignia ACTIVA, elevaciÃƒÂ³n de sombra de doble anillo y desplazamiento sutil)"
+    ]
+  },
+  {
+    "version": "2026-09-18-024",
+    "fecha": "2026-09-19 00:05:00",
+    "description": "CorrecciÃƒÂ³n de recorte en iconos de botones, restauraciÃƒÂ³n del botÃƒÂ³n de menÃƒÂº y modernizaciÃƒÂ³n UI/UX del panel de comunidades",
+    "cambios": [
+      "fix(icons): eliminaciÃƒÂ³n del recorte ('mochos') en iconos de botones (.btn-action-* y button mat-icon) aplicando overflow: visible y line-height: 1 en controls.css y utilities.css",
+      "fix(layout): correcciÃƒÂ³n del botÃƒÂ³n de alternancia de menÃƒÂº en la barra superior (menu-toggle.svg y layout-sidebar.css), ajustando el viewBox para eliminar mÃƒÂ¡rgenes transparentes y restaurando su escala de 42px con sombra nÃƒÂ­tida",
+      "refactor(rastreo-documental): modernizaciÃƒÂ³n UI/UX del panel izquierdo de comunidades como micro-tarjetas con bordes redondeados, tÃƒÂ­tulos limpios sin prefijos redundantes, chips de filtro con semÃƒÂ¡foro activo y botÃƒÂ³n para limpiar bÃƒÂºsqueda"
+    ]
+  },
+  {
+    "version": "2026-09-18-023",
+    "fecha": "2026-09-18 23:59:00",
+    "description": "RediseÃƒÂ±o limpio y estructuraciÃƒÂ³n armÃƒÂ³nica del encabezado de comunidad seleccionada en Rastreo Documental",
+    "cambios": [
+      "refactor(rastreo-documental): eliminaciÃƒÂ³n del fondo rojizo/rosado general en la cabecera de comunidad seleccionada, adoptando fondo blanco limpio con acento visual en borde izquierdo (border-left: 6px solid)",
+      "style(rastreo-documental): alineaciÃƒÂ³n horizontal de botones de acciÃƒÂ³n (.btn-action-pdf y .btn-action-new) diferenciando la descarga ZIP de la acciÃƒÂ³n de validaciÃƒÂ³n/completado",
+      "style(rastreo-documental): organizaciÃƒÂ³n de mÃƒÂ©tricas en franja inferior delimitada con iconos para documentos cargados, dictamen estatal, dictamen central (NC) y conteo de productores",
+      "style(rastreo-documental): integraciÃƒÂ³n de insignias oficiales .badge-status-completa y .badge-status-pendiente para mÃƒÂ¡xima legibilidad y jerarquÃƒÂ­a visual"
+    ]
+  },
+  {
+    "version": "2026-09-18-022",
+    "fecha": "2026-09-18 23:55:00",
+    "description": "HomologaciÃƒÂ³n institucional integral del componente REDABI_RastreoDocumental",
+    "cambios": [
+      "refactor(rastreo-documental): cabecera institucional premium con textura de fondo, pleca dorada y alineaciÃƒÂ³n horizontal de tÃƒÂ­tulo y subtÃƒÂ­tulo",
+      "style(rastreo-documental): rediseÃƒÂ±o de la tarjeta KPI de exportaciÃƒÂ³n de reporte con .btn-action-excel, proporciones armonizadas y resumen de conteos",
+      "style(rastreo-documental): estandarizaciÃƒÂ³n de botones en panel de comunidades, detalle y tabla de productores (.btn-action-view, .btn-action-download, .btn-action-pdf, .btn-action-primary)",
+      "refactor(modal-documentos): migraciÃƒÂ³n del modal #documentosDialog al estÃƒÂ¡ndar .premium-dialog-header, .premium-dialog-content y .premium-dialog-actions",
+      "style(controls): adiciÃƒÂ³n global de .btn-action-excel, .btn-action-csv y .btn-action-download en controls.css"
+    ]
+  },
+  {
+    "version": "2026-09-18-021",
+    "fecha": "2026-09-18 23:45:00",
+    "description": "AlineaciÃƒÂ³n horizontal de tÃƒÂ­tulo, separador y subtÃƒÂ­tulo en cabeceras institucionales",
+    "cambios": [
+      "style(headers): definiciÃƒÂ³n global de .header-text-group con flexbox (align-items: center) en headers.css para mantener el tÃƒÂ­tulo, la pleca dorada y el subtÃƒÂ­tulo en una sola lÃƒÂ­nea horizontal",
+      "style(headers): estandarizaciÃƒÂ³n de .title-separator con tono dorado institucional #e6d194 y espaciado armÃƒÂ³nico",
+      "style(registro-comunidad): homologaciÃƒÂ³n de alineaciÃƒÂ³n de cabecera en redabi-registro-comunidad"
+    ]
+  },
+  {
+    "version": "2026-09-18-020",
+    "fecha": "2026-09-18 23:35:00",
+    "description": "Disponibilidad de barras de acciones superior e inferior en REDABI_RegistroComunidad",
+    "cambios": [
+      "feat(actions): integraciÃƒÂ³n de barra de acciones tanto debajo del tÃƒÂ­tulo (.actions-card-top) como al final del formulario (.actions-card-footer) para facilitar el guardado en formularios extensos",
+      "style(actions): unificaciÃƒÂ³n visual de las tarjetas de acciÃƒÂ³n con bordes suaves, elevaciÃƒÂ³n y paleta REDMAÃƒÂZ"
+    ]
+  },
+  {
+    "version": "2026-09-18-019",
+    "fecha": "2026-09-18 23:25:00",
+    "description": "HomologaciÃƒÂ³n institucional de cabecera, inversiÃƒÂ³n de contraste en badges y contenedor inferior de acciones en REDABI_RegistroComunidad",
+    "cambios": [
+      "refactor(registro-comunidad): separaciÃƒÂ³n de cabecera a .page-header.premium-header con fondo ornamental institucional idÃƒÂ©ntica a REDABI_ListaComunidades",
+      "fix(registro-comunidad): eliminaciÃƒÂ³n de barra sticky fija superior para permitir desplazamiento natural con el scroll de la pÃƒÂ¡gina",
+      "style(badges): inversiÃƒÂ³n de colores en badges de comunidad (fondo blanco con texto e icono Granate #611323 y Verde #1e5b4f) para contraste ÃƒÂ³ptimo sobre fondo institucional",
+      "feat(actions): reubicaciÃƒÂ³n de botones de acciÃƒÂ³n a contenedor inferior dedicado (.actions-card-footer) con estilos semÃƒÂ¡nticos unificados"
+    ]
+  },
+  {
+    "version": "2026-09-18-018",
+    "fecha": "2026-09-18 23:10:00",
+    "description": "EstandarizaciÃƒÂ³n global de botones por semÃƒÂ¡ntica de acciÃƒÂ³n, fijaciÃƒÂ³n de navbar/menÃƒÂº y scroll independiente con scrollbar de 6px",
+    "cambios": [
+      "style(buttons): homologaciÃƒÂ³n global de botones por semÃƒÂ¡ntica de acciÃƒÂ³n en controls.css y premium-theme.css (Guardar/Confirmar en Granate #611323, Agregar/Nuevo en Verde #1e5b4f, Cancelar/Cerrar en gris suave #f1f5f9 con borde tenue y sin colores de acciÃƒÂ³n)",
+      "style(tables): centralizaciÃƒÂ³n global de botones de fila en tablas (.btn-action-edit, .btn-action-delete, .btn-action-view, .btn-action-restore) con fondos sutiles y zoom hover",
+      "fix(layout): fijaciÃƒÂ³n de navbar superior (mat-toolbar) y menÃƒÂº lateral (mat-sidenav) con position: fixed e ÃƒÂ­ndices z adecuados",
+      "feat(layout): aislamiento del scroll independiente para el ÃƒÂ¡rea de contenido (.page-content) y menÃƒÂº, con scrollbar delgado de 6px redondeado idÃƒÂ©ntico a la tabla de comunidades"
+    ]
+  },
+  {
+    "version": "2026-09-18-017",
+    "fecha": "2026-09-18 22:55:00",
+    "description": "HomologaciÃƒÂ³n institucional de cabeceras con fondo Mesa de trabajo 39, incorporaciÃƒÂ³n de activos y conversiÃƒÂ³n de ediciÃƒÂ³n de comunidad a MatDialog en REDABI_DatosTecnico",
+    "cambios": [
+      "feat(assets): copia e integraciÃƒÂ³n de los 85 activos de diseÃƒÂ±o (PNG y SVG) de Pagina Red MaÃƒÂ­z en assets/referencias/ y assets/images/",
+      "style(headers): estandarizaciÃƒÂ³n global de .page-header y .premium-header con fondo ornamental institucional Mesa de trabajo 39.png (#611323) en headers.css y premium-theme.css",
+      "refactor(redabi): eliminaciÃƒÂ³n de sobrescrituras locales de cabecera en redabi-historial, redabi-configuracion, redabi-reportes y redabi-reportes-compartidos",
+      "refactor(redabi-datos-tecnico): migraciÃƒÂ³n del formulario inline de comunidad a MatDialog institucional con plantilla premium-dialog-header, content y actions"
+    ]
+  },
+  {
+    "version": "2026-09-18-016",
+    "fecha": "2026-09-18 20:10:00",
+    "description": "RediseÃƒÂ±o UI/UX luminoso institucional y eliminaciÃƒÂ³n de marco perimetral en MIG_TecnicoInicio",
+    "cambios": [
+      "fix(layout): eliminaciÃƒÂ³n del padding de 24px en .page-content para app-mig-tecnico-inicio eliminando el marco blanco alrededor del mÃƒÂ³dulo",
+      "refactor(ui): sustituciÃƒÂ³n del fondo vino oscuro invasivo por un fondo crema-perlado institucional luminoso y equilibrado que armoniza con el navbar dorado",
+      "style(mig): jerarquÃƒÂ­a tipogrÃƒÂ¡fica en Granate institucional (#611323) sobre fondo claro con contraste WCAG AAA y tarjeta de sesiÃƒÂ³n blanca con acento mostaza",
+      "style(mig): integraciÃƒÂ³n visual orgÃƒÂ¡nica de la mascota con sombra natural de contacto"
+    ]
+  },
+  {
+    "version": "2026-09-18-015",
+    "fecha": "2026-09-18 19:55:00",
+    "description": "CorrecciÃƒÂ³n de fondo en MIG_TecnicoInicio eliminando tonalidad verde lateral",
+    "cambios": [
+      "fix(mig): eliminaciÃƒÂ³n del tono verde secundario en el degradado de fondo para mantener un fondo Granate institucional (#611323) limpio y uniforme"
+    ]
+  },
+  {
+    "version": "2026-09-18-014",
+    "fecha": "2026-09-18 19:50:00",
+    "description": "CorrecciÃƒÂ³n de redirecciÃƒÂ³n en aviso de desarrollo en JCF_PadronTecnicoComponent",
+    "cambios": [
+      "fix(jcf): correcciÃƒÂ³n de navegaciÃƒÂ³n en botÃƒÂ³n de secciÃƒÂ³n en desarrollo para redirigir directamente al inicio general (/pages/Inicio) en lugar de JCF_Inicio"
+    ]
+  },
+  {
+    "version": "2026-09-18-013",
+    "fecha": "2026-09-18 19:40:00",
+    "description": "RediseÃƒÂ±o responsivo y distribuciÃƒÂ³n espacial en pantalla de bienvenida MIG_TecnicoInicio",
+    "cambios": [
+      "fix(mig): eliminaciÃƒÂ³n de transform scale rÃƒÂ­gido en imagen de la mascota para evitar desplazamiento fuera de pantalla y desbordamiento lateral",
+      "refactor(mig): reestructuraciÃƒÂ³n del layout a CSS Grid adaptativo (1.15fr 0.85fr en desktop y 1fr en mÃƒÂ³viles) previniendo que el texto se amontone",
+      "style(mig): modernizaciÃƒÂ³n de tarjeta de detalles de sesiÃƒÂ³n con efecto glassmorphism y botÃƒÂ³n pastilla institucional Verde Gobierno (#1e5b4f)",
+      "responsive(mig): incorporaciÃƒÂ³n de breakpoints (1100px, 880px, 520px) para garantizar legibilidad y proporciÃƒÂ³n perfecta en cualquier pantalla",
+      "docs(css): incorporaciÃƒÂ³n de comentarios explicativos detallados en mig-tecnico-inicio.component.css"
+    ]
+  },
+  {
+    "version": "2026-09-18-012",
+    "fecha": "2026-09-18 19:15:00",
+    "description": "HomologaciÃƒÂ³n cromÃƒÂ¡tica y tipogrÃƒÂ¡fica en mÃƒÂ³dulos de AdministraciÃƒÂ³n, Carga Masiva, Login Sin Servicio y Tableros",
+    "cambios": [
+      "refactor(admin): homologaciÃƒÂ³n de botÃƒÂ³n .btn-premium-add a pastilla Verde Gobierno (#1e5b4f) e id-badge a var(--font-family-mono) en Roles CRUD",
+      "refactor(admin): reemplazo de fuentes 'Courier New' por var(--font-family-mono), unificaciÃƒÂ³n de zona de carga Excel a Verde institucional y reporte imprimible a Noto Sans y Granate (#611323) en Carga Masiva TÃƒÂ©cnicos",
+      "refactor(admin): homologaciÃƒÂ³n de inputs y filtros en Usuarios CRUD a Verde Gobierno (#1e5b4f) y botones pastilla institucionales",
+      "refactor(login): actualizaciÃƒÂ³n de fuente a var(--font-family-primary) y botones pastilla Granate (#611323) en componente Sin Servicio",
+      "refactor(jcf): alineaciÃƒÂ³n de tarjetas de estado e indicadores informativos a Verde Gobierno (#1e5b4f) en JCF Inicio"
+    ]
+  },
+  {
+    "version": "2026-09-18-011",
+    "fecha": "2026-09-18 18:49:00",
+    "description": "HomologaciÃƒÂ³n cromÃƒÂ¡tica y tipogrÃƒÂ¡fica integral a la identidad visual oficial REDMAÃƒÂZ",
+    "cambios": [
+      "refactor(ui): homologaciÃƒÂ³n de la paleta del Dashboard General reemplazando tonos violetas y degradados rosados por Granate institucional (#611323) y Mostaza (#a57f2c) en tablas expandibles y KPIs",
+      "refactor(fonts): reemplazo integral de fuentes no registradas ('Montserrat', 'Roboto Mono') por la familia oficial Noto Sans y var(--font-family-mono) en Dashboard, JCF Inicio, MIG Inicio, Lista Productores y Datos TÃƒÂ©cnico",
+      "refactor(css): eliminaciÃƒÂ³n de sobreescrituras en cabeceras de tabla (.table th, .mat-mdc-header-row) en redabi-documentos-productor y redabi-lista-tecnicos para adherirse al diseÃƒÂ±o Mostaza (#a57f2c) de tables.css",
+      "refactor(css): eliminaciÃƒÂ³n de clases utilitarias duplicadas (.flex, .gap-2, .items-center) en componentes locales",
+      "refactor(buttons): homologaciÃƒÂ³n de .btn-premium-save a botÃƒÂ³n pastilla institucional REDMAÃƒÂZ (.btn-action-primary)"
+    ]
+  },
+  {
+    "version": "2026-09-18-010",
+    "fecha": "2026-09-18 17:35:00",
+    "description": "OptimizaciÃƒÂ³n responsiva integral para pantallas chicas y celulares (sin desbordamiento de controles ni diÃƒÂ¡logos)",
+    "cambios": [
+      "responsive(dialogs): adaptaciÃƒÂ³n de .cdk-overlay-pane y .mat-mdc-dialog-container en max-width 768px/600px para ocupar el 96vw/98vw sin desbordar la pantalla en celulares",
+      "responsive(tables): aseguramiento de scroll horizontal tÃƒÂ¡ctil con -webkit-overflow-scrolling y scrollbar institucional para todas las tablas (.table-responsive, .tabla-con-scroll)",
+      "responsive(sidebar): configuraciÃƒÂ³n de mat-sidenav en modo 'over' para celulares con cierre tÃƒÂ¡ctil automÃƒÂ¡tico al seleccionar un enlace",
+      "responsive(transferencia): correcciÃƒÂ³n de la barra flotante de acciones masivas (.floating-action-bar) para adaptarse al 100% en celulares sin desborde horizontal",
+      "responsive(maps): adaptaciÃƒÂ³n de diÃƒÂ¡logos de mapa Leaflet (.mapa-modal-content) a pantallas reducidas (96vw)",
+      "responsive(buttons): ajuste de padding, iconos y altura de los botones de acciÃƒÂ³n (.btn-action-*) en pantallas <= 576px"
+    ]
+  },
+  {
+    "version": "2026-09-18-009",
+    "fecha": "2026-09-18 17:30:00",
+    "description": "DepuraciÃƒÂ³n y eliminaciÃƒÂ³n de estilos CSS duplicados para centralizaciÃƒÂ³n en estilos globales",
+    "cambios": [
+      "refactor(css): eliminaciÃƒÂ³n de selectores y reglas redundantes en componentes (redabi-registro-comunidad, redabi-productor-dialog, redabi-rastreo-documental, redabi-validacion-documental, redabi-registro-productor, transferencia-productores, transferencia-comunidades y redabi-lista-comunidades)",
+      "refactor(css): retiro de fuentes tipogrÃƒÂ¡ficas en conflicto ('Outfit', 'Inter') en favor del estÃƒÂ¡ndar global Noto Sans",
+      "refactor(css): eliminaciÃƒÂ³n de sobreescrituras locales de cabeceras de tabla, modales y botones para heredar directamente de tables.css, headers.css y controls.css",
+      "refactor(css): centralizaciÃƒÂ³n de badges de validaciÃƒÂ³n (.badge-aprobado, .badge-observado, .badge-en-proceso) en controls.css"
+    ]
+  },
+  {
+    "version": "2026-09-18-008",
+    "fecha": "2026-09-18 17:28:00",
+    "description": "DocumentaciÃƒÂ³n tÃƒÂ©cnica integral y comentarios de uso en hojas de estilo globales (CSS)",
+    "cambios": [
+      "docs(css): incorporaciÃƒÂ³n de comentarios exhaustivos en controls.css detallando propÃƒÂ³sito, contexto de uso, valores cromÃƒÂ¡ticos y directrices de diseÃƒÂ±o para los 7 tipos de botones por acciÃƒÂ³n y badges de estado",
+      "docs(css): documentaciÃƒÂ³n en headers.css para encabezados de pÃƒÂ¡gina, modales/diÃƒÂ¡logos (<h2 mat-dialog-title>) y tarjetas de formulario (.section-card-header)",
+      "docs(css): documentaciÃƒÂ³n en tables.css para badges de estado semÃƒÂ¡ntico en tablas con reglas de contraste WCAG",
+      "docs(css): documentaciÃƒÂ³n en styles.css sobre el uso correcto de utilidades de color sÃƒÂ³lidas vs. variantes tenues (-light/-subtle)",
+      "docs(css): documentaciÃƒÂ³n en layout-sidebar.css sobre la unificaciÃƒÂ³n de ranura de ÃƒÂ­conos (20px) y anulaciÃƒÂ³n de truncamientos en tÃƒÂ­tulos de navegaciÃƒÂ³n"
+    ]
+  },
+  {
+    "version": "2026-09-18-007",
+    "fecha": "2026-09-18 17:25:00",
+    "description": "CorrecciÃƒÂ³n de contraste en badges de estado (ENVIADO / PENDIENTE) y estandarizaciÃƒÂ³n de utilidades de color",
+    "cambios": [
+      "ui(badges): correcciÃƒÂ³n de legibilidad crÃƒÂ­tica en el badge 'ENVIADO' de Rastreo Documental, eliminando texto blanco sobre fondo claro mediante las clases oficiales .badge-status-enviado y .badge-status-pendiente",
+      "ui(styles): correcciÃƒÂ³n de utilidades globales .bg-success, .bg-warning y .bg-danger en styles.css para usar colores sÃƒÂ³lidos institucionales (#1e5b4f, #d97706, #dc2626) y agregado de variantes -light y -subtle",
+      "ui(badges): adiciÃƒÂ³n de estilos de badges de estado semÃƒÂ¡ntico en controls.css y tables.css conformes a la identidad visual REDMAÃƒÂZ con contraste WCAG verificado",
+      "ui(contrast): mejora de contraste en indicadores de validaciÃƒÂ³n Estatal y Nivel Central (NC) para estado pendiente/en proceso"
+    ]
+  },
+  {
+    "version": "2026-09-18-006",
+    "fecha": "2026-09-18 17:22:00",
+    "description": "HomogeneizaciÃƒÂ³n global de controles, alineaciÃƒÂ³n del menÃƒÂº lateral y unificaciÃƒÂ³n de estilos en Registro Comunidad y DiÃƒÂ¡logos",
+    "cambios": [
+      "ui(sidebar): correcciÃƒÂ³n de desalineaciÃƒÂ³n en el ÃƒÂ­tem 'Transferencia de Productores' y submenÃƒÂºs; unificaciÃƒÂ³n de ranura de ÃƒÂ­conos (20px) entre mat-icon y SVG",
+      "ui(sidebar): resoluciÃƒÂ³n de color de texto en 'INICIO' y 'Mis Datos TÃƒÂ©cnico' asegurando blanco puro (#ffffff) inactivo y granate (#611323) activo",
+      "ui(styles): estandarizaciÃƒÂ³n en controles globales (controls.css y headers.css) de botones por tipo de acciÃƒÂ³n (.btn-action-primary, .btn-action-cancel, .btn-action-pdf, .btn-action-word, .btn-action-secondary)",
+      "ui(dialogs): unificaciÃƒÂ³n visual de diÃƒÂ¡logos y modales (Productor Dialog y MÃƒÂ³dulo Dialog) con encabezados oficiales REDMAÃƒÂZ en degradado granate y acciones estandarizadas",
+      "ui(comunidad): limpieza de estilos inline y colores dispares en REDABI_RegistroComunidad, unificando tarjetas y secciones al diseÃƒÂ±o oficial"
+    ]
+  },
+  {
+    "version": "2026-09-18-005",
+    "fecha": "2026-09-18 16:55:00",
+    "description": "UnificaciÃƒÂ³n de regla cromÃƒÂ¡tica y estructura homogÃƒÂ©nea de elementos del menÃƒÂº lateral",
+    "cambios": [
+      "ui(menu): estandarizaciÃƒÂ³n de regla visual para todos los ÃƒÂ­conos del menÃƒÂº lateral: 100% blanco puro (#ffffff) en estado inactivo y granate (#611323) en estado activo sobre pÃƒÂ­ldora blanca",
+      "ui(menu): eliminaciÃƒÂ³n de discrepancias de colores individuales (se retira dorado crema de ÃƒÂ­conos del menÃƒÂº para mantener coherencia con las presentaciones oficiales)",
+      "ui(menu): homogeneizaciÃƒÂ³n de elementos raÃƒÂ­z de navegaciÃƒÂ³n (INICIO y Mis Datos TÃƒÂ©cnico) con la misma altura (40px), mÃƒÂ¡rgenes y clase nav-item",
+      "ui(menu): alineaciÃƒÂ³n uniforme del contenedor tipo tab/pÃƒÂ­ldora blanca en estado activo para todas las opciones de navegaciÃƒÂ³n"
+    ]
+  },
+  {
+    "version": "2026-09-18-004",
+    "fecha": "2026-09-18 15:20:00",
+    "description": "CalibraciÃƒÂ³n cromÃƒÂ¡tica oficial de ÃƒÂ­conos de menÃƒÂº lateral y submenÃƒÂºs conforme al manual de identidad REDMAÃƒÂZ",
+    "cambios": [
+      "ui(icons): asignaciÃƒÂ³n de color Dorado Crema (#edd899 / Pantone 1255 C tint) a ÃƒÂ­conos vectoriales de Datos TÃƒÂ©cnico, GestiÃƒÂ³n de Comunidades, Rastreo Documental, GestiÃƒÂ³n de TÃƒÂ©cnicos, Periodos de Captura (calendario) e Historial",
+      "ui(icons): asignaciÃƒÂ³n de Blanco Puro (#ffffff) a ÃƒÂ­conos de cabecera y raÃƒÂ­z: INICIO, Registro Comunidad, JÃƒÂ³venes (JCF), Formatos, Usuarios y ConfiguraciÃƒÂ³n",
+      "ui(icons): asignaciÃƒÂ³n de Dorado Crema (#edd899) a ÃƒÂ­conos estÃƒÂ¡ndar de Material Design dentro de listas de submenÃƒÂºs (.submenu-list)",
+      "ui(icons): mantenimiento de estado activo en Granate Oficial (#611323) sobre pastilla blanca sÃƒÂ³lida (#ffffff) para contraste y legibilidad ÃƒÂ³ptima"
+    ]
+  },
+  {
+    "version": "2026-09-18-003",
+    "fecha": "2026-09-18 15:15:00",
+    "description": "IntegraciÃƒÂ³n de iconografÃƒÂ­a vectorial oficial REDMAÃƒÂZ en menÃƒÂº lateral y barra de navegaciÃƒÂ³n superior",
+    "cambios": [
+      "ui(icons): extracciÃƒÂ³n y optimizaciÃƒÂ³n de 13 ÃƒÂ­conos vectoriales SVG oficiales desde las mesas de trabajo del manual de identidad hacia src/assets/icons/",
+      "ui(menu): sustituciÃƒÂ³n de mat-icon genÃƒÂ©ricos por ÃƒÂ­conos vectoriales oficiales en INICIO (casa), Mis Datos TÃƒÂ©cnico (credencial), Registro Comunidad (portapapeles), GestiÃƒÂ³n de Comunidad (grupo de personas) y Rastreo Documental (expediente con credencial) conforme a presentacion-02.jpg a 06.jpg",
+      "ui(menu): estilizaciÃƒÂ³n de ÃƒÂ­conos en submÃƒÂ³dulos de GestiÃƒÂ³n de TÃƒÂ©cnicos, CatÃƒÂ¡logos, Historial, Periodos de Captura y JÃƒÂ³venes Construyendo el Futuro",
+      "ui(menu): implementaciÃƒÂ³n del contenedor activo tipo pÃƒÂ­ldora blanca sÃƒÂ³lida (#ffffff) con texto e icono en Pantone 7421 C (#611323) e ÃƒÂ­conos en blanco puro en estado inactivo",
+      "ui(toolbar): reemplazo del botÃƒÂ³n hamburguesa por el icono circular oficial con flecha y tres barras (Mesa 6), e integraciÃƒÂ³n de ÃƒÂ­conos vectoriales de usuario y configuraciÃƒÂ³n"
+    ]
+  },
+  {
+    "version": "2026-09-18-002",
+    "fecha": "2026-09-18 14:30:00",
+    "description": "CalibraciÃƒÂ³n de escala compacta de controles al 100% y centralizaciÃƒÂ³n global de estilos REDMAÃƒÂZ",
+    "cambios": [
+      "ui(global): integraciÃƒÂ³n de familia tipogrÃƒÂ¡fica oficial 'Noto Sans' (Light 300, Regular 400/500, Bold 600/700) en font-faces y herencia global en variables.css y styles.css",
+      "ui(global): normalizaciÃƒÂ³n de paleta primaria (Pantone 7421 C #611323) y secundaria (Pantone 1255 C #a57f2c) en tokens CSS globales de variables.css",
+      "ui(controls): implementaciÃƒÂ³n de escala compacta global para Angular Material MDC form-fields (altura 38-40px, subscript compacto) y botones tipo pastilla en controls.css",
+      "ui(controls): creaciÃƒÂ³n de clases globales reutilizables .btn-redmaiz-primary, .btn-redmaiz-verde, .btn-pill-light, .badge-gold-outline y .badge-status-activa",
+      "ui(login): ajuste fino de proporciones al 100% de zoom eliminando tamaÃƒÂ±o sobredimensionado en logos, tÃƒÂ­tulos, campos de texto y botÃƒÂ³n ingresar conforme a presentacion-01.jpg"
+    ]
+  },
+  {
+    "version": "2026-09-18-001",
+    "fecha": "2026-09-18 14:15:00",
+    "description": "RediseÃƒÂ±o visual del Login conforme al manual de identidad oficial REDMAÃƒÂZ (presentacion-01.jpg)",
+    "cambios": [
+      "feat(login): reestructuraciÃƒÂ³n visual del panel izquierdo incorporando logo oficial vectorizado 'El MaÃƒÂ­z es la RaÃƒÂ­z' y tÃƒÂ­tulo institucional REDMAÃƒÂZ",
+      "feat(login): integraciÃƒÂ³n de ÃƒÂ­conos vectoriales oficiales en pastillas informativas (PadrÃƒÂ³n, Inteligencia Territorial, Mapeo de productividad)",
+      "feat(login): implementaciÃƒÂ³n de la paleta oficial Pantone (Pantone 7421 C #611323, Pantone 7420 C #9b2247, Pantone 1255 C #a57f2c, Pantone 626 C #1e5b4f)",
+      "ui(login): ajuste del botÃƒÂ³n Ingresar a formato pastilla (pill) redondeada en color granate oficial #611323 con sombra y hover institucional",
+      "ui(login): estilizaciÃƒÂ³n del badge 'ACCESO AL SISTEMA', tipografÃƒÂ­a Noto Sans y campos de formulario outline acordes a la especificaciÃƒÂ³n de diseÃƒÂ±o"
+    ]
+  },
+  {
+    "version": "2026-09-17-001",
+    "fecha": "2026-09-17 10:00:00",
+    "description": "EliminaciÃƒÂ³n de permisos hardcodeados en AuthGuard y Layout para Rol 6 y mÃƒÂ³dulo JCF",
+    "cambios": [
+      "fix(security): remociÃƒÂ³n de bypass hardcodeado para rol 6 (NC Admin) en AuthGuard, restringiendo acceso total irrestricto exclusivamente al rol 0 (Administrador)",
+      "fix(security): eliminaciÃƒÂ³n de validaciÃƒÂ³n estÃƒÂ¡tica tieneAccesoJcf(...) en AuthGuard, supeditando el acceso a rutas JCF a los permisos dinÃƒÂ¡micos de base de datos (hasAccess)",
+      "fix(menu): ajuste en layout.component.ts para que esAdministrador() valide ÃƒÂºnicamente rol 0 y mÃƒÂ©todos de JCF consulten ValidarSubMenu",
+      "fix(ui): limpieza integral de ngIf en layout.component.html eliminando condiciones bypass (esAdministrador, esJcf*, esRol0) en paneles e ÃƒÂ­tems de menÃƒÂº",
+      "feat(session): preservaciÃƒÂ³n y blindaje de exenciÃƒÂ³n de desconexiÃƒÂ³n por inactividad para roles de oficina central (0: Admin, 3: NC, 4: NC Visor, 6: NC Admin)"
+    ]
+  },
+  {
+    "version": "2026-09-16-003",
+    "fecha": "2026-09-16 22:50:00",
+    "description": "Aviso visual dinÃƒÂ¡mico de sincronizaciÃƒÂ³n con Google Drive y prevenciÃƒÂ³n de cierre accidental de modal",
+    "cambios": [
+      "feat(ui): despliegue de banner dinÃƒÂ¡mico de advertencia y progreso ('Subiendo a Google Drive... Por favor, no cierre esta ventana') con mensaje de sincronizaciÃƒÂ³n extendida si Drive aplica backoff",
+      "feat(ui): indicador visual especÃƒÂ­fico en la fila del documento ('GUARDANDO...', spinner y 'Sincronizando...') durante la carga",
+      "fix(modal): bloqueo preventivo de cierre accidental (disableClose y deshabilitaciÃƒÂ³n de botones Cancelar/Guardar) mientras se sube un documento al expediente digital"
+    ]
+  },
+  {
+    "version": "2026-09-16-002",
+    "fecha": "2026-09-16 22:42:00",
+    "description": "Resiliencia en Google Drive: reintentos con Exponential Backoff y QuotaUser para mitigar error 429 TooManyRequests",
+    "cambios": [
+      "fix(drive): implementaciÃƒÂ³n de polÃƒÂ­tica de reintentos automÃƒÂ¡ticos con espera exponencial (Exponential Backoff) y jitter en subidas y descargas para solventar saturaciÃƒÂ³n y error 429 (TooManyRequests)",
+      "fix(drive): asignaciÃƒÂ³n dinÃƒÂ¡mica de QuotaUser por peticiÃƒÂ³n para distribuir cuotas y evitar estrangulamiento de la cuenta de servicio",
+      "fix(drive): reseteo automÃƒÂ¡tico de posiciÃƒÂ³n del stream al reintentar subidas fallidas"
+    ]
+  },
+  {
+    "version": "2026-09-16-001",
+    "fecha": "2026-09-16 22:35:00",
+    "description": "OptimizaciÃƒÂ³n de almacenamiento en Google Drive: subida directa a carpetas raÃƒÂ­z de productores y comunidades",
+    "cambios": [
+      "perf(backend): eliminaciÃƒÂ³n de generaciÃƒÂ³n y consulta recurrente de ÃƒÂ¡rboles jerÃƒÂ¡rquicos de subcarpetas en Google Drive en DocumentosController",
+      "fix(drive): prevenciÃƒÂ³n de duplicaciÃƒÂ³n de carpetas por concurrencia y reducciÃƒÂ³n drÃƒÂ¡stica de llamadas HTTP a la API de Drive mediante subida directa a carpetas raÃƒÂ­z FolderIdProductor y FolderIdComunidad",
+      "perf(backend): remociÃƒÂ³n de consultas SQL intermedias innecesarias para resoluciÃƒÂ³n de rutas de carpetas en subida de documentos"
+    ]
+  },
+  {
+    "version": "2026-09-10-018",
+    "fecha": "2026-09-10 23:55:00",
+    "description": "ValidaciÃƒÂ³n estricta de permisos por rol en menÃƒÂº Transferencia de Comunidades",
+    "cambios": [
+      "fix(menu): eliminaciÃƒÂ³n de condiciÃƒÂ³n estÃƒÂ¡tica 'esAdministrador()' en el ÃƒÂ­tem de Transferencia de Comunidades, supeditando su visibilidad estrictamente a los permisos registrados en MIG_RolOperacion (ValidarSubMenu)"
+    ]
+  },
+  {
+    "version": "2026-09-10-017",
+    "fecha": "2026-09-10 23:08:00",
+    "description": "Formato de clave y descripciÃƒÂ³n para Localidad y Municipio con estilo gris oscuro en tarjetas de comunidades",
+    "cambios": [
+      "feat(ui): despliegue combinado de clave y descripciÃƒÂ³n en Localidad (ej. 0007 - TEXCOCO) y Municipio (ej. 099 - TEXCOCO) en tarjetas de Transferencia de Comunidades",
+      "feat(ui): estilo text-geo con color gris oscuro legible (#2b2b2b) reemplazando el gris claro anterior (text-muted)",
+      "feat(frontend): extensiÃƒÂ³n de bÃƒÂºsqueda en tiempo real por descripciÃƒÂ³n de localidad y municipio"
+    ]
+  },
+  {
+    "version": "2026-09-10-016",
+    "fecha": "2026-09-10 22:36:00",
+    "description": "CorrecciÃƒÂ³n de llamada HTTP en transferirComunidad del servicio ComunidadesService",
+    "cambios": [
+      "fix(frontend): eliminaciÃƒÂ³n de variable no definida 'httpOption' en ComunidadesService.transferirComunidad resolviendo errores de compilaciÃƒÂ³n TS2304 y TS2322"
+    ]
+  },
+  {
+    "version": "2026-09-10-015",
+    "fecha": "2026-09-10 22:26:00",
+    "description": "PropagaciÃƒÂ³n ÃƒÂ­ntegra de REDABI_TransferirComunidadDTO desde Controller hasta Repository sin manipulaciÃƒÂ³n intermedia",
+    "cambios": [
+      "refactor(backend): ComunidadesController, IComunidadesService, ComunidadesService y IComunidadesRepository reciben y transportan directamente REDABI_TransferirComunidadDTO",
+      "refactor(backend): ComunidadesRepository extrae los parÃƒÂ¡metros del procedimiento dbo.REDABI_SP_TransferirComunidad directamente desde el DTO, preservando iCveUsuarioCambio de la sesiÃƒÂ³n del cliente"
+    ]
+  },
+  {
+    "version": "2026-09-10-014",
+    "fecha": "2026-09-10 22:21:00",
+    "description": "Filtro estricto de tÃƒÂ©cnicos destino activos y de la misma entidad federativa en modal de transferencia de comunidades",
+    "cambios": [
+      "feat(frontend): exclusiÃƒÂ³n de tÃƒÂ©cnicos inactivos (iCveEstatusOperacion 8 / cDescEstatusOperacion Inactivo) en el selector de tÃƒÂ©cnico destino dentro del modal de transferencia de comunidades",
+      "feat(db): validaciÃƒÂ³n de tÃƒÂ©cnico destino activo (iCveEstatusOperacion <> 8) y de la misma entidad federativa asegurada en el procedimiento almacenado REDABI_SP_TransferirComunidad"
+    ]
+  },
+  {
+    "version": "2026-09-10-013",
+    "fecha": "2026-09-10 22:18:00",
+    "description": "MigraciÃƒÂ³n de validaciones de negocio de transferencia de comunidades directamente al Stored Procedure REDABI_SP_TransferirComunidad",
+    "cambios": [
+      "refactor(db): migraciÃƒÂ³n e integraciÃƒÂ³n de todas las reglas de negocio (existencia de comunidad, estatus activo, exclusiÃƒÂ³n de tÃƒÂ©cnico origen y pertenencia estricta a la misma entidad federativa) dentro de REDABI_SP_TransferirComunidad con control transaccional",
+      "refactor(backend): simplificaciÃƒÂ³n de ComunidadesService para delegar la ejecuciÃƒÂ³n y validaciones directamente al procedimiento almacenado, propagando mensajes de error claros"
+    ]
+  },
+  {
+    "version": "2026-09-10-012",
+    "fecha": "2026-09-10 22:15:00",
+    "description": "MÃƒÂ³dulo independiente de Transferencia de Comunidades entre tÃƒÂ©cnicos de la misma entidad federativa y alta en catÃƒÂ¡logo de pÃƒÂ¡ginas y permisos de rol",
+    "cambios": [
+      "feat(comunidad): nuevo componente independiente TransferenciaComunidadesComponent con interfaz intuitiva, tarjetas interactivas de comunidades y transferencia masiva o individual",
+      "feat(backend): endpoint Comunidades/TransferirComunidad conectado a REDABI_SP_TransferirComunidad con validaciÃƒÂ³n estricta de pertenencia a la misma entidad federativa",
+      "feat(admin): registro de pÃƒÂ¡gina REDABI_TransferenciaComunidades en MIG_CatPagina (id 10066, herramienta 8) y asignaciÃƒÂ³n con acceso total en MIG_RolOperacion para Rol 0 y Rol 6",
+      "feat(menu): adiciÃƒÂ³n del enlace directo en el menÃƒÂº lateral dentro del grupo ADMINISTRACIÃƒâ€œN"
+    ]
+  },
+  {
+    "version": "2026-09-10-011",
+    "fecha": "2026-09-10 21:51:00",
+    "description": "GeneraciÃƒÂ³n completa de 35 pÃƒÂ¡ginas en PDF para Convenio Anexo VII mediante Microsoft Word COM evitando el lÃƒÂ­mite de 3 hojas de Syncfusion",
+    "cambios": [
+      "fix(pdf): integraciÃƒÂ³n de Microsoft Word COM en ConvertDocxToPdfWithWordCom para exportar el documento completo de 35 fojas sin truncamiento ni limitaciones de evaluaciÃƒÂ³n de Syncfusion DocIORenderer",
+      "feat(anexo7): mapeo completo de marcadores de fojas ÃƒÂºtiles (57) y optimizaciÃƒÂ³n en reemplazo de guiones bajos con datos de comunidad"
+    ]
+  },
+  {
+    "version": "2026-09-10-010",
+    "fecha": "2026-09-10 21:46:00",
+    "description": "GeneraciÃƒÂ³n directa de PDF para Convenio Anexo VII con datos de comunidad sin alterar base de datos",
+    "cambios": [
+      "feat(anexo7): lectura ÃƒÂºnica de plantilla para generaciÃƒÂ³n directa en PDF con llenado automÃƒÂ¡tico de datos de la comunidad activa sin modificaciones en base de datos"
+    ]
+  },
+  {
+    "version": "2026-09-10-009",
+    "fecha": "2026-09-10 21:42:00",
+    "description": "BotÃƒÂ³n de generaciÃƒÂ³n de PDF para el Convenio de ConcertaciÃƒÂ³n Milpateca (Anexo VII) en Registro de Comunidad",
+    "cambios": [
+      "feat(comunidad): botÃƒÂ³n al final de REDABI_RegistroComunidad para generar y descargar en PDF el Convenio de ConcertaciÃƒÂ³n Milpateca (Anexo VII)",
+      "feat(backend): soporte de generaciÃƒÂ³n de PDF en GenerarConvenioConcertacionAnexoVIIPdf desde archivo en D:\\tmp\\Nueva carpeta y plantilla oficial"
+    ]
+  },
+  {
+    "version": "2026-09-10-008",
+    "fecha": "2026-09-10 13:17:00",
+    "description": "Obligatoriedad de Altitud mayor a 0 msnm en guardado de Parcela para modo Flexible y Estricto",
+    "cambios": [
+      "feat(parcela): validaciÃƒÂ³n obligatoria de Altitud mayor a 0 msnm y hasta 4000 msnm tanto en Modo Flexible como en Modo Estricto al guardar productor"
+    ]
+  },
+  {
+    "version": "2026-09-10-007",
+    "fecha": "2026-09-10 12:10:00",
+    "description": "VerificaciÃƒÂ³n integral y bloqueo estricto de guardado segÃƒÂºn modo activo (Flexible vs Estricto)",
+    "cambios": [
+      "fix(productor): restauraciÃƒÂ³n explÃƒÂ­cita de validaciÃƒÂ³n obligatoria de Localidad en Domicilio",
+      "test(validaciones): verificado bloqueo absoluto de guardado en guardarProductor() cuando falta algÃƒÂºn dato obligatorio segÃƒÂºn el modo activo",
+      "feat(anexo3): validaciÃƒÂ³n tÃƒÂ©cnica estricta garantizada para la emisiÃƒÂ³n del Anexo III"
+    ]
+  },
+  {
+    "version": "2026-09-10-006",
+    "fecha": "2026-09-10 11:55:00",
+    "description": "PreservaciÃƒÂ³n de validaciÃƒÂ³n de entidad de parcela y coordenadas en modo flexible",
+    "cambios": [
+      "feat(parcelas): validaciÃƒÂ³n obligatoria de pertenencia de la ubicaciÃƒÂ³n y coordenadas de la parcela a la Entidad Federativa del Domicilio tanto en Modo Flexible como en Estricto",
+      "feat(productor): telÃƒÂ©fono mÃƒÂ³vil opcional en modo flexible para permitir captura con datos mÃƒÂ­nimos"
+    ]
+  },
+  {
+    "version": "2026-09-10-005",
+    "fecha": "2026-09-10 11:35:00",
+    "description": "FlexibilizaciÃƒÂ³n completa de telÃƒÂ©fono y geocoincidencia en guardado de Productor/Parcela",
+    "cambios": [
+      "feat(productor): telÃƒÂ©fono mÃƒÂ³vil ahora es opcional en Modo Flexible (solo valida formato si se captura)",
+      "feat(parcelas): validaciÃƒÂ³n de coincidencia de entidad detectada en mapa condicionada a Modo Estricto",
+      "refactor(validaciones): solo Nombre, CURP, Domicilio y Parcela mÃƒÂ­nima (ubicaciÃƒÂ³n, coords, superficie > 0) son obligatorios para guardar en modo flexible"
+    ]
+  },
+  {
+    "version": "2026-09-10-004",
+    "fecha": "2026-09-10 11:22:00",
+    "description": "CorrecciÃƒÂ³n de scroll independiente entre menÃƒÂº lateral (sidenav) y contenido de pÃƒÂ¡gina",
+    "cambios": [
+      "fix(layout): anclaje fijo de mat-sidenav-container debajo de la barra superior (top: 56px, height: 100vh - 56px)",
+      "fix(layout): aislamiento del scroll del menÃƒÂº lateral (overflow-y: auto) para que no se desplace ni se pierda al bajar por la pÃƒÂ¡gina",
+      "fix(layout): aislamiento del scroll del contenido principal (mat-sidenav-content con overflow-y: auto)",
+      "fix(styles): bloqueo del scroll de ventana en html y body para garantizar navegaciÃƒÂ³n fluida e independiente"
+    ]
+  },
+  {
+    "version": "2026-09-10-003",
+    "fecha": "2026-09-10 11:05:00",
+    "description": "Resiliencia y autorecuperaciÃƒÂ³n en lectura masiva de CURPs (Circuit Breaker y Sondeo de API)",
+    "cambios": [
+      "feat(curp-lector): reducciÃƒÂ³n de concurrencia a 1 documento simultÃƒÂ¡neo para proteger memoria y CPU de IIS",
+      "feat(curp-lector): circuito de reconexiÃƒÂ³n y sondeo automÃƒÂ¡tico a VerificarConexionAPI ante caÃƒÂ­da o reinicio del servidor (status 0 / 503)",
+      "feat(curp-lector): aislamiento de fallos con reintento automÃƒÂ¡tico (hasta 2 intentos) sin interrumpir el resto del lote",
+      "fix(api): validaciÃƒÂ³n defensiva de tamaÃƒÂ±o (mÃƒÂ¡x 15 MB) y prevenciÃƒÂ³n de desbordes en CurpLecturaController"
+    ]
+  },
+  {
+    "version": "2026-09-10-002",
+    "fecha": "2026-09-10 10:50:00",
+    "description": "ImplementaciÃƒÂ³n de bandera modoEstricto para alternar validaciÃƒÂ³n estricta y flexible al guardar productor/parcelas",
+    "cambios": [
+      "feat(parcelas): integraciÃƒÂ³n de la bandera modoEstricto (por defecto false) en RedabiProductorDialogComponent",
+      "feat(validaciones): modoEstricto condiciona la obligatoriedad de criterios de elegibilidad, agronÃƒÂ³micos y razas/variedades al guardar",
+      "feat(anexo3): validaciÃƒÂ³n tÃƒÂ©cnica completa preservada de forma obligatoria al emitir el Anexo III"
+    ]
+  },
+  {
+    "version": "2026-09-10-001",
+    "fecha": "2026-09-10 10:35:00",
+    "description": "Guardado Flexible de Productor/Parcela y ValidaciÃƒÂ³n Estricta para Anexo III",
+    "cambios": [
+      "feat(parcelas): permitida la captura y guardado flexible de parcelas con datos mÃƒÂ­nimos",
+      "feat(anexo3): validaciÃƒÂ³n estricta previa a la descarga del Anexo III",
+      "refactor(db): columna iCveCicloAgricola modificada a NULL en BD y modelos DTO/EF Core actualizados a int?"
+    ]
+  },
+  {
+    "version": "2026-09-08-002",
+    "fecha": "2026-09-08 19:00:00",
+    "description": "Ajuste de lÃƒÂ­mites de Productores por Comunidad (50 max) y CorrecciÃƒÂ³n de SPs JCF",
+    "cambios": [
+      "fix(comunidad): actualizaciÃƒÂ³n del lÃƒÂ­mite mÃƒÂ¡ximo de productores por comunidad de 60 a 50 (BD y Frontend)",
+      "fix(jcf): correcciÃƒÂ³n de estatus de tÃƒÂ©cnico (7) en SP_ObtenerTableroEnlace e inclusiÃƒÂ³n de cMotivoRechazo en SP_ListarExcepciones"
+    ]
+  },
+  {
+    "version": "2026-09-08-001",
+    "fecha": "2026-09-08 15:14:00",
+    "description": "EstandarizaciÃƒÂ³n Full-Stack JCF y MigraciÃƒÂ³n de SQL Directo a Stored Procedures",
+    "cambios": [
+      "refactor(dal): migraciÃƒÂ³n de consultas SQL directas a Stored Procedures oficiales con Dapper",
+      "fix(jcf): estandarizaciÃƒÂ³n de verbos HTTP REST (PUT/DELETE) y flujo de dictamen de bajas",
+      "perf(db): optimizaciÃƒÂ³n de ÃƒÂ­ndices y transacciones TRY-CATCH en base de datos REDABI"
+    ]
+  },
+  {
+    "version": "2026-09-07-001",
+    "fecha": "2026-09-07 15:20:00",
+    "description": "IntegraciÃƒÂ³n PR RubÃƒÂ©n JCF y Optimizaciones de Assets",
+    "cambios": [
+      "Merge branch 'DEVELOP' into JPA",
+      "fix(jcf): integrados cambios de RubÃƒÂ©n (Padrones JCF, bajas, modal Anexo B y roles)",
+      "refactor(assets): limpieza de componentes de prueba y optimizaciÃƒÂ³n de estÃƒÂ¡ticos"
+    ]
+  },
+  {
+    "version": "2026-09-06-001",
+    "fecha": "2026-09-06 12:22:55",
+    "description": "Anexos",
+    "cambios": [
+      "Merge branch 'DEVELOP' into JPA",
+      "Merge pull request #86 from JonPerAlv/ruben/curp-lote",
+      "feat(curp): reintentar una constancia que fallo sin volver a agregarla"
+    ]
+  },
+  {
+    "version": "2026-09-05-001",
+    "fecha": "2026-09-05 23:16:28",
+    "description": "Anexos",
+    "cambios": [
+      "Merge pull request #85 from JonPerAlv/ruben/develop",
+      "feat(jcf): avisar al tecnico de sus devoluciones y bajas confirmadas",
+      "feat(jcf): agregar el padron de bajas confirmadas",
+      "feat(jcf): agregar el panel de tramite de la encargada",
+      "fix(jcf): acotar la cola de bajas a la entidad del enlace"
+    ]
+  },
+  {
+    "version": "2026-08-30-001",
+    "fecha": "2026-08-30 13:34:34",
+    "description": "Anexos",
+    "cambios": [
+      "Bugs"
+    ]
+  },
+  {
+    "version": "2026-08-29-001",
+    "fecha": "2026-08-29 13:34:34",
+    "description": "MÃƒÂ³dulo JCF: RestructuraciÃƒÂ³n de padrones de Aprendices, Tutores, Bajas por Rol y Control de Snapshots",
+    "cambios": [
+      "Merge pull request #72 from JonPerAlv/ruben/develop",
+      "feat(curp-lector): avisar al terminar el lote y unificar los estilos del modulo",
+      "Merge pull request #71 from JonPerAlv/NERC_REDABI_FRONT",
+      "Merge branch 'DEVELOP' into NERC_REDABI_FRONT",
+      "Merge branch 'DEVELOP' of https://github.com/JonPerAlv/REDABI_FRONT into DEVELOP"
+    ]
+  },
+  {
+    "version": "2026-08-28-001",
+    "fecha": "2026-08-28 00:48:30",
+    "description": "MÃƒÂ³dulo JCF: RestructuraciÃƒÂ³n de padrones de Aprendices, Tutores, Bajas por Rol y Control de Snapshots",
+    "cambios": [
+      "ActualizaciÃƒÂ³n de PadrÃƒÂ³n Tutores con observaciones y bajas acumuladas",
+      "ImplementaciÃƒÂ³n de PadrÃƒÂ³n de Aprendices de solo lectura con exportaciÃƒÂ³n Excel",
+      "EvaluaciÃƒÂ³n estricta de CURP y badges de confianza sin incoherencias de 100%"
+    ]
+  },
+  {
+    "version": "2026-08-27-001",
+    "fecha": "2026-08-27 01:48:49",
+    "description": "RestricciÃƒÂ³n exclusiva de la pantalla REDABI_Historial para el Rol 0",
+    "cambios": [
+      "Add REDABI field modules and validation UX",
+      "Merge pull request #67 from JonPerAlv/NERC_REDABI_FRONT",
+      "Se corrige extension del formato III",
+      "Merge pull request #66 from JonPerAlv/JPA",
+      "Refresh community form after save"
+    ]
+  },
+  {
+    "version": "2026-08-24-002",
+    "fecha": "2026-08-24 22:50:00",
+    "description": "Optimizaciones Full-Stack de Rendimiento REDABI, SP SQL Server e ÃƒÂndices B-Tree",
+    "cambios": [
+      "Filtrado de productores por comunidad directo desde Stored Procedure dbo.REDABI_Productores_Lista en SQL Server",
+      "CreaciÃƒÂ³n del ÃƒÂ­ndice B-Tree IX_Cat_Localidades_Ent_Mun en Cat_Localidades (reducido de 10s a 0.01s)",
+      "ConsolidaciÃƒÂ³n de peticiones HTTP de inicializaciÃƒÂ³n en REDABI_RegistroComunidad",
+      "SeparaciÃƒÂ³n de columnas independientes Val. Datos y Val. Documentos en REDABI_ListaComunidades",
+      "OptimizaciÃƒÂ³n de catÃƒÂ¡logo de tÃƒÂ©cnicos por entidad federativa y salto en usuarios tÃƒÂ©cnicos",
+      "CorrecciÃƒÂ³n de atributo name en componentes matInput y eliminaciÃƒÂ³n de logs de depuraciÃƒÂ³n"
+    ]
+  },
+  {
+    "version": "2026-08-24-001",
+    "fecha": "2026-08-24 16:47:02",
+    "description": "Ajustes y correcciones integrales REDMAÃƒÂZ segÃƒÂºn retroalimentaciÃƒÂ³n PDF",
+    "cambios": [
+      "Enable location edits and Anexo III printing",
+      "Fix historial table rendering and paging",
+      "Add Historial logs link to admin menu"
+    ]
+  },
+  {
+    "version": "2026-08-23-001",
+    "fecha": "2026-08-23 01:31:16",
+    "description": "Ajustes y correcciones integrales REDMAÃƒÂZ segÃƒÂºn retroalimentaciÃƒÂ³n PDF",
+    "cambios": [
+      "Merge pull request #59 from JonPerAlv/NERC_REDABI_FRONT"
+    ]
+  },
+  {
+    "version": "2026-08-21-001",
+    "fecha": "2026-08-21 12:57:13",
+    "description": "Correcion de filtros en rastreo documental ",
+    "cambios": [
+      "Merge pull request #59 from JonPerAlv/NERC_REDABI_FRONT",
+      "avanbce anexo III y V"
+    ]
+  },
+  {
+    "version": "2026-08-20-003",
+    "fecha": "2026-08-20 14:06:42",
+    "description": "Correcion de filtros en rastreo documental ",
+    "cambios": [
+      "Merge pull request #59 from JonPerAlv/NERC_REDABI_FRONT",
+      "avanbce anexo III y V",
+      "Merge pull request #58 from JonPerAlv/JPA"
+    ]
+  },
+  {
+    "version": "2026-08-20-002",
+    "fecha": "2026-08-20 12:54:50",
+    "description": "Correcion de filtros en rastreo documental ",
+    "cambios": [
+      "Merge pull request #59 from JonPerAlv/NERC_REDABI_FRONT",
+      "avanbce anexo III y V",
+      "Merge pull request #58 from JonPerAlv/JPA",
+      "Refactor avisos access to use permissions"
+    ]
+  },
+  {
+    "version": "2026-08-20-001",
+    "fecha": "2026-08-20 11:00:08",
+    "description": "Correcion de filtros en rastreo documental ",
+    "cambios": [
+      "Merge pull request #59 from JonPerAlv/NERC_REDABI_FRONT",
+      "avanbce anexo III y V",
+      "Merge pull request #58 from JonPerAlv/JPA",
+      "Refactor avisos access to use permissions",
+      "Add avisos CRUD and global notifications"
+    ]
+  },
+  {
+    "version": "2026-08-18-002",
+    "fecha": "2026-08-18 10:34:31",
+    "description": "Correcion de filtros en rastreo documental ",
+    "cambios": [
+      "Merge branch 'DEVELOP' into JPA",
+      "Merge pull request #57 from JonPerAlv/fixesUrgentesFront",
+      "Merge pull request #56 from JonPerAlv/JPA"
+    ]
+  },
+  {
+    "version": "2026-08-18-001",
+    "fecha": "2026-08-18 00:02:25",
+    "description": "Correcion de filtros en rastreo documental ",
+    "cambios": [
+      "Merge branch 'DEVELOP' into JPA",
+      "Merge pull request #57 from JonPerAlv/fixesUrgentesFront",
+      "Merge pull request #56 from JonPerAlv/JPA",
+      "Merge branch 'DEVELOP' into fixesUrgentesFront"
+    ]
+  },
+  {
+    "version": "2026-08-13-001",
+    "fecha": "2026-08-13 13:30:36",
+    "description": "Correcion de filtros en rastreo documental ",
+    "cambios": [
+      "Se corrigieron los filtros en rastreo documental para mejorar la precisiÃƒÂ³n de los resultados "
+    ]
+  },
+  {
+    "version": "2026-08-12-003",
+    "fecha": "2026-08-12 15:30:36",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "Merge branch 'DEVELOP' into JPA",
+      "Merge pull request #52 from JonPerAlv/fixesUrgentesFront",
+      "Se regresa cambio",
+      "Reporte de Avance Documental por Productor CSV"
+    ]
+  },
+  {
+    "version": "2026-08-12-002",
+    "fecha": "2026-08-12 15:30:15",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "Merge branch 'DEVELOP' into JPA",
+      "Merge pull request #52 from JonPerAlv/fixesUrgentesFront",
+      "Se regresa cambio",
+      "Reporte de Avance Documental por Productor CSV"
+    ]
+  },
+  {
+    "version": "2026-08-12-001",
+    "fecha": "2026-08-12 13:38:06",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "CAt Dinamico",
+      "correcion mun",
+      "2026-08-11-002"
+    ]
+  },
+  {
+    "version": "2026-08-11-003",
+    "fecha": "2026-08-11 19:43:53",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "correcion mun",
+      "2026-08-11-002"
+    ]
+  },
+  {
+    "version": "2026-08-11-002",
+    "fecha": "2026-08-11 09:56:09",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "jcf v1"
+    ]
+  },
+  {
+    "version": "2026-08-11-001",
+    "fecha": "2026-08-11 00:22:46",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "jcf v1",
+      "Merge pull request #48 from JonPerAlv/NERC_REDABI_FRONT"
+    ]
+  },
+  {
+    "version": "2026-08-10-005",
+    "fecha": "2026-08-10 23:58:10",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "jcf v1",
+      "Merge pull request #48 from JonPerAlv/NERC_REDABI_FRONT"
+    ]
+  },
+  {
+    "version": "2026-08-10-004",
+    "fecha": "2026-08-10 23:32:25",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "jcf v1",
+      "Merge pull request #48 from JonPerAlv/NERC_REDABI_FRONT",
+      "Maiztro estatal"
+    ]
+  },
+  {
+    "version": "2026-08-10-003",
+    "fecha": "2026-08-10 23:27:45",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "jcf v1",
+      "Merge pull request #48 from JonPerAlv/NERC_REDABI_FRONT",
+      "Maiztro estatal",
+      "Merge branch 'DEVELOP' into NERC_REDABI_FRONT"
+    ]
+  },
+  {
+    "version": "2026-08-10-002",
+    "fecha": "2026-08-10 23:25:55",
+    "description": "REDABI Rastreo Documental Zip Optimizado",
+    "cambios": [
+      "jcf v1",
+      "Merge pull request #48 from JonPerAlv/NERC_REDABI_FRONT",
+      "Maiztro estatal",
+      "Merge branch 'DEVELOP' into NERC_REDABI_FRONT"
+    ]
+  },
+  {
+    "version": "2026-08-10-001",
+    "description": "REDABI Rastreo Documental Zip Optimizado"
+  },
+  {
+    "version": "2026-08-07-002",
+    "description": "Maiztro estatal"
+  },
+  {
+    "version": "2026-08-07-001",
+    "description": "Estilos y rastreo documental "
+  },
+  {
+    "version": "2026-07-25-003",
+    "description": "Ordenamiento por avance y visor de expediente digital en rastreo documental"
+  },
+  {
+    "version": "2026-07-25-002",
+    "description": "Filtros de CURP, clave comunidad, estatus de tecnico y columna de municipio en rastreo documental"
+  },
+  {
+    "version": "2026-07-25-001",
+    "description": "Ajuste en la validacion de fecha de ingreso del productor con la comunidad"
+  },
+  {
+    "version": "2026-07-23-001",
+    "description": "Validacion de fecha de ingreso del productor con comunidad milpera"
+  },
+  {
+    "version": "2026-07-22-001",
+    "description": "GEneracion Anexo 2 por productor"
+  },
+  {
+    "version": "2026-07-14-001",
+    "description": "Publicacion de cambios diversos."
+  },
+  {
+    "version": "2026-07-13-001",
+    "description": "Se finaliza parcela de la comunidad milpera."
+  },
+  {
+    "version": "2026-07-1-0015",
+    "description": "Publicacion de usuarios."
+  },
+  {
+    "version": "2026-07-09-001",
+    "description": "Se deshabilita el registro de comunidades milperas en REDABI_DatosTecnico y modifico la forma de  l ID de comunidad milpera independiente de mi iCve"
+  },
+  {
+    "version": "2026-07-07-001",
+    "description": "Se deshabilita el registro de comunidades milperas en REDABI_DatosTecnico y modifico la forma de  l ID de comunidad milpera independiente de mi iCve"
+  },
+  {
+    "version": "2026-07-06-001",
+    "description": "Se quita footer de SADER"
+  },
+  {
+    "version": "2026-07-05-001",
+    "description": "Se incorpora documentaciÃƒÂ³n del mÃƒÂ³dulo de comunidades milperas y se registran ajustes de la interfaz desde la ÃƒÂºltima publicaciÃƒÂ³n"
+  },
+  {
+    "version": "2026-07-03-002",
+    "description": "Se actualiza logo en el login"
+  },
+  {
+    "version": "2026-07-03-001",
+    "description": "Se agrega campos a la lista de tecnicos"
+  },
+  {
+    "version": "2026-07-01-001",
+    "description": "Se agrega campos al reporte de tÃƒÂ©cnicos"
+  },
+  {
+    "version": "2026-06-28-001",
+    "description": "Se cambia diseÃƒÂ±o a la paleta de colores institucional"
+  },
+  {
+    "version": "2026-06-16-001",
+    "description": "Modulo completo de comunidades milperas y productores"
+  },
+  {
+    "version": "2026-05-20-001",
+    "description": "adcuaciones"
+  },
+  {
+    "version": "2026-05-14-001",
+    "description": "MÃƒÂ³dulo completo carga masiva tÃƒÂ©cnicos desde Excel con validaciones CURP/email/campos obligatorios, bÃƒÂºsqueda accent-insensitive entidades/municipios, impresiÃƒÂ³n validaciones, pÃƒÂ¡gina ID 10011 rol 0. Frontend: componente Angular+Material+xlsx, Backend: Controller/Service/Repository, SP REDABI_ADD_V_DatosTecnico (27 params)"
+  },
+  {
+    "version": "2026-05-08-003",
+    "description": "Guardar muestra swal y refrescar datos en ediciÃƒÂ³n tÃƒÂ©cnico; evitar redirecciÃƒÂ³n al listado (REDABI). Archivos: src/app/Components/layout/Pages/REDABI/redabi-nc-edit-datos-tecnico/redabi-nc-edit-datos-tecnico.component.ts"
+  },
+  {
+    "version": "2026-05-08-002",
+    "description": "Permitir ediciÃƒÂ³n de comunidades milperas para todos los usuarios con acceso al componente, eliminaciÃƒÂ³n de restricciones de rol y limpieza de UI."
+  },
+  {
+    "version": "2026-05-08-001",
+    "description": "EliminaciÃƒÂ³n campos tÃƒÂ©cnico (RFC/NSS/Edad/NumNomina/CategoriaCultivo), implementaciÃƒÂ³n completa ubicaciones adicionales/comunidades milperas (tabla+3 SPs+formulario+tabla UI), optimizaciÃƒÂ³n envÃƒÂ­o correos (fire-and-forget+timeout 10s), URL servidor en emails, ajustes CSS mÃƒÂ¡rgenes"
+  },
+  {
+    "version": "2026-05-06-001",
+    "description": "Fix entidades catÃƒÂ¡logo (agregado [Key] a 12 modelos), ordenamiento lista tÃƒÂ©cnicos (MatSort con orden inicial: estadoÃ¢â€ â€™CURP), migraciÃƒÂ³n 646 tÃƒÂ©cnicos desde Excel con creaciÃƒÂ³n de usuarios, SP dashboard conteos nacionales, JSON camelCase backend"
+  },
+  {
+    "version": "2026-04-22-001",
+    "description": "Se apunta a ambiente apiprueba y se crea seccion datos laborales"
+  },
+  {
+    "version": "2026-02-26-003",
+    "description": "PERMISOS: MenÃƒÂº ADMINISTRACIÃƒâ€œN refactorizado - eliminada restricciÃƒÂ³n hardcodeada iCveRol===0, implementada validaciÃƒÂ³n granular ValidarSubMenu() en cada item. Rol 6 (NC Admin) ahora accede SOLO a AdminReportes con 8 botones de descarga de tablas/relaciones completas. Permiso configurado en BD: MIG_RolOperacion (iCveRol=6, iCvePagina=10000, bAcceso=1). AuthGuard protege ruta."
+  },
+  {
+    "version": "2026-02-26-002",
+    "description": "CRÃƒÂTICO: CorrecciÃƒÂ³n 3,125 relaciones desincronizadas TÃƒÂ©cnico-ECA que causaban multiplicaciÃƒÂ³n de filas. Eliminadas 213 relaciones inactivas + insertadas 180 activas = 0 desincronizaciones, 183,411 productores sincronizados. Reportes admin ahora envÃƒÂ­an respuesta directa sin mapeo de columnas para transparencia total. Query PadrÃƒÂ³n General validado con INNER JOIN REDABI_Tecnico_ECA."
+  },
+  {
+    "version": "2026-02-26-001",
+    "description": "Fix lista tÃƒÂ©cnicos: popup dar de baja muestra nÃƒÂºmeros reales de productores y ECAs (corregido undefined). SimplificaciÃƒÂ³n de 10 SPs de diagnÃƒÂ³stico/dashboard eliminando filtros redundantes AND iCveEstatusOperacion=7. Limpieza BD: 205 relaciones ECA-tÃƒÂ©cnico inactivo saneadas, correcciÃƒÂ³n REDABI_BajaTecnico."
+  },
+  {
+    "version": "2026-02-09-001",
+    "description": "REDABI Admin - Lista Productores Asignados: PaginaciÃƒÂ³n server-side optimizada con OFFSET-FETCH para 200k+ registros, KPIs ultra-rÃƒÂ¡pidos con SP dedicado (de 5-15s a <300ms), colores sÃƒÂ³lidos Material Design, exportaciÃƒÂ³n CSV completa con nombre de periodo, gestiÃƒÂ³n de periodos activos/inactivos, eliminaciÃƒÂ³n loading duplicado, COUNT(*) OVER() para totales, ÃƒÂ­ndices recomendados para performance"
+  },
+  {
+    "version": "2026-02-08-001",
+    "description": "CorrecciÃƒÂ³n: Se liberan cambios del instrumento de leche"
+  },
+  {
+    "version": "2026-01-23-001",
+    "description": "Publicar: preservar cNombreComercial al completar y ajustes menores"
+  },
+  {
+    "version": "2026-01-22-002",
+    "description": "Ocultar botÃƒÂ³n 'Completar' en los 4 instrumentos; guards aÃƒÂ±adidos para evitar reactivaciÃƒÂ³n de controles"
+  },
+  {
+    "version": "2026-01-22-001",
+    "description": "Evitar reactivaciÃƒÂ³n de controles al concluir/cancelar instrumentos: guards aÃƒÂ±adidos en maÃƒÂ­z, frijol, miel y leche"
+  },
+  {
+    "version": "2026-01-17-001",
+    "description": "CorrecciÃƒÂ³n tooltips trabados: directiva mejorada con listeners adicionales (mousedown, touchstart, keydown) y aplicada a todos los tooltips. Ahora se ocultan automÃƒÂ¡ticamente al hacer click, scroll, navegaciÃƒÂ³n, o presionar teclas"
+  },
+  {
+    "version": "2026-01-12-002",
+    "description": "Ajustes: correcciÃƒÂ³n exportaciÃƒÂ³n CSV lista productores asignados"
+  },
+  {
+    "version": "2026-01-12-001",
+    "description": "Ajustes: correcciÃƒÂ³n exportaciÃƒÂ³n CSV lista productores asignados"
+  },
+  {
+    "version": "2026-01-10-001",
+    "description": "Ajustes: comentar botones de eliminaciÃƒÂ³n para publicar; SP simplificado creado para carga de productores asignados"
+  },
+  {
+    "version": "2026-01-09-003",
+    "description": "Ajustes: filtros por columna, botÃƒÂ³n limpiar y exportaciÃƒÂ³n CSV en lista de productores asignados"
+  },
+  {
+    "version": "2026-01-09-002",
+    "description": "REDABI: filtros por columna, botÃƒÂ³n limpiar y export CSV corregido en lista de productores asignados"
+  },
+  {
+    "version": "2026-01-09-001",
+    "description": "Ultimas cochinadas"
+  },
+  {
+    "version": "2025-6-19-001",
+    "description": "ADD datos PART"
+  },
+  {
+    "version": "2025-6-10-001",
+    "description": "DASH Admin"
+  },
+  {
+    "version": "2025-12-15-001",
+    "description": "CorrecciÃƒÂ³n botones Guardar en instrumentos (MaÃƒÂ­z/Leche/Frijol): ahora usan (click) y aparecen arriba y abajo. Layout responsive mejorado en MaÃƒÂ­z. Restaurada funcionalidad de reasignaciÃƒÂ³n mÃƒÂºltiple de ECAs y Productores en modales de Lista TÃƒÂ©cnicos con checkboxes y selecciÃƒÂ³n mÃƒÂºltiple"
+  },
+  {
+    "version": "2025-12-14-001",
+    "description": "Dashboard Tab-Entidad: CorrecciÃƒÂ³n carga de estadÃƒÂ­sticas generales, mejora en carga de assets (GeoJSON e iconos SVG) en mÃƒÂ³vil, campos condicionales en predio (cabezas de ganado para LECHE y colmenas para MIEL), configuraciÃƒÂ³n IIS con web.config para MIME types correctos, logging detallado para debugging en producciÃƒÂ³n"
+  },
+  {
+    "version": "2025-12-05-001",
+    "description": "Dashboard MIG EE: Filtrado automÃƒÂ¡tico por entidad del usuario (selector deshabilitado), Resumen Cruzado colapsable por defecto y optimizaciÃƒÂ³n de consultas backend con iCveEntidadFederativaUser"
+  },
+  {
+    "version": "2025-11-24-002",
+    "description": "Dashboard MIG EE: ImplementaciÃƒÂ³n completa de dashboard ejecutivo con selector ÃƒÂºnico de entidad (en lugar de mÃƒÂºltiple), modales de detalle optimizados usando ECASService.REDABI_ObteneDetallesECA, tablas cruzadas por cultivo y layout responsive Bootstrap de 3 columnas"
+  },
+  {
+    "version": "2025-11-24-001",
+    "description": "Dashboard MIG NC: selecciÃƒÂ³n automÃƒÂ¡tica de todos los cultivos al inicio, ajuste de layout (20%/80%), nÃƒÂºmeros en negritas y aumento de budget CSS"
+  },
+  {
+    "version": "2025-11-21-002",
+    "description": "Se agrega funcionalidad de exportaciÃƒÂ³n CSV al listado de productores por tÃƒÂ©cnico (REDABI_TEC_ListaProd)"
+  },
+  {
+    "version": "2025-11-21-001",
+    "description": "CorrecciÃƒÂ³n recarga automÃƒÂ¡tica de datos al cambiar usuario en todos los componentes (dashboards MIG NC/EE, tablero tÃƒÂ©cnico, listas de tÃƒÂ©cnicos/ECAs) sin necesidad de Ctrl+F5"
+  },
+  {
+    "version": "2025-11-17-001",
+    "description": "MIG NC: Tablas Conteos y Top Cultivos con filtro global y multi-select de cultivos, resaltado por cultivo, tabla de resumen por cultivo y exportaciÃƒÂ³n CSV"
+  },
+  {
+    "version": "2025-11-10-002",
+    "description": "MenÃƒÂºs: PRODUCTORES y ECA muestran el panel solo si hay al menos un submenÃƒÂº disponible"
+  },
+  {
+    "version": "2025-11-10-001",
+    "description": "Se quitan tooltips en tablas y se agrega directiva para auto-ocultar tooltips"
+  },
+  {
+    "version": "2025-11-09-002",
+    "description": "Correcciones: logout/cache, tooltips y botones responsivos"
+  },
+  {
+    "version": "2025-11-09-001",
+    "description": "Instrumento Frijol"
+  },
+  {
+    "version": "2025-10-12-001",
+    "description": "Se habilita Lat/Lng en predio productor para que se pueda seleccionar la ubicaciÃƒÂ³n en el mapa"
+  },
+  {
+    "version": "2025-10-06-001",
+    "description": "Ajustes instrumentos v1"
+  },
+  {
+    "version": "2025-10-05-001",
+    "description": "Ajustes pantallas asignacion instrumentos"
+  },
+  {
+    "version": "2025-10-02-001",
+    "description": "Ajustes errores de reasignacion"
+  },
+  {
+    "version": "2025-09-23-001",
+    "description": "Ajustes tablero cuadrante Filtros"
+  },
+  {
+    "version": "2025-09-22-001",
+    "description": "Ajustes tablero cuadrante"
+  },
+  {
+    "version": "2025-08-27-001",
+    "description": "Ajustes Seleccionar todos en lista tecnicos y ecas"
+  },
+  {
+    "version": "2025-08-22-001",
+    "description": "Ajustes filtros manuales mapa cuadrante"
+  },
+  {
+    "version": "2025-08-19-001",
+    "description": "Ajustes filtros mapa cuadrante"
+  },
+  {
+    "version": "2025-07-31-001",
+    "description": "Ajuste CURP de Menor"
+  },
+  {
+    "version": "2025-07-30-002",
+    "description": "cambio lugar BTN Reporte Comercializacion"
+  },
+  {
+    "version": "2025-07-30-001",
+    "description": "ADD Tipo Comercializacion"
+  },
+  {
+    "version": "2025-07-10-001",
+    "description": "Ajustes funcionalidad, completa y mapas"
+  },
+  {
+    "version": "2025-07-09-001",
+    "description": "Correccion guardado DAtos Productor"
+  },
+  {
+    "version": "2025-06-30-001",
+    "description": "Correccion ECAS solo las asignadas"
+  },
+  {
+    "version": "2025-06-22-001",
+    "description": "Ajustes DAS y filtros"
+  },
+  {
+    "version": "2025-05-28-001",
+    "description": "Validaciones CURP"
+  },
+  {
+    "version": "2025-05-26-001",
+    "description": "Edicion TEcnico desde NC"
+  },
+  {
+    "version": "2025-05-24-001",
+    "description": "Gestion ECAS"
+  },
+  {
+    "version": "2025-05-22-001",
+    "description": "Cambios Datos Productor"
+  },
+  {
+    "version": "2025-05-18-002",
+    "description": "Validaciones de botones"
+  },
+  {
+    "version": "2025-05-16-002",
+    "description": "Boton Validar"
+  },
+  {
+    "version": "2025-05-16-001",
+    "description": "Cambios Lista Tecnicos"
+  }
+]

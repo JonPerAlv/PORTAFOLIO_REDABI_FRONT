@@ -1,0 +1,112 @@
+/* ====================================================
+   Notebook Consultas - Estándar Institucional REDMAÍZ (Compact 2-Column UI)
+   ==================================================== */
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+/* Card Hero Horizontal */
+.hero-card-horizontal {
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05) !important;
+}
+
+@media (min-width: 768px) {
+  .border-end-md {
+    border-right: 1px solid #e2e8f0 !important;
+  }
+}
+
+/* Insignia */
+.badge-assistant-chip {
+  background-color: #fdfbf7;
+  color: #611323;
+  border: 1px solid #ebd9b4;
+  border-left: 3px solid #a57f2c;
+  border-radius: 16px;
+  padding: 3px 12px;
+  font-family: 'NotoSans-Bold', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+}
+
+.badge-rol {
+  background-color: #f8f9fa;
+  color: #611323;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 2px 10px;
+  font-family: 'NotoSans-Bold', sans-serif;
+  font-size: 0.72rem;
+  display: inline-block;
+}
+
+/* Avatar de la mascota (Compacto y elegante) */
+.assistant-avatar-wrapper {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  padding: 4px;
+  background: linear-gradient(135deg, #611323 0%, #a57f2c 100%);
+  box-shadow: 0 6px 18px rgba(97, 19, 35, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.assistant-avatar-wrapper:hover {
+  transform: scale(1.04);
+}
+
+.assistant-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #ffffff;
+}
+
+/* Títulos */
+.assistant-title {
+  color: #611323;
+  letter-spacing: -0.01em;
+}
+
+/* Consultas Sugeridas Rápidas */
+.consultas-sugeridas-box {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.chip-query {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.chip-query:hover {
+  background-color: #f1f5f9;
+  border-color: #a57f2c;
+  transform: translateX(3px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.chip-query:hover mat-icon {
+  color: #611323 !important;
+}
+
+.style-icon-inline {
+  vertical-align: middle;
+  line-height: 1 !important;
+}
+
+.xx-small {
+  font-size: 0.68rem !important;
+}

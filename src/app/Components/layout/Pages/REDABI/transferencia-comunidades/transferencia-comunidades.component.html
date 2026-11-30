@@ -1,0 +1,223 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Transferencia de Comunidades Milperas</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Reasignación territorial de comunidades y productores entre técnicos en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions d-flex align-items-center gap-2 flex-wrap">
+      <button type="button" class="btn-action-primary" (click)="cargarComunidades()" [disabled]="!filtroTecnicoOrigen || loading" title="Actualizar datos">
+        <mat-icon>refresh</mat-icon>
+        <span>Consultar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper animate-premium-slide-up mt-4" >
+
+  <!-- Filtros Principales -->
+  <mat-card class="mb-3 shadow-sm border-0 surface-card-clean" >
+    <mat-card-content class="p-3">
+      <div class="row g-2">
+        <!-- 1. Entidad Federativa -->
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">1. Entidad Federativa *</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroEntidad" (selectionChange)="onEntidadChange()" [disabled]="idRol === 1">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlEntidad" placeholderLabel="Buscar entidad..." noEntriesFoundLabel="No hay coincidencias"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">-- SELECCIONE ENTIDAD --</mat-option>
+              <mat-option *ngFor="let ent of filteredEntidades | async" [value]="ent.iCveEntidadFederativa">
+                {{ent.cDescEntidadFederativa}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- 2. Técnico Origen -->
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">2. Técnico Origen (Actual) *</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroTecnicoOrigen" (selectionChange)="onTecnicoOrigenChange()" [disabled]="!filtroEntidad">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlTecnico" placeholderLabel="Buscar técnico origen..." noEntriesFoundLabel="No hay técnicos"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">-- SELECCIONE TÉCNICO ORIGEN --</mat-option>
+              <mat-option *ngFor="let tec of filteredTecnicosOrigen | async" [value]="tec.iCveTecnico">
+                {{ tec.cNombreTecnico }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <!-- 3. Municipio (Filtro secundario) -->
+        <div class="col-md-4">
+          <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+            <mat-label class="text-noto-sans-regular">3. Filtrar por Municipio</mat-label>
+            <mat-select class="text-noto-sans-bold" [(ngModel)]="filtroMunicipio" (selectionChange)="filtrarComunidadesLocales()" [disabled]="!filtroEntidad">
+              <mat-option>
+                <ngx-mat-select-search [formControl]="filterCtrlMunicipio" placeholderLabel="Buscar municipio..." noEntriesFoundLabel="No hay coincidencias"></ngx-mat-select-search>
+              </mat-option>
+              <mat-option [value]="null">TODOS LOS MUNICIPIOS</mat-option>
+              <mat-option *ngFor="let mun of filteredMunicipios | async" [value]="mun.iCveMunicipio">
+                {{mun.cDescMunicipio}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <!-- Barra de Ayuda Informativa -->
+      <div class="mt-2 p-2 rounded-2 info-banner d-flex align-items-center gap-2">
+        <mat-icon class="info-icon">verified_user</mat-icon>
+        <span class="small text-muted">
+          <strong>Regla Institucional:</strong> Solo se permite transferir comunidades entre técnicos pertenecientes a la <strong>misma Entidad Federativa</strong> para garantizar la coherencia territorial y operativa.
+        </span>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Área de Contenido: Listado de Comunidades -->
+  <div class="flex-grow-1 d-flex flex-column bg-white rounded-3 shadow-sm border p-3">
+
+    <!-- Barra de Herramientas de la Lista -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+      <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-2">
+          <span class="fs-6 text-noto-sans-bold text-dark">Comunidades Asignadas</span>
+          <span class="badge bg-wine text-white px-2 py-1 fs-7 rounded-pill">{{comunidadesFiltradas.length}}</span>
+        </div>
+
+        <!-- Toggle Seleccionar Todas -->
+        <button mat-button class="btn-toggle-all text-noto-sans-regular" (click)="masterToggle()" *ngIf="comunidadesFiltradas.length > 0">
+          <mat-icon>{{ isAllSelected() ? 'check_box' : 'check_box_outline_blank' }}</mat-icon>
+          {{ isAllSelected() ? 'Deseleccionar todas' : 'Seleccionar todas' }}
+        </button>
+      </div>
+
+      <!-- Buscador en tiempo real -->
+      <div class="w-320px" *ngIf="comunidades.length > 0">
+        <mat-form-field appearance="outline" class="w-100 dense-form-field" subscriptSizing="dynamic">
+          <mat-icon matPrefix class="text-muted me-1">search</mat-icon>
+          <input matInput [(ngModel)]="filtroTextoComunidad" (input)="filtrarComunidadesLocales()" placeholder="Buscar por clave, nombre o localidad...">
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Spinner de Carga -->
+    <div *ngIf="loading" class="text-center py-5">
+      <mat-spinner diameter="45" class="mx-auto"></mat-spinner>
+      <div class="mt-3 text-muted text-noto-sans-regular">Consultando comunidades y productores vinculados...</div>
+    </div>
+
+    <!-- Estado Inicial: Sin Técnico Seleccionado -->
+    <div *ngIf="!loading && !filtroTecnicoOrigen" class="text-center py-5 text-muted">
+      <mat-icon class="icon-54 text-muted-light" >touch_app</mat-icon>
+      <h6 class="mt-2 text-noto-sans-bold text-secondary">Seleccione la Entidad Federativa y el Técnico Origen</h6>
+      <p class="small text-muted mb-0">Se listarán las comunidades actualmente a cargo del técnico para proceder con su transferencia.</p>
+    </div>
+
+    <!-- Estado Vacío: Técnico sin Comunidades -->
+    <div *ngIf="!loading && filtroTecnicoOrigen && comunidadesFiltradas.length === 0" class="text-center py-5 text-muted">
+      <mat-icon class="icon-54 text-muted-light" >folder_off</mat-icon>
+      <h6 class="mt-2 text-noto-sans-bold text-secondary">No se encontraron comunidades asignadas</h6>
+      <p class="small text-muted mb-0">El técnico seleccionado no tiene comunidades registradas o activas que coincidan con los filtros.</p>
+    </div>
+
+    <!-- Grid de Tarjetas de Comunidades -->
+    <div *ngIf="!loading && comunidadesFiltradas.length > 0" class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 overflow-auto flex-grow-1 pb-5">
+      <div class="col" *ngFor="let com of comunidadesFiltradas">
+        <div class="card h-100 border-0 shadow-sm community-card transition-all"
+             [class.card-selected]="seleccion.isSelected(com)"
+             [class.card-inactive]="com.bActivo === false || com.bActivo === 0">
+
+          <!-- Encabezado de la Tarjeta -->
+          <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-start pt-3 px-3 pb-1">
+            <div class="d-flex align-items-center gap-2">
+              <mat-checkbox [checked]="seleccion.isSelected(com)"
+                            (change)="$event ? seleccion.toggle(com) : null"
+                            color="primary">
+              </mat-checkbox>
+              <span class="badge badge-clave">
+                {{ com.cClaveComunidad || 'Sin Clave' }}
+              </span>
+            </div>
+
+            <span class="badge-status-activa" *ngIf="com.bActivo !== false && com.bActivo !== 0">Activa</span>
+            <span class="badge-status-inactiva" *ngIf="com.bActivo === false || com.bActivo === 0">Inactiva</span>
+          </div>
+
+          <!-- Cuerpo de la Tarjeta -->
+          <div class="card-body px-3 py-2">
+            <h6 class="text-noto-sans-bold text-dark mb-2 text-truncate-2" title="{{com.cNombreComunidad}}">
+              {{ com.cNombreComunidad }}
+            </h6>
+
+            <!-- Ubicación -->
+            <div class="d-flex flex-column gap-1 mb-3 text-geo">
+              <div class="d-flex align-items-center gap-1 text-truncate" title="{{ com.cLocalidadTexto || com.cLocalidad }}">
+                <mat-icon class="icon-geo">location_on</mat-icon>
+                <span><strong>Localidad:</strong> {{ com.cLocalidadTexto || com.cLocalidad || 'N/A' }}</span>
+              </div>
+              <div class="d-flex align-items-center gap-1 text-truncate" title="{{ com.cMunicipioTexto || com.cMunicipio }}">
+                <mat-icon class="icon-geo">map</mat-icon>
+                <span><strong>Municipio:</strong> {{ com.cMunicipioTexto || com.cMunicipio || com.cDescMunicipio || 'N/A' }}</span>
+              </div>
+            </div>
+
+            <!-- Métrica de Productores Vinculados -->
+            <div class="p-2 rounded-2 metric-box d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center gap-2">
+                <mat-icon class="metric-icon">groups</mat-icon>
+                <span class="small fw-semibold text-dark">Productores Activos:</span>
+              </div>
+              <span class="badge bg-wine fs-7 px-2 py-1 rounded-pill">
+                {{ com.nProductoresActivos || 0 }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Pie de la Tarjeta con Botón de Acción -->
+          <div class="card-footer bg-transparent border-0 px-3 pb-3 pt-1 d-flex justify-content-end">
+            <button type="button" class="btn-action-primary btn-pill" (click)="transferirIndividual(com)">
+              <mat-icon class="icon-sm">swap_horiz</mat-icon> Transferir
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra Flotante de Acción Masiva (Aparece cuando hay al menos 1 comunidad seleccionada) -->
+  <div class="floating-action-bar shadow-lg rounded-pill p-3 d-flex justify-content-between align-items-center gap-3 animate__animated animate__fadeInUp"
+       *ngIf="seleccion.selected.length > 0">
+    <div class="d-flex align-items-center gap-3 ps-2">
+      <div class="badge-count-pill">
+        {{ seleccion.selected.length }}
+      </div>
+      <div>
+        <div class="fw-bold text-white fs-6">
+          {{ seleccion.selected.length }} comunidad(es) seleccionada(s)
+        </div>
+        <div class="small text-white-50">
+          Impactará a un total de <strong>{{ totalProductoresSeleccionados() }}</strong> productores
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 pe-2">
+      <button mat-button class="text-white" (click)="seleccion.clear()">
+        Cancelar Selección
+      </button>
+      <button mat-raised-button class="btn-confirmar-masivo text-noto-sans-bold" (click)="transferirMasivo()" [disabled]="ejecutandoTransferencia">
+        <mat-icon>move_down</mat-icon> Transferir a otro Técnico
+      </button>
+    </div>
+  </div>
+
+</div>

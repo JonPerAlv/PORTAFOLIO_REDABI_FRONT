@@ -1,0 +1,252 @@
+  <!-- PERSPECTIVA 1: ENCARGADA APB / ADMIN GLOBAL -->
+  <div *ngIf="esEncargada() || (!esEnlace() && !esTecnico())" class="jcf-container">
+    <div class="page-header premium-header animate-premium-fade-in">
+      <div class="header-content-wrapper">
+        <div class="header-text-group">
+          <h2 class="premium-title text-noto-sans-bold">Panel Ejecutivo JCF</h2>
+          <span class="title-separator">|</span>
+          <div class="premium-subtitle text-noto-sans-regular">Estado global del programa, ingesta de archivos de la STPS y excepciones requeridas.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <mat-card class="kpi-card highlight-card" routerLink="/pages/JCF_CargaComponent">
+        <div class="kpi-icon-container bg-primary-light">
+          <mat-icon class="kpi-mat-icon text-primary">upload_file</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-title">Última Carga Procesada</span>
+          <span class="kpi-value text-primary">{{ statsEncargada.ultimaCorte }}</span>
+          <span class="kpi-desc">{{ statsEncargada.totalAprendices | number }} aprendices vinculados</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card alert-card" routerLink="/pages/JCF_ExcepcionesComponent">
+        <div class="kpi-icon-container bg-warning-light">
+          <mat-icon class="kpi-mat-icon text-warning">rule</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-title">Excepciones Pendientes</span>
+          <span class="kpi-value text-warning">{{ statsEncargada.excepcionesPendientes }}</span>
+          <span class="kpi-desc">Casos homónimos o score bajo</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card" routerLink="/pages/JCF_TableroNacionalComponent">
+        <div class="kpi-icon-container bg-info-light">
+          <mat-icon class="kpi-mat-icon text-info">monitoring</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <!-- El dato es iTotalBajasProcesadas, que suma TRAMITADA + CONFIRMADA +
+               ACEPTADA. Incluye las externas: jóvenes que dejaron de venir en el
+               archivo sin que nadie tramitara su baja. -->
+          <span class="kpi-title">Bajas procesadas</span>
+          <span class="kpi-value text-dark">{{ statsEncargada.bajasTramitadas }}</span>
+          <span class="kpi-desc">Tramitadas o confirmadas por el archivo de la STPS</span>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Accesos Rápidos Encargada -->
+    <div class="quick-actions-grid">
+      <a routerLink="/pages/JCF_CargaComponent" class="quick-action">
+        <div class="action-icon-box">
+          <mat-icon>upload_file</mat-icon>
+        </div>
+        <div class="action-text">
+          <h3>Carga de Archivos STPS</h3>
+          <p>Subir archivos semanales (Jóvenes, Tutores, Planes)</p>
+        </div>
+      </a>
+
+      <a routerLink="/pages/JCF_ExcepcionesComponent" class="quick-action">
+        <div class="action-icon-box">
+          <mat-icon>rule</mat-icon>
+        </div>
+        <div class="action-text">
+          <h3>Excepciones ({{ statsEncargada.excepcionesPendientes }})</h3>
+          <p>Resolver vinculaciones dudosas de tutores</p>
+        </div>
+      </a>
+
+      <a routerLink="/pages/JCF_TableroNacionalComponent" class="quick-action">
+        <div class="action-icon-box">
+          <mat-icon>monitoring</mat-icon>
+        </div>
+        <div class="action-text">
+          <h3>Tablero Nacional JCF</h3>
+          <p>Estadísticas y ranking de las causas de baja</p>
+        </div>
+      </a>
+
+      <a routerLink="/pages/JCF_PadronTutoresComponent" class="quick-action">
+        <div class="action-icon-box">
+          <mat-icon>badge</mat-icon>
+        </div>
+        <div class="action-text">
+          <h3>Padrón de Tutores</h3>
+          <p>Padrón global de tutores y técnicos vinculados</p>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- PERSPECTIVA 2: ENLACE ESTATAL DE COORDINACIÓN -->
+  <div *ngIf="esEnlace()" class="jcf-container">
+    <div class="page-header premium-header animate-premium-fade-in">
+      <div class="header-content-wrapper">
+        <div class="header-text-group">
+          <h2 class="premium-title text-noto-sans-bold">Tablero de Inicio (Coordinación {{ statsEnlace.entidad }})</h2>
+          <span class="title-separator">|</span>
+          <div class="premium-subtitle text-noto-sans-regular">Monitoreo de técnicos asignados, avance de validación de padrón y verificación de bajas.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <mat-card class="kpi-card" routerLink="/pages/JCF_TableroEnlaceComponent">
+        <div class="kpi-icon-container bg-primary-light">
+          <mat-icon class="kpi-mat-icon text-primary">groups</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-title">Técnicos en {{ statsEnlace.entidad }}</span>
+          <span class="kpi-value text-primary">{{ statsEnlace.tecnicosActivos }}</span>
+          <span class="kpi-desc">Supervisión operativa de campo</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card alert-card" routerLink="/pages/JCF_VerificarBajasComponent">
+        <div class="kpi-icon-container bg-warning-light">
+          <mat-icon class="kpi-mat-icon text-warning">fact_check</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-title">Bajas por Verificar</span>
+          <span class="kpi-value text-warning">{{ statsEnlace.bajasPendientesRevision }}</span>
+          <span class="kpi-desc">Solicitadas por técnicos de tu entidad</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card">
+        <div class="kpi-icon-container bg-success-light">
+          <mat-icon class="kpi-mat-icon text-success">check_circle</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-title">Padrón Validado</span>
+          <span class="kpi-value text-success">{{ statsEnlace.padronValidadosPct }}%</span>
+          <span class="kpi-desc">Confirmado por los técnicos</span>
+        </div>
+      </mat-card>
+    </div>
+
+    <div class="quick-actions-grid">
+      <a routerLink="/pages/JCF_TableroEnlaceComponent" class="quick-action">
+        <div class="action-icon-box">
+          <mat-icon>monitoring</mat-icon>
+        </div>
+        <div class="action-text">
+          <h3>Tablero de mi Entidad</h3>
+          <p>Ver monitoreo de técnicos y completitud del Anexo B</p>
+        </div>
+      </a>
+
+      <a routerLink="/pages/JCF_VerificarBajasComponent" class="quick-action">
+        <div class="action-icon-box">
+          <mat-icon>fact_check</mat-icon>
+        </div>
+        <div class="action-text">
+          <h3>Verificar Solicitudes de Baja ({{ statsEnlace.bajasPendientesRevision }})</h3>
+          <p>Validar o devolver bajas ingresadas por técnicos</p>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- PERSPECTIVA 3: TÉCNICO / TUTOR -->
+  <div *ngIf="esTecnico()" class="jcf-container">
+    <div class="page-header premium-header animate-premium-fade-in">
+      <div class="header-content-wrapper">
+        <div class="header-text-group">
+          <h2 class="premium-title text-noto-sans-bold">Mis Jóvenes</h2>
+          <span class="title-separator">|</span>
+          <div class="premium-subtitle text-noto-sans-regular">Gestión de tu padrón asignado (un lugar por comunidad milpera), expedientes Anexo B y solicitudes de baja.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <mat-card class="kpi-card highlight-card" routerLink="/pages/JCF_PadronTecnicoComponent">
+        <div class="kpi-icon-container bg-primary-light">
+          <mat-icon class="kpi-mat-icon text-primary">person</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-title">Ocupación de Padrón</span>
+          <span class="kpi-value text-primary">{{ statsTecnico.cupoUsado }} / {{ statsTecnico.cupoMaximo }}</span>
+          <span class="kpi-desc">{{ (statsTecnico.cupoMaximo - statsTecnico.cupoUsado) > 0 ? (statsTecnico.cupoMaximo - statsTecnico.cupoUsado) : 0 }} lugar(es) libre(s) disponible(s)</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card alert-card" routerLink="/pages/JCF_PadronTecnicoComponent" *ngIf="statsTecnico.nuevosSinValidar > 0">
+        <div class="kpi-icon-container bg-warning-light">
+          <mat-icon class="kpi-mat-icon text-warning">person_alert</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-title">Nuevos Sin Validar</span>
+          <span class="kpi-value text-warning">{{ statsTecnico.nuevosSinValidar }}</span>
+          <span class="kpi-desc">Requieren tu confirmación</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="kpi-card" routerLink="/pages/JCF_PadronTecnicoComponent">
+        <div class="kpi-icon-container bg-success-light">
+          <mat-icon class="kpi-mat-icon text-success">assignment</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <span class="kpi-title">Avance Anexo B</span>
+          <span class="kpi-value text-success">{{ statsTecnico.avanceAnexoB }}%</span>
+          <span class="kpi-desc">Completitud promedio de expediente</span>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Solicitudes que el enlace devolvió: hay que levantarlas de nuevo -->
+    <mat-card class="kpi-card alert-card devueltas" *ngIf="novedades.iDevueltas > 0">
+      <div class="kpi-body">
+        <span class="kpi-title">
+          Solicitudes de baja devueltas ({{ novedades.iDevueltas }})
+        </span>
+        <span class="kpi-desc">
+          El enlace las regresó con una observación. Hay que levantar una solicitud nueva.
+        </span>
+        <ul class="lista-devueltas">
+          <li *ngFor="let d of novedades.devueltas; trackBy: trackPorDevuelta">
+            <span class="devuelta-nombre">{{ d.cNombreAprendiz }}</span>
+            <span class="devuelta-motivo">{{ d.cMotivoBaja }}</span>
+            <span class="devuelta-nota">{{ d.cNotaEnlace || 'Sin observación capturada.' }}</span>
+          </li>
+        </ul>
+      </div>
+    </mat-card>
+
+    <div class="quick-actions-grid">
+      <a routerLink="/pages/JCF_PadronTecnicoComponent" class="quick-action">
+        <div class="action-icon-box">
+          <mat-icon>person</mat-icon>
+        </div>
+        <div class="action-text">
+          <h3>Ver Mis Jóvenes</h3>
+          <p>Confirmar aprendices y completar Anexo B</p>
+        </div>
+      </a>
+      <a routerLink="/pages/JCF_PadronBajasComponent" class="quick-action">
+        <div class="action-icon-box">
+          <mat-icon>inventory</mat-icon>
+        </div>
+        <div class="action-text">
+          <h3>Padrón de Bajas ({{ novedades.iBajasConfirmadas }})</h3>
+          <p>Bajas de tus jóvenes confirmadas en los últimos 30 días</p>
+        </div>
+      </a>
+    </div>
+  </div>
+

@@ -1,0 +1,457 @@
+// Estilos propios, sin Bootstrap, igual que en curp-lector: el componente no depende de
+// las utilidades globales de la aplicacion. De Angular Material solo se usa mat-icon.
+//
+// La paleta es la misma que la del lector de CURP a proposito: son dos piezas del mismo
+// modulo y el tecnico las va a ver una detras de otra.
+//
+// Los colores NUNCA transmiten informacion por si solos: cada indicador lleva ademas su
+// texto, por accesibilidad y por daltonismo. Eso importa especialmente en la marca de
+// "estimada" del vencimiento, que es la diferencia entre un dato leido y uno deducido.
+
+:host {
+  --ine-texto: #1f2933;
+  --ine-texto-suave: #616e7c;
+  --ine-borde: #d8dee5;
+  --ine-fondo-suave: #f6f8fa;
+
+  --ine-alta: #1b7f4b;
+  --ine-alta-fondo: #e6f4ec;
+  --ine-media: #9a6700;
+  --ine-media-fondo: #fdf5e2;
+  --ine-baja: #b32d2d;
+  --ine-baja-fondo: #fdecec;
+  --ine-neutro: #616e7c;
+  --ine-neutro-fondo: #eef1f4;
+
+  --ine-acento: #1f5fa8;
+  --ine-marca: #1e3d2f;
+  --ine-superficie: #fff;
+  --ine-cabecera-tabla: #f8fafc;
+
+  display: block;
+  color: var(--ine-texto);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cabecera {
+  margin-bottom: 1rem;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1.35rem;
+    font-weight: 600;
+  }
+
+  .subtitulo {
+    margin: 0;
+    color: var(--ine-texto-suave);
+  }
+}
+
+// --- Zona de subida -------------------------------------------------------------------
+
+.zona-subida {
+  border: 2px dashed var(--ine-borde);
+  border-radius: 10px;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  background: var(--ine-fondo-suave);
+  transition: border-color 0.15s, background 0.15s;
+
+  &.arrastrando {
+    border-color: var(--ine-acento);
+    background: #eef4fb;
+  }
+
+  .zona-titulo { margin: 0 0 0.25rem; font-weight: 600; }
+  .zona-o { margin: 0 0 0.5rem; color: var(--ine-texto-suave); }
+  .zona-limite { margin: 0.6rem 0 0; font-size: 12.5px; color: var(--ine-texto-suave); }
+}
+
+.boton-principal {
+  display: inline-block;
+  padding: 0.5rem 1.1rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--ine-acento);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { filter: brightness(1.08); }
+}
+
+.boton-limpiar {
+  padding: 0.4rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid var(--ine-borde);
+  background: var(--ine-superficie);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover { background: var(--ine-fondo-suave); }
+}
+
+.boton-icono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ine-texto-suave);
+  cursor: pointer;
+
+  &:hover { background: var(--ine-neutro-fondo); color: var(--ine-texto); }
+
+  mat-icon { font-size: 19px; width: 19px; height: 19px; }
+}
+
+// --- Aviso permanente ------------------------------------------------------------------
+
+.nota-parcial {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  background: var(--ine-neutro-fondo);
+  color: var(--ine-texto-suave);
+  font-size: 13px;
+
+  p { margin: 0; }
+  mat-icon { font-size: 19px; width: 19px; height: 19px; flex: none; }
+}
+
+// --- Avance del lote -------------------------------------------------------------------
+
+.avance-lote { margin-top: 1rem; }
+
+.avance-texto {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+  font-size: 13px;
+}
+
+.avance-listo { color: var(--ine-alta); font-weight: 600; }
+
+.avance-barra,
+.progreso-barra {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ine-neutro-fondo);
+  overflow: hidden;
+}
+
+.avance-relleno,
+.progreso-relleno {
+  height: 100%;
+  background: var(--ine-acento);
+  transition: width 0.2s linear;
+}
+
+.avance-relleno-listo { background: var(--ine-alta); }
+
+.girador {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--ine-borde);
+  border-top-color: var(--ine-acento);
+  border-radius: 50%;
+  animation: giro 0.8s linear infinite;
+}
+
+@keyframes giro { to { transform: rotate(360deg); } }
+
+// --- Mensajes --------------------------------------------------------------------------
+
+.mensaje-error {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid #f3c9c9;
+  background: var(--ine-baja-fondo);
+  color: var(--ine-baja);
+
+  p { margin: 0.2rem 0 0; }
+}
+
+// --- Tabla de resultados ----------------------------------------------------------------
+
+.panel-resultados { margin-top: 1.25rem; }
+
+.resultados-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.resultados-titulo { margin: 0; font-size: 1.05rem; font-weight: 600; }
+
+.tabla-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--ine-borde);
+  border-radius: 10px;
+}
+
+.tabla-credenciales {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--ine-superficie);
+
+  th, td {
+    padding: 0.55rem 0.7rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--ine-borde);
+  }
+
+  thead th {
+    background: var(--ine-cabecera-tabla);
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ine-texto-suave);
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+}
+
+.col-acciones { width: 1%; white-space: nowrap; text-align: right; }
+.col-numero { white-space: nowrap; }
+.col-vence { white-space: nowrap; }
+
+.archivo-nombre {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.etiqueta-pagina {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--ine-neutro-fondo);
+  font-size: 11.5px;
+  color: var(--ine-texto-suave);
+}
+
+// El numero es EL dato que se pide: tipografia tabular para poder compararlo de un
+// vistazo entre filas y contar los 13 digitos sin esfuerzo.
+.numero {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+}
+
+.numero-vacio { color: var(--ine-texto-suave); }
+
+.vencimiento {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+}
+
+.marca {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.marca-leida { background: var(--ine-alta-fondo); color: var(--ine-alta); }
+.marca-estimada { background: var(--ine-media-fondo); color: var(--ine-media); }
+
+.pastilla {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pastilla-Valido { background: var(--ine-alta-fondo); color: var(--ine-alta); }
+.pastilla-RequiereRevision { background: var(--ine-media-fondo); color: var(--ine-media); }
+.pastilla-ErrorClaro { background: var(--ine-baja-fondo); color: var(--ine-baja); }
+
+.progreso-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.progreso-fase { font-size: 12.5px; color: var(--ine-texto-suave); }
+
+.celda-error { color: var(--ine-baja); }
+.celda-vacia { color: var(--ine-texto-suave); }
+
+// --- Modal --------------------------------------------------------------------------------
+
+.modal-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 32, 0.5);
+}
+
+.modal-caja {
+  width: min(720px, 100%);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--ine-superficie);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+}
+
+.modal-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--ine-borde);
+
+  h3 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+}
+
+.modal-cuerpo {
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.modal-seccion {
+  margin: 1.1rem 0 0.5rem;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--ine-texto-suave);
+
+  &:first-child { margin-top: 0; }
+}
+
+.tabla-campos {
+  width: 100%;
+  border-collapse: collapse;
+
+  th, td {
+    padding: 0.4rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--ine-borde);
+    vertical-align: top;
+  }
+
+  th { font-weight: 600; width: 34%; }
+  tr:last-child th, tr:last-child td { border-bottom: none; }
+}
+
+.col-confianza { white-space: nowrap; text-align: right; }
+
+.banda {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.banda-alta { background: var(--ine-alta-fondo); color: var(--ine-alta); }
+.banda-media { background: var(--ine-media-fondo); color: var(--ine-media); }
+.banda-baja { background: var(--ine-baja-fondo); color: var(--ine-baja); }
+.banda-sin-dato { background: var(--ine-neutro-fondo); color: var(--ine-neutro); }
+
+.origen {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 11.5px;
+  color: var(--ine-texto-suave);
+}
+
+.ayuda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 0.3rem;
+  border-radius: 50%;
+  background: var(--ine-neutro-fondo);
+  color: var(--ine-texto-suave);
+  font-size: 10.5px;
+  cursor: help;
+}
+
+.lista-advertencias {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--ine-media);
+
+  li { margin-bottom: 0.3rem; }
+}
+
+.lista-verificaciones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--ine-borde);
+
+    &:last-child { border-bottom: none; }
+
+    mat-icon { font-size: 18px; width: 18px; height: 18px; flex: none; margin-top: 1px; }
+  }
+}
+
+.verificacion-Pasa mat-icon { color: var(--ine-alta); }
+.verificacion-Falla mat-icon { color: var(--ine-baja); }
+.verificacion-NoEvaluable mat-icon { color: var(--ine-neutro); }
+
+.verificacion-titulo { display: block; }
+
+.verificacion-detalle {
+  display: block;
+  font-size: 12.5px;
+  color: var(--ine-texto-suave);
+}
+
+// La MRZ cruda es lo unico que permite entender un reparto de apellidos raro, asi que va
+// en monoespaciada y sin recortar: cada caracter cuenta y las posiciones importan.
+.mrz-cruda {
+  margin: 0;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  background: var(--ine-fondo-suave);
+  border: 1px solid var(--ine-borde);
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.modal-duracion {
+  margin: 1rem 0 0;
+  font-size: 12.5px;
+  color: var(--ine-texto-suave);
+}

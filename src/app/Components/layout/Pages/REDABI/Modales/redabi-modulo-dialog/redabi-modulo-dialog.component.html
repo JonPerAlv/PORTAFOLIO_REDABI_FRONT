@@ -1,0 +1,182 @@
+<h2 mat-dialog-title>
+  <div class="d-flex align-items-center gap-2">
+    <mat-icon>terrain</mat-icon>
+    <span>{{titulo}}</span>
+  </div>
+  <button mat-icon-button mat-dialog-close class="dialog-header-btn-close">
+    <mat-icon class="d-flex">close</mat-icon>
+  </button>
+</h2>
+
+<mat-dialog-content class="mat-typography dialog-scroll-body">
+  <div class="container-fluid p-0">
+    <!-- Clave MAIC (Solo para Módulos de Comunidad / MAIC) -->
+    <div class="row" *ngIf="parcela.iCveComunidad">
+      <div class="col-md-12 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Clave MAIC (Módulo de Aprendizaje e Innovación Comunitario)</mat-label>
+          <input matInput [(ngModel)]="parcela.cClaveMAIC" readonly [disabled]="true" class="font-weight-bold text-primary" placeholder="Se generará al guardar">
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- 1. Identificación y Superficie -->
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Nombre del Predio/Parcela</mat-label>
+          <input matInput [(ngModel)]="parcela.cNombrePredio" required placeholder="Ej. Parcela Milpera Central">
+          <mat-error *ngIf="!parcela.cNombrePredio">El nombre del predio es obligatorio</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-md-6 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Superficie (ha)</mat-label>
+          <input matInput type="number" step="any" [(ngModel)]="parcela.dSuperficie" required placeholder="Ej. 1.5" max="5">
+          <mat-error *ngIf="!parcela.dSuperficie">La superficie es obligatoria</mat-error>
+          <mat-error *ngIf="parcela.dSuperficie > 5">La superficie no puede ser mayor a 5 ha</mat-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- 2. Entidad, Municipio y Localidad -->
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Entidad Federativa</mat-label>
+          <mat-select [(ngModel)]="parcela.iCveEntidadFederativa" required (selectionChange)="onEntidadChange($event.value)" disabled>
+            <mat-option>
+              <ngx-mat-select-search [formControl]="filterCtrlEntidad" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+            </mat-option>
+            <mat-option *ngFor="let ent of filteredEntidades | async" [value]="ent.iCveEntidadFederativa">
+              {{ent.cDescEntidadFederativa}}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-md-4 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Municipio</mat-label>
+          <mat-select [(ngModel)]="parcela.iCveMunicipio" required (selectionChange)="onMunicipioChange($event.value)" [disabled]="parcela.iCveComunidad">
+            <mat-option>
+              <ngx-mat-select-search [formControl]="filterCtrlMunicipio" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+            </mat-option>
+            <mat-option *ngFor="let mun of filteredMunicipios | async" [value]="mun.iCveMunicipio">
+              {{mun.cDescMunicipio}}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="!parcela.iCveMunicipio">El municipio es obligatorio</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="col-md-4 mb-3">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Localidad</mat-label>
+          <mat-select [(ngModel)]="parcela.cLocalidad" required [disabled]="parcela.iCveComunidad">
+            <mat-option>
+              <ngx-mat-select-search [formControl]="filterCtrlLocalidad" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+            </mat-option>
+            <mat-option *ngFor="let loc of filteredLocalidades | async" [value]="loc.CVE_LOC">
+              {{loc.NOM_LOC}}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="!parcela.cLocalidad">La localidad es obligatoria</mat-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- 3. Régimen de Propiedad -->
+    <div class="row pt-3 border-top">
+      <div [ngClass]="esOtroRegimenPosesion() ? 'col-md-6 mb-3' : 'col-md-12 mb-3'">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Régimen de propiedad</mat-label>
+          <mat-select [(ngModel)]="parcela.iCvePosesion" (selectionChange)="onPosesionChange()" required>
+            <mat-option>
+              <ngx-mat-select-search [formControl]="filterCtrlPosesion" placeholderLabel="Buscar..." noEntriesFoundLabel="No se encontraron resultados"></ngx-mat-select-search>
+            </mat-option>
+            <mat-option *ngFor="let pos of filteredPosesion | async" [value]="pos.iCvePosesion">{{pos.cDescPosesion}}</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <div class="col-md-6 mb-3" *ngIf="esOtroRegimenPosesion()">
+        <mat-form-field appearance="outline" class="w-100">
+          <mat-label>Especifique otro régimen de propiedad</mat-label>
+          <input matInput [(ngModel)]="parcela.cOtroRegimenPosesion" required placeholder="Ej. Comodato">
+          <mat-error *ngIf="!parcela.cOtroRegimenPosesion">Especifique el régimen de propiedad</mat-error>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- 4. Ubicación (Coordenadas y Mapa) -->
+    <div class="row pt-3 border-top">
+      <div class="col-md-5 mb-3">
+        <div class="bg-light p-3 border rounded shadow-sm rounded-card h-100">
+          <h6 class="font-weight-bold text-secondary mb-3"><mat-icon class="align-middle mr-1">pin_drop</mat-icon> Ubicación geográfica</h6>
+          <mat-form-field appearance="outline" class="w-100 mb-2">
+            <mat-label>Latitud</mat-label>
+            <input matInput type="number" step="any" [(ngModel)]="parcela.dLatitud" (ngModelChange)="actualizarMarcadorMiniatura()">
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="w-100 mb-2">
+            <mat-label>Longitud</mat-label>
+            <input matInput type="number" step="any" [(ngModel)]="parcela.dLongitud" (ngModelChange)="actualizarMarcadorMiniatura()">
+          </mat-form-field>
+          <div class="mb-3 text-14 badge-coord-preview">
+            <strong class="text-muted">Estado detectado (BD): </strong>
+            <strong [ngClass]="{'text-success': estadoDetectado && estadoDetectado !== 'No detectado / Fuera de rango' && !buscandoEstado, 'text-info': buscandoEstado}">{{ estadoDetectado || 'Esperando coordenadas...' }}</strong>
+          </div>
+          <button type="button" mat-raised-button class="btn-action-primary w-100 py-2" (click)="abrirMapaModal()">
+            <mat-icon>map</mat-icon> Seleccionar en Mapa
+          </button>
+        </div>
+      </div>
+      <div class="col-md-7 mb-3">
+        <div id="mapaMiniaturaModulo" class="border rounded position-relative map-container-320"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal del Mapa Grande para Búsqueda -->
+  <div class="mapa-modal-overlay modal-preview-backdrop" *ngIf="mostrarMapaModal">
+    <div class="mapa-modal-content bg-white shadow-lg p-4 modal-preview-container">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="m-0 font-weight-bold text-success"><mat-icon class="align-middle mr-1">map</mat-icon> Buscar Ubicación en el Mapa</h4>
+        <button mat-icon-button (click)="cerrarMapaModal()"><mat-icon>close</mat-icon></button>
+      </div>
+
+      <div class="d-flex gap-2 mb-3 align-items-center">
+        <mat-form-field appearance="outline" class="flex-grow-1 m-0">
+          <mat-label>Buscar por dirección</mat-label>
+          <input matInput [(ngModel)]="textoBusquedaDireccion" (keyup.enter)="buscarDireccion()">
+        </mat-form-field>
+        <button mat-raised-button class="btn-action-primary py-3 px-4 h-54px mb-1" (click)="buscarDireccion()">
+          <mat-icon>search</mat-icon> Buscar
+        </button>
+      </div>
+
+      <div class="flex-grow-1 row overflow-hidden">
+        <div class="col-md-5 overflow-auto h-100 border-right">
+          <h5 class="text-secondary font-weight-bold mb-2 text-14">Resultados de búsqueda:</h5>
+          <mat-list>
+            <mat-list-item *ngFor="let res of listaResultadosBusqueda" class="border-bottom py-2 cursor-pointer" (click)="seleccionarUbicacionBusqueda(res)">
+              <mat-icon mat-list-icon class="text-success">place</mat-icon>
+              <div mat-line class="font-weight-bold text-wrap font-size-sm">{{res.display_name}}</div>
+              <div mat-line class="text-muted font-size-xxs">Lat: {{res.lat}} | Lon: {{res.lon}}</div>
+            </mat-list-item>
+          </mat-list>
+        </div>
+        <div class="col-md-7 h-100 p-0 border rounded overflow-hidden">
+          <div class="modal-preview-iframe" id="mapaGrandeModuloContainer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="mat-mdc-dialog-actions">
+  <button mat-button mat-dialog-close class="btn-action-cancel" [disabled]="cargando">
+    <mat-icon>close</mat-icon> Cancelar
+  </button>
+  <button mat-raised-button class="btn-action-primary" (click)="guardar()" [disabled]="cargando">
+    <mat-spinner diameter="20" *ngIf="cargando" class="mr-2 d-inline-block"></mat-spinner>
+    <mat-icon *ngIf="!cargando">save</mat-icon> {{botonAccion}}
+  </button>
+</mat-dialog-actions>

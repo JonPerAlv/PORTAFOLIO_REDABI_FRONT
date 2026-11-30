@@ -1,0 +1,132 @@
+/* Específico de excepciones. Lo compartido vive en assets/styles/jcf.css */
+
+.jcf-modulo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.filtros-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.filtros-fila .jcf-chips {
+  flex: 1;
+}
+
+.buscador-excepciones {
+  width: 316px;
+  max-width: 100%;
+}
+
+/* Tarjeta de excepción */
+.excepcion {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr 1.5fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.excepcion-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.excepcion-col--acciones {
+  gap: var(--space-3);
+}
+
+.excepcion-nombre {
+  font-family: var(--font-family-primary);
+  font-size: var(--text-xl);
+  font-weight: var(--font-bold);
+  line-height: 1.25;
+  color: var(--color-primary-800);
+}
+
+.candidato {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-gray-200);
+  border-radius: var(--radius-md);
+  background: var(--color-gray-50);
+  font-size: var(--text-sm);
+}
+
+.candidato-acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.acciones-fila {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.paginacion .jcf-btn {
+  padding: 0 var(--space-2);
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(28, 28, 28, .45);
+}
+
+.modal-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-encabezado {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-gray-200);
+}
+
+.modal-encabezado mat-icon {
+  color: var(--color-primary-600);
+}
+
+.modal-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 1000px) {
+  .excepcion {
+    grid-template-columns: 1fr;
+  }
+}

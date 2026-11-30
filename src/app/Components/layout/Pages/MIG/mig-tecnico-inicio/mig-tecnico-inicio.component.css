@@ -1,0 +1,343 @@
+/**
+ * ============================================================================
+ * MIG_TecnicoInicio - Vista de Bienvenida e Identidad del Técnico
+ * ============================================================================
+ * Proporciona el tablero principal para técnicos de campo, mostrando su sesión,
+ * estado, rol y acceso directo al asistente interactivo El Maiztro.
+ * Diseñado con una paleta institucional luminosa y balanceada (Fondo Crema-Perlado,
+ * Granate #611323, Verde #1e5b4f y Mostaza #a57f2c) para evitar fatiga visual.
+ */
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Contenedor principal de pantalla completa responsiva sin desborde ni marcos */
+.welcome-redabi-dashboard {
+  display: flex;
+  width: 100%;
+  min-height: calc(100vh - 56px);
+  background: linear-gradient(145deg, #fdfbf7 0%, #f7f2ea 45%, #ece3d4 100%);
+  overflow-x: hidden;
+  overflow-y: auto;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* Panel de bienvenida con textura institucional suave y luminosa */
+.welcome-left-panel {
+  flex: 1;
+  width: 100%;
+  min-height: 100%;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  padding: clamp(2rem, 5vw, 4.5rem);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* Capa semitransparente perlada que suaviza la fotografía para crear una atmósfera cálida */
+.welcome-left-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, rgba(253, 251, 247, 0.94) 0%, rgba(247, 242, 234, 0.92) 50%, rgba(238, 229, 217, 0.90) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Cuerpo central con distribución balanceada en cuadrícula: texto y mascota */
+.welcome-left-body {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(2rem, 4vw, 4rem);
+  width: 100%;
+  max-width: 1280px;
+  margin: auto;
+  box-sizing: border-box;
+}
+
+/* Contenedor de la información textual y llamada a la acción */
+.welcome-text-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 100%;
+  z-index: 2;
+}
+
+/* Distintivo superior "EL MAÍZ ES LA RAÍZ" con Granate institucional */
+.welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--gob-granate, #611323);
+  color: #ffffff;
+  padding: 6px 18px;
+  border-radius: 9999px;
+  font-family: var(--font-family-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 3px 10px rgba(97, 19, 35, 0.2);
+}
+
+/* Título de bienvenida con el nombre del usuario en Granate institucional */
+.welcome-user-title {
+  font-family: var(--font-family-primary);
+  font-size: clamp(2rem, 3.4vw, 3.2rem);
+  font-weight: 800;
+  color: var(--gob-granate, #611323) !important;
+  margin: 0 0 1.5rem 0;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  word-break: break-word;
+}
+
+/* Tarjeta limpia y luminosa con los detalles de sesión del técnico */
+.welcome-session-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding: 1.25rem 1.75rem;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid rgba(165, 127, 44, 0.25);
+  border-left: 5px solid var(--gob-mostaza, #a57f2c);
+  box-shadow: 0 8px 24px rgba(165, 127, 44, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  max-width: 540px;
+  box-sizing: border-box;
+}
+
+/* Elemento individual de sesión (Entidad o Rol) */
+.session-detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 180px;
+}
+
+/* Etiqueta del dato de sesión */
+.detail-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  text-transform: uppercase;
+}
+
+/* Valor del dato de sesión */
+.detail-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
+
+/* Fila de acciones y botones */
+.welcome-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  width: 100%;
+}
+
+/* Botón interactivo para consultar al asistente "El Maiztro" */
+.action-btn.ask-maiztro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 34px;
+  border-radius: 9999px !important;
+  font-size: 1rem;
+  font-weight: 700;
+  font-family: var(--font-family-primary);
+  background: var(--gob-verde, #1e5b4f);
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(30, 91, 79, 0.28);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  text-decoration: none;
+}
+
+.action-btn.ask-maiztro:hover {
+  background: #17483e;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(30, 91, 79, 0.38);
+}
+
+.action-btn.ask-maiztro:active {
+  transform: translateY(0);
+}
+
+.action-btn.ask-maiztro mat-icon {
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+}
+
+/* Contenedor de la ilustración de la mascota oficial */
+.maiz-character-wrapper {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 460px;
+  box-sizing: border-box;
+}
+
+/* Imagen de la mascota oficial integrada con sombra difusa sobre el suelo */
+.maiz-character-img {
+  width: 100%;
+  max-width: 440px;
+  max-height: 480px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0px 18px 30px rgba(97, 19, 35, 0.12)) drop-shadow(0px 6px 12px rgba(0, 0, 0, 0.08));
+  transition: transform 0.35s ease;
+  user-select: none;
+}
+
+.maiz-character-img:hover {
+  transform: scale(1.03) translateY(-4px);
+}
+
+/* ============================================================================
+   RESPONSIVIDAD Y ADAPTACIÓN EN DISPOSITIVOS
+   ============================================================================ */
+
+/* Pantallas medianas y Laptops (<= 1100px) */
+@media (max-width: 1100px) {
+  .welcome-left-body {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  .maiz-character-wrapper {
+    max-width: 360px;
+  }
+
+  .maiz-character-img {
+    max-height: 380px;
+  }
+}
+
+/* Tablets y pantallas verticales (<= 880px): apilado vertical equilibrado */
+@media (max-width: 880px) {
+  .welcome-left-panel {
+    padding: 2.5rem 1.5rem;
+    align-items: flex-start;
+  }
+
+  .welcome-left-body {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 2.5rem;
+  }
+
+  .welcome-text-content {
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .welcome-user-title {
+    font-size: clamp(1.65rem, 5vw, 2.3rem);
+    margin-bottom: 1.25rem;
+  }
+
+  .welcome-session-details {
+    max-width: 100%;
+    justify-content: center;
+    padding: 1.25rem;
+    gap: 1.25rem;
+  }
+
+  .session-detail-item {
+    flex: 1 1 100%;
+    align-items: center;
+    text-align: center;
+  }
+
+  .welcome-actions-row {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .action-btn.ask-maiztro {
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .maiz-character-wrapper {
+    max-width: 300px;
+  }
+
+  .maiz-character-img {
+    max-height: 300px;
+  }
+}
+
+/* Teléfonos móviles pequeños (<= 520px) */
+@media (max-width: 520px) {
+  .welcome-left-panel {
+    padding: 1.75rem 1rem;
+  }
+
+  .welcome-badge {
+    font-size: 0.68rem;
+    padding: 5px 14px;
+    letter-spacing: 0.08em;
+  }
+
+  .welcome-user-title {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .welcome-session-details {
+    padding: 1rem;
+    gap: 1rem;
+    border-radius: 12px;
+  }
+
+  .detail-label {
+    font-size: 0.68rem;
+  }
+
+  .detail-value {
+    font-size: 0.95rem;
+  }
+
+  .action-btn.ask-maiztro {
+    padding: 12px 20px;
+    font-size: 0.9rem;
+  }
+
+  .maiz-character-wrapper {
+    max-width: 220px;
+  }
+
+  .maiz-character-img {
+    max-height: 220px;
+  }
+}

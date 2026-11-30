@@ -1,0 +1,316 @@
+<div class="page-header premium-header animate-premium-fade-in">
+  <div class="header-overlay"></div>
+  <div class="header-content-wrapper">
+    <div class="header-text-group">
+      <h2 class="premium-title text-noto-sans-bold">Ficha Técnica Especializada</h2>
+      <span class="title-separator">|</span>
+      <div class="premium-subtitle text-noto-sans-regular">
+        Expediente detallado del técnico y su ámbito de operación territorial en el ecosistema <strong class="text-noto-sans-bold">REDMAÍZ</strong>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-action-back" (click)="cancelarEdicion()">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Volver a Lista</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="container-fluid premium-content-wrapper animate-premium-slide-up">
+  <form [formGroup]="tecnicoForm" class="premium-form">
+    <div class="row g-4">
+      
+      <!-- Sección 1: Datos Personales -->
+      <div class="col-12 col-xl-6">
+        <mat-card class="premium-card card-light-1">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box">
+                <mat-icon>badge</mat-icon>
+              </div>
+              <h3>Identidad y Datos Personales</h3>
+            </div>
+          </div>
+          <mat-card-content class="p-4">
+            <div class="premium-form-grid">
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Primer Apellido</mat-label>
+                <input matInput formControlName="cPrimerApellido">
+                <mat-icon matPrefix>person</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Segundo Apellido</mat-label>
+                <input matInput formControlName="cSegundoApellido">
+                <mat-icon matPrefix>person</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Nombre(s)</mat-label>
+                <input matInput formControlName="cNombre" required>
+                <mat-icon matPrefix>person_outline</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field" [color]="curpValida ? 'primary' : 'warn'">
+                <mat-label>CURP</mat-label>
+                <input matInput formControlName="cCURP" [readonly]="!esRolAdmin">
+                <mat-icon matPrefix>contact_emergency</mat-icon>
+                <mat-icon matSuffix [ngClass]="curpValida ? 'text-green' : 'text-red'">
+                  {{ curpValida ? 'check_circle' : 'report_problem' }}
+                </mat-icon>
+                <mat-icon class="cursor-help ml-2" matSuffix matTooltip="Validación de edad: Se obtiene la fecha de nacimiento de la CURP. No se permiten menores de 18 años. Si la persona es mayor de 100 años, se muestra una advertencia pero se permite continuar." color="accent" >help_outline</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Grupo Indígena</mat-label>
+                <mat-icon matPrefix>groups</mat-icon>
+                <mat-select formControlName="iCveGrupoIndigena">
+                  <mat-option *ngFor="let grupo of listaGrupoIndigena" [value]="grupo.iCveGrupoIndigena">
+                    {{ grupo.cDescGrupoIndigena }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Lengua Indígena</mat-label>
+                <mat-icon matPrefix>translate</mat-icon>
+                <mat-select formControlName="iCveLenguaIndigena">
+                  <mat-option *ngFor="let lengua of listaLenguaIndigena" [value]="lengua.iCveLenguaIndigena">
+                    {{ lengua.cDescLenguaIndigena }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sección 2: Datos Profesionales -->
+      <div class="col-12 col-xl-6">
+        <mat-card class="premium-card card-light-2">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box" style="background: var(--color-secondary-600);">
+                <mat-icon>work</mat-icon>
+              </div>
+              <h3>Perfil Profesional</h3>
+            </div>
+          </div>
+          <mat-card-content class="p-4">
+            <div class="premium-form-grid">
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Cargo Técnico</mat-label>
+                <mat-select formControlName="iCveTecnicoCargo" required>
+                  <mat-option *ngFor="let cargo of lista_CatCargoTecnico" [value]="cargo.iCveCargoTecnico">
+                    {{ cargo.cDescCargoTecnico }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>work_outline</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Perfil Académico</mat-label>
+                <mat-select formControlName="iCvePerfilAcademico" required>
+                  <mat-option *ngFor="let perfil of lista_CatPerfilAcademico" [value]="perfil.iCvePerfilAcademico">
+                    {{ perfil.cDescPerfilAcademico }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>school</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Fecha de Ingreso</mat-label>
+                <input matInput [matDatepicker]="picker" [min]="minDateIngreso" [max]="maxDateIngreso" formControlName="dFechaIngreso" required>
+                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+                <mat-icon matPrefix>event_available</mat-icon>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sección 3: Ubicación Laboral -->
+      <div class="col-12 col-xl-6">
+        <mat-card class="premium-card card-light-3">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box" style="background: var(--color-info-dark);">
+                <mat-icon>location_on</mat-icon>
+              </div>
+              <h3>Ubicación Laboral Principal</h3>
+            </div>
+          </div>
+          <mat-card-content class="p-4">
+            <div class="premium-form-grid">
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Estado (Sede)</mat-label>
+                <mat-select formControlName="iCveEntidadFederativa" (selectionChange)="cargarMunicipiosPorEstado()" required>
+                  <mat-option *ngFor="let estado of lista_CatEntidadFederativa" [value]="estado.iCveEntidadFederativa">
+                    {{ estado.cDescEntidadFederativa }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>map</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Municipio (Sede)</mat-label>
+                <mat-select formControlName="iCveMunicipio" required>
+                  <mat-option *ngFor="let municipio of lista_CatMunicipioFiltrados" [value]="municipio.iCveMunicipio">
+                    {{ municipio.cDescMunicipio }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>location_city</mat-icon>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sección 4: Domicilio Particular -->
+      <div class="col-12 col-xl-6">
+        <mat-card class="premium-card card-light-4">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box" style="background: var(--color-warning-dark);">
+                <mat-icon>home</mat-icon>
+              </div>
+              <h3>Domicilio Particular</h3>
+            </div>
+          </div>
+          <mat-card-content class="p-4">
+            <div class="premium-form-grid">
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Estado de Residencia</mat-label>
+                <mat-select formControlName="iCveEntidadFederativa_Part" required>
+                  <mat-option *ngFor="let estado of lista_CatEntidadFederativa_Part" [value]="estado.iCveEntidadFederativa">
+                    {{ estado.cDescEntidadFederativa }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>apartment</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Municipio de Residencia</mat-label>
+                <mat-select formControlName="iCveMunicipio_Part" required [disabled]="!tecnicoForm.get('iCveEntidadFederativa_Part')?.value">
+                  <mat-option *ngFor="let municipio of lista_CatMunicipioFiltrados_Part" [value]="municipio.iCveMunicipio">
+                    {{ municipio.cDescMunicipio }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matPrefix>holiday_village</mat-icon>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sección 5: Contacto -->
+      <div class="col-12 col-xl-4">
+        <mat-card class="premium-card h-100 card-light-1">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box" style="background: var(--color-primary-dark);">
+                <mat-icon>contact_mail</mat-icon>
+              </div>
+              <h3>Información de Contacto</h3>
+            </div>
+          </div>
+          <mat-card-content class="p-4">
+            <div class="d-flex flex-column gap-3">
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Correo Institucional</mat-label>
+                <input matInput formControlName="cEmail" type="email" [readonly]="!esRolAdmin">
+                <mat-icon matPrefix>email</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="premium-field">
+                <mat-label>Teléfono de Contacto</mat-label>
+                <input matInput formControlName="cTelefono" type="tel" required>
+                <mat-icon matPrefix>phone</mat-icon>
+              </mat-form-field>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Sección 6: Ubicaciones Alternas -->
+      <div class="col-12 col-xl-8">
+        <mat-card class="premium-card card-light-2">
+          <div class="premium-card-header">
+            <div class="premium-card-title">
+              <div class="premium-icon-box" style="background: var(--color-secondary-900);">
+                <mat-icon>explore</mat-icon>
+              </div>
+              <h3>Áreas de Atención Alternas</h3>
+            </div>
+            <button mat-flat-button class="btn-premium-add-small" (click)="abrirSeleccionDomicilioSecundario()" [disabled]="!esRolAdmin && PermisosEdicion===false">
+              <mat-icon>add_location_alt</mat-icon>
+              <span>Agregar Territorio</span>
+            </button>
+          </div>
+          <mat-card-content class="p-0">
+            <div class="premium-table-container">
+              <table mat-table [dataSource]="listaDomiciliosSecundarios" class="w-100">
+                <ng-container matColumnDef="estado">
+                  <th mat-header-cell *matHeaderCellDef> Estado </th>
+                  <td mat-cell *matCellDef="let dom"> {{ dom.cDescEntidadFederativa }} </td>
+                </ng-container>
+                <ng-container matColumnDef="municipio">
+                  <th mat-header-cell *matHeaderCellDef> Municipio </th>
+                  <td mat-cell *matCellDef="let dom"> {{ dom.cDescMunicipio }} </td>
+                </ng-container>
+                <ng-container matColumnDef="localidad">
+                  <th mat-header-cell *matHeaderCellDef> Localidad </th>
+                  <td mat-cell *matCellDef="let dom"> {{ dom.cLocalidad || '-' }} </td>
+                </ng-container>
+                <ng-container matColumnDef="comunidad">
+                  <th mat-header-cell *matHeaderCellDef> Comunidad Milpera </th>
+                  <td mat-cell *matCellDef="let dom"> {{ dom.cNombreComunidadMilpera || '-' }} </td>
+                </ng-container>
+                <ng-container matColumnDef="productores">
+                  <th mat-header-cell *matHeaderCellDef> Productores </th>
+                  <td mat-cell *matCellDef="let dom" class="productores-column"> {{ dom.iNumeroProductores || 0 }} </td>
+                </ng-container>
+                <ng-container matColumnDef="acciones">
+                  <th mat-header-cell *matHeaderCellDef class="text-center w-80px"> Acciones </th>
+                  <td mat-cell *matCellDef="let dom" class="text-center">
+                    <button mat-icon-button class="btn-action-delete" (click)="eliminarDomicilioSecundario(dom)" [disabled]="!esRolAdmin && PermisosEdicion===false" matTooltip="Eliminar">
+                      <mat-icon>delete_sweep</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="['estado','municipio','localidad','comunidad','productores','acciones']"></tr>
+                <tr mat-row *matRowDef="let row; columns: ['estado','municipio','localidad','comunidad','productores','acciones'];"></tr>
+              </table>
+              <div class="no-data-premium" *ngIf="listaDomiciliosSecundarios?.length === 0">
+                <mat-icon>location_off</mat-icon>
+                <p>No se han registrado territorios secundarios de atención</p>
+              </div>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+
+    <!-- Barra de Acciones Flotante o Inferior -->
+    <div class="premium-actions-bar animate-premium-fade-in">
+      <div class="status-indicator">
+        <mat-icon [ngClass]="tecnicoForm.valid ? 'success' : 'pending'">
+          {{ tecnicoForm.valid ? 'verified_user' : 'report' }}
+        </mat-icon>
+        <span class="text-noto-sans-bold">{{ tecnicoForm.valid ? 'Formulario validado' : 'Pendiente de completar campos requeridos' }}</span>
+      </div>
+      <div class="buttons d-flex align-items-center gap-2">
+        <button type="button" class="btn-action-cancel" (click)="cancelarEdicion()">
+          <mat-icon>cancel</mat-icon>
+          <span class="text-noto-sans-bold">Cancelar</span>
+        </button>
+        <button type="button" class="btn-action-primary" (click)="guardarDatos()" [disabled]="!esRolAdmin && (tecnicoForm.invalid || tecnicoForm.pristine)">
+          <mat-icon>save</mat-icon>
+          <span class="text-noto-sans-bold">Guardar Cambios</span>
+        </button>
+      </div>
+    </div>
+  </form>
+</div>

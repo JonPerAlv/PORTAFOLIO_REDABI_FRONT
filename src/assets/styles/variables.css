@@ -1,0 +1,281 @@
+/**
+ * ============================================================================
+ * VARIABLES CSS - SISTEMA DE DISEÑO MODERNO
+ * SIRAM - Sistema de Información de Riego y Administración de Módulos
+ * ============================================================================
+ */
+
+:root {
+    /* =======================
+       PALETA OFICIAL REDMAÍZ
+       Basada en el manual de identidad de marca (presentacion-01.jpg)
+       ======================= */
+    --color-redmaiz-vino-oscuro: #611323;     /* Pantone 7421 C */
+    --color-redmaiz-vino-claro: #9b2247;      /* Pantone 7420 C */
+    --color-redmaiz-crema-dorado: #e6d194;    /* Pantone 7402 C */
+    --color-redmaiz-dorado-suave: #cfb579;    /* Pantone 1255 C (al 60%) */
+    --color-redmaiz-dorado: #a57f2c;          /* Pantone 1255 C */
+    --color-redmaiz-verde: #1e5b4f;           /* Pantone 626 C */
+    --color-redmaiz-verde-oscuro: #002f2a;    /* Pantone 627 C */
+
+    /* =======================
+       PALETA DE COLORES PRIMARIA - REDMAÍZ / REDABI
+       Pantone 7421 C (#611323) y derivados oficiales
+       ======================= */
+    --color-primary-50: #fcf4f5;
+    --color-primary-100: #f8e4e7;
+    --color-primary-200: #f0cbcf;
+    --color-primary-300: #df9ea6;
+    --color-primary-400: #9b2247; /* Pantone 7420 C */
+    --color-primary-500: #7a182c;
+    --color-primary-600: #611323; /* Pantone 7421 C Oficial */
+    --color-primary-700: #4d0f1c;
+    --color-primary-800: #3b0b15;
+    --color-primary-900: #2a070f;
+    
+    /* Alias para compatibilidad */
+    --color-guinda-primary: var(--color-primary-600);
+    --color-guinda-dark: var(--color-primary-800);
+    --color-guinda-light: var(--color-primary-400);
+    --color-guinda-lighter: var(--color-primary-200);
+    --color-guinda-lightest: var(--color-primary-50);
+    --color-burgundy-redabi: #611323;
+    --color-maroon-redabi: #611323;
+
+    /* =======================
+       PALETA SECUNDARIA - Dorado REDMAÍZ / REDABI
+       Pantone 1255 C (#a57f2c) y derivados oficiales
+       ======================= */
+    --color-secondary-50: #fbf8f0;
+    --color-secondary-100: #f7eedb;
+    --color-secondary-200: #eeddbb;
+    --color-secondary-300: #e6d194; /* Pantone 7402 C */
+    --color-secondary-400: #cfb579; /* Pantone 1255 C 60% */
+    --color-secondary-500: #a57f2c; /* Pantone 1255 C Oficial */
+    --color-secondary-600: #936f25;
+    --color-secondary-700: #7c5d1e;
+    --color-secondary-800: #654c18;
+    --color-secondary-900: #4e3a12;
+    
+    /* Alias */
+    --color-dorado: #a57f2c;
+    --color-dorado-dark: #7c5d1e;
+    --color-dorado-light: #e6d194;
+    --color-amarillo-redabi: #cfb579;
+    --color-naranja-dorado: #a57f2c;
+
+    /* =======================
+       PALETA DE ACENTO - Morado REDABI
+       Basada en el texto del logo (circuitos)
+       ======================= */
+    --color-accent-50: #F5F4F9;
+    --color-accent-100: #EBE9F2;
+    --color-accent-200: #D6D2E5;
+    --color-accent-300: #A8A0C9;
+    --color-accent-400: #7A6EAD;
+    --color-accent-500: #504977;
+    --color-accent-600: #3D3860;
+    --color-accent-700: #342E52;
+    --color-accent-800: #2A2641;
+    --color-accent-900: #1F1C30;
+    
+    /* Alias */
+    --color-morado-redabi: #342E52;
+    --color-morado-medio: #504977;
+    --color-morado-claro: #A8A0C9;
+
+    /* =======================
+       COLORES NEUTROS - Escala de grises
+       ======================= */
+    --color-white: #FFFFFF;
+    --color-black: #000000;
+    --color-gray-50: #FAFAFA;
+    --color-gray-100: #F5F5F5;
+    --color-gray-200: #EEEEEE;
+    --color-gray-300: #E0E0E0;
+    --color-gray-400: #BDBDBD;
+    --color-gray-500: #9E9E9E;
+    --color-gray-600: #757575;
+    --color-gray-700: #616161;
+    --color-gray-800: #424242;
+    --color-gray-900: #212121;
+    
+    /* Alias para compatibilidad */
+    --color-blanco: var(--color-white);
+    --color-negro: var(--color-black);
+    --color-gris-50: var(--color-gray-50);
+    --color-gris-100: var(--color-gray-100);
+    --color-gris-200: var(--color-gray-200);
+    --color-gris-300: var(--color-gray-300);
+    --color-gris-400: var(--color-gray-400);
+    --color-gris-500: var(--color-gray-500);
+    --color-gris-600: var(--color-gray-600);
+    --color-gris-700: var(--color-gray-700);
+    --color-gris-800: var(--color-gray-800);
+    --color-gris-900: var(--color-gray-900);
+
+    /* =======================
+       COLORES SEMÁNTICOS - Estados
+       ======================= */
+    --color-success: #22C55E;
+    --color-success-light: #DCFCE7;
+    --color-success-dark: #15803D;
+    
+    --color-warning: #F59E0B;
+    --color-warning-light: #FEF3C7;
+    --color-warning-dark: #B45309;
+    
+    --color-danger: #EF4444;
+    --color-danger-light: #FEE2E2;
+    --color-danger-dark: #B91C1C;
+    
+    --color-info: #0EA5E9;
+    --color-info-light: #E0F2FE;
+    --color-info-dark: #0369A1;
+    
+    /* Alias para compatibilidad */
+    --color-exito: var(--color-success);
+    --color-advertencia: var(--color-warning);
+    --color-error: var(--color-danger);
+    --color-info: var(--color-info);
+
+    /* =======================
+       TIPOGRAFÍA OFICIAL REDMAÍZ
+       ======================= */
+    --font-family-primary: 'Noto Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-family-mono: 'Consolas', 'Monaco', 'Courier New', monospace;
+    --font-family-secondary: Arial, sans-serif;
+
+    /* Tamaños de fuente - Escala modular */
+    --text-xs: 0.75rem;      /* 12px */
+    --text-sm: 0.875rem;     /* 14px */
+    --text-base: 1rem;       /* 16px */
+    --text-lg: 1.125rem;     /* 18px */
+    --text-xl: 1.25rem;      /* 20px */
+    --text-2xl: 1.5rem;      /* 24px */
+    --text-3xl: 1.875rem;    /* 30px */
+    --text-4xl: 2.25rem;     /* 36px */
+    
+    /* Alias */
+    --font-size-xs: var(--text-xs);
+    --font-size-sm: var(--text-sm);
+    --font-size-base: var(--text-base);
+    --font-size-lg: var(--text-lg);
+    --font-size-xl: var(--text-xl);
+    --font-size-2xl: var(--text-2xl);
+    --font-size-3xl: var(--text-3xl);
+
+    /* Pesos de fuente */
+    --font-light: 300;
+    --font-normal: 400;
+    --font-medium: 500;
+    --font-semibold: 600;
+    --font-bold: 700;
+    --font-extrabold: 800;
+    
+    /* Alias */
+    --font-weight-light: var(--font-light);
+    --font-weight-normal: var(--font-normal);
+    --font-weight-medium: var(--font-medium);
+    --font-weight-semibold: var(--font-semibold);
+    --font-weight-bold: var(--font-bold);
+
+    /* Alturas de línea */
+    --leading-tight: 1.25;
+    --leading-normal: 1.5;
+    --leading-relaxed: 1.625;
+
+    /* =======================
+       ESPACIADO - Sistema de 4px
+       ======================= */
+    --space-0: 0;
+    --space-1: 0.25rem;   /* 4px */
+    --space-2: 0.5rem;   /* 8px */
+    --space-3: 0.75rem;  /* 12px */
+    --space-4: 1rem;     /* 16px */
+    --space-5: 1.25rem;  /* 20px */
+    --space-6: 1.5rem;   /* 24px */
+    --space-8: 2rem;     /* 32px */
+    --space-10: 2.5rem;  /* 40px */
+    --space-12: 3rem;    /* 48px */
+    --space-16: 4rem;    /* 64px */
+    
+    /* Alias */
+    --spacing-xs: var(--space-1);
+    --spacing-sm: var(--space-2);
+    --spacing-md: var(--space-4);
+    --spacing-lg: var(--space-6);
+    --spacing-xl: var(--space-8);
+
+    /* =======================
+       BORDES Y RADIOS
+       ======================= */
+    --border-width: 1px;
+    --border-width-2: 2px;
+    --border-width-4: 4px;
+    
+    --radius-none: 0;
+    --radius-sm: 0.25rem;    /* 4px */
+    --radius-base: 0.375rem; /* 6px */
+    --radius-md: 0.5rem;     /* 8px */
+    --radius-lg: 0.75rem;    /* 12px */
+    --radius-xl: 1rem;       /* 16px */
+    --radius-2xl: 1.5rem;    /* 24px */
+    --radius-full: 9999px;
+    
+    /* Alias */
+    --border-radius-sm: var(--radius-sm);
+    --border-radius-md: var(--radius-md);
+    --border-radius-lg: var(--radius-lg);
+    --border-radius-full: var(--radius-full);
+
+    /* =======================
+       SOMBRAS - Sistema de elevación
+       ======================= */
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+    --shadow-base: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    --shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+    --shadow-none: none;
+    
+    /* Alias */
+    --shadow-sm: var(--shadow-sm);
+    --shadow-md: var(--shadow-base);
+    --shadow-lg: var(--shadow-md);
+
+    /* =======================
+       TRANSICIONES
+       ======================= */
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: 500ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    
+    /* Alias */
+    --transition-fast: var(--transition-fast);
+    --transition-base: var(--transition-base);
+
+    /* =======================
+       Z-INDEX
+       ======================= */
+    --z-dropdown: 1000;
+    --z-sticky: 1020;
+    --z-fixed: 1030;
+    --z-modal-backdrop: 1040;
+    --z-modal: 1050;
+    --z-popover: 1060;
+    --z-tooltip: 1070;
+    --z-toast: 1080;
+
+    /* =======================
+       BREAKPOINTS
+       ======================= */
+    --breakpoint-sm: 640px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1024px;
+    --breakpoint-xl: 1280px;
+    --breakpoint-2xl: 1536px;
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Capa_1" data-name="Capa 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #5d5f5e;
+      }
+
+      .cls-2 {
+        fill: #e2e2e2;
+      }
+    </style>
+  </defs>
+  <rect class="cls-2" x="17.14" y="41.82" width="76.72" height="24.43" rx="12.22" ry="12.22"/>
+  <circle class="cls-1" cx="34.44" cy="54.04" r="23.29"/>
+</svg>

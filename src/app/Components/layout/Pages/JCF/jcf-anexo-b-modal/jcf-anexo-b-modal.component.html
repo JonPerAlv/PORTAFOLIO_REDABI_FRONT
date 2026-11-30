@@ -1,0 +1,246 @@
+<div class="modal-overlay" (click)="cerrarModal()">
+  <div class="jcf-modulo modal-panel" (click)="$event.stopPropagation()">
+
+    <!-- Encabezado con avance -->
+    <div class="jcf-banner anexo-encabezado">
+      <div>
+        <h1 class="jcf-titulo">{{ derivados.cNombre }} · datos complementarios</h1>
+        <span class="jcf-subtitulo">
+          Folio {{ aprendiz?.folio }} · faltan {{ camposFaltantes }} campos · Perfil del jóven
+        </span>
+      </div>
+      <div class="avance">
+        <span class="jcf-etiqueta">Avance</span>
+        <div class="jcf-barra avance-barra">
+          <div class="jcf-barra__relleno avance-relleno" [style.width.%]="avancePct"></div>
+        </div>
+        <span class="avance-valor">{{ avancePct }}%</span>
+        <button type="button" class="jcf-btn jcf-btn--ghost jcf-btn--sm" (click)="cerrarModal()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="jcf-nota jcf-nota--info">
+      <mat-icon>lock</mat-icon>
+      <span>
+        Los campos marcados con asterisco vienen pre cargados. Lo demás se guarda en el expediente.
+      </span>
+    </div>
+
+    <div class="jcf-cargando" *ngIf="cargando"><mat-spinner diameter="36"></mat-spinner></div>
+
+    <ng-container *ngIf="!cargando">
+
+      <div class="anexo-duo">
+        <!-- 1. Identidad y residencia -->
+        <div class="jcf-card jcf-card--pad seccion">
+          <span class="jcf-seccion-titulo">1 · Identidad y residencia</span>
+
+          <div class="rejilla">
+            <div class="jcf-campo">
+              <label class="jcf-etiqueta">Nombre *</label>
+              <input type="text" class="jcf-input" [value]="derivados.cNombre || ''" readonly>
+            </div>
+
+            <div class="jcf-campo">
+              <label class="jcf-etiqueta">CURP *</label>
+              <input type="text" class="jcf-input jcf-mono" [value]="derivados.cCURP || ''" readonly>
+            </div>
+
+            <div class="jcf-campo">
+              <label class="jcf-etiqueta" for="entNac">Entidad de nacimiento</label>
+              <app-jcf-select id="entNac" [opciones]="entidadesNacimiento" campoValor="iCveEntidadFederativa" campoTexto="cDescEntidadFederativa"
+                [(ngModel)]="formulario.iCveEntidadNacimiento" (cambio)="calcularAvance()"></app-jcf-select>
+            </div>
+
+            <div class="jcf-campo">
+              <label class="jcf-etiqueta" for="entRes">Entidad de residencia</label>
+              <app-jcf-select id="entRes" [opciones]="entidades" campoValor="iCveEntidadFederativa" campoTexto="cDescEntidadFederativa"
+                [(ngModel)]="formulario.iCveEntidadResidencia" (cambio)="cargarMunicipiosResidencia()"></app-jcf-select>
+            </div>
+
+            <div class="jcf-campo">
+              <label class="jcf-etiqueta" for="munRes">Municipio de residencia</label>
+              <app-jcf-select id="munRes" [opciones]="municipiosResidencia" campoValor="iCveMunicipio" campoTexto="cDescMunicipio" campoClave="iCveMunicipio" [anchoClave]="3"
+                [(ngModel)]="formulario.iCveMunicipioResidencia" [disabled]="!formulario.iCveEntidadResidencia" (cambio)="cargarLocalidadesResidencia()"></app-jcf-select>
+            </div>
+
+            <div class="jcf-campo">
+              <label class="jcf-etiqueta" for="locRes">Localidad de residencia</label>
+              <app-jcf-select id="locRes" [opciones]="localidadesResidencia" campoValor="CVE_LOC" campoTexto="NOM_LOC" campoClave="CVE_LOC" [anchoClave]="4"
+                [(ngModel)]="formulario.cLocalidadResidencia" [disabled]="!formulario.iCveMunicipioResidencia" (cambio)="calcularAvance()"></app-jcf-select>
+            </div>
+          </div>
+        </div>
+
+        <div class="anexo-col">
+          <!-- 2. Identidad indígena -->
+          <div class="jcf-card jcf-card--pad seccion">
+            <span class="jcf-seccion-titulo">2 · Identidad indígena</span>
+
+            <div class="rejilla">
+              <div class="jcf-campo">
+                <label class="jcf-etiqueta">¿Pertenece a un pueblo indígena o afromexicano?</label>
+                <div class="si-no">
+                  <button type="button" class="jcf-btn jcf-btn--ghost"
+                          [class.si-no--activo]="formulario.bPuebloIndigena === true"
+                          (click)="establecerBooleano('bPuebloIndigena', true)">Sí</button>
+                  <button type="button" class="jcf-btn jcf-btn--ghost"
+                          [class.si-no--activo]="formulario.bPuebloIndigena === false"
+                          (click)="establecerBooleano('bPuebloIndigena', false)">No</button>
+                </div>
+              </div>
+
+              <div class="jcf-campo" *ngIf="formulario.bPuebloIndigena"
+                   [class.jcf-campo--requerido]="esRequeridoSinCapturar('iCvePuebloIndigena')">
+                <label class="jcf-etiqueta" for="pueblo">Pueblo indígena</label>
+                <app-jcf-select id="pueblo" [opciones]="pueblosIndigenas" campoValor="iCveGrupoIndigena" campoTexto="cDescGrupoIndigena"
+                [(ngModel)]="formulario.iCvePuebloIndigena" (cambio)="calcularAvance()"></app-jcf-select>
+              </div>
+
+              <div class="jcf-campo">
+                <label class="jcf-etiqueta">¿Habla alguna lengua indígena?</label>
+                <div class="si-no">
+                  <button type="button" class="jcf-btn jcf-btn--ghost"
+                          [class.si-no--activo]="formulario.bHablaLenguaIndigena === true"
+                          (click)="establecerBooleano('bHablaLenguaIndigena', true)">Sí</button>
+                  <button type="button" class="jcf-btn jcf-btn--ghost"
+                          [class.si-no--activo]="formulario.bHablaLenguaIndigena === false"
+                          (click)="establecerBooleano('bHablaLenguaIndigena', false)">No</button>
+                </div>
+              </div>
+
+              <div class="jcf-campo" *ngIf="formulario.bHablaLenguaIndigena"
+                   [class.jcf-campo--requerido]="esRequeridoSinCapturar('iCveLenguaIndigena')">
+                <label class="jcf-etiqueta" for="lengua">Lengua indígena</label>
+                <app-jcf-select id="lengua" [opciones]="lenguas" campoValor="iCveLenguaIndigena" campoTexto="cDescLenguaIndigena"
+                [(ngModel)]="formulario.iCveLenguaIndigena" (cambio)="calcularAvance()"></app-jcf-select>
+              </div>
+
+              <div class="jcf-campo" *ngIf="formulario.bHablaLenguaIndigena">
+                <label class="jcf-etiqueta" for="variante">Variante de la lengua</label>
+                <input id="variante" type="text" class="jcf-input"
+                       [(ngModel)]="formulario.cVarianteLengua" (input)="calcularAvance()"
+                       placeholder="Opcional">
+              </div>
+
+              <div class="jcf-campo" *ngIf="esMujer">
+                <label class="jcf-etiqueta">¿Es madre soltera?</label>
+                <div class="si-no">
+                  <button type="button" class="jcf-btn jcf-btn--ghost"
+                          [class.si-no--activo]="formulario.bEsMadreSoltera === true"
+                          (click)="establecerBooleano('bEsMadreSoltera', true)">Sí</button>
+                  <button type="button" class="jcf-btn jcf-btn--ghost"
+                          [class.si-no--activo]="formulario.bEsMadreSoltera === false"
+                          (click)="establecerBooleano('bEsMadreSoltera', false)">No</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Formación académica -->
+          <div class="jcf-card jcf-card--pad seccion">
+            <span class="jcf-seccion-titulo">3 · Formación académica</span>
+
+            <div class="jcf-campo">
+              <label class="jcf-etiqueta" for="grado">Último grado de estudios</label>
+              <app-jcf-select id="grado" [opciones]="gradosAcademicos" campoValor="iCveGradoAcademico" campoTexto="cDescGradoAcademico"
+                [(ngModel)]="formulario.iCveGradoAcademico" (cambio)="onGradoChange()"></app-jcf-select>
+            </div>
+
+            <div class="rejilla">
+              <div class="jcf-campo">
+                <label class="jcf-etiqueta" for="estatusAcad">Estatus académico</label>
+                <app-jcf-select id="estatusAcad" [opciones]="estatusAcademicos" campoValor="iCveEstatusAcademico" campoTexto="cDescEstatusAcademico"
+                [(ngModel)]="formulario.iCveEstatusAcademico" (cambio)="calcularAvance()"></app-jcf-select>
+              </div>
+
+              <div class="jcf-campo" *ngIf="requiereUniversidad"
+                   [class.jcf-campo--requerido]="esRequeridoSinCapturar('cPerfilCarrera')">
+                <label class="jcf-etiqueta" for="carrera">Perfil / carrera</label>
+                <input id="carrera" type="text" class="jcf-input"
+                       [(ngModel)]="formulario.cPerfilCarrera" (input)="calcularAvance()"
+                       placeholder="Requerido">
+              </div>
+
+              <div class="jcf-campo" *ngIf="requiereUniversidad">
+                <label class="jcf-etiqueta" for="entUni">Entidad de la universidad</label>
+                <app-jcf-select id="entUni" [opciones]="entidades" campoValor="iCveEntidadFederativa" campoTexto="cDescEntidadFederativa"
+                [(ngModel)]="formulario.iCveEntidadUniversidad" (cambio)="cargarUniversidades()"></app-jcf-select>
+              </div>
+
+              <div class="jcf-campo" *ngIf="requiereUniversidad"
+                   [class.jcf-campo--requerido]="esRequeridoSinCapturar('iCveUniversidad')">
+                <label class="jcf-etiqueta" for="uni">Universidad</label>
+                <app-jcf-select id="uni" [opciones]="universidades" campoValor="iCveUniversidad" campoTexto="cDescUniversidad"
+                [(ngModel)]="formulario.iCveUniversidad" [disabled]="!formulario.iCveEntidadUniversidad" (cambio)="onUniversidadChange()"></app-jcf-select>
+              </div>
+
+              <div class="jcf-campo" *ngIf="requiereUniversidad && formulario.iCveUniversidad === OTRA_UNIVERSIDAD"
+                   [class.jcf-campo--requerido]="esRequeridoSinCapturar('cOtraUniversidad')">
+                <label class="jcf-etiqueta" for="otraUni">¿Cuál universidad?</label>
+                <input id="otraUni" type="text" class="jcf-input" maxlength="500"
+                       [(ngModel)]="formulario.cOtraUniversidad" (input)="calcularAvance()"
+                       placeholder="Nombre de la universidad">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Contacto -->
+      <div class="jcf-card jcf-card--pad seccion">
+        <span class="jcf-seccion-titulo">4 · Contacto</span>
+        <div class="rejilla rejilla--ancha">
+          <div class="jcf-campo">
+            <label class="jcf-etiqueta">Correo electrónico *</label>
+            <input type="email" class="jcf-input" [value]="derivados.cCorreo || ''" readonly>
+          </div>
+          <div class="jcf-campo">
+            <label class="jcf-etiqueta">Teléfono *</label>
+            <input type="tel" class="jcf-input" [value]="derivados.cTelefono || ''" readonly>
+          </div>
+          <div class="jcf-campo">
+            <label class="jcf-etiqueta">Fecha de inicio *</label>
+            <input type="text" class="jcf-input" [value]="derivados.dFechaInicio | date:'dd/MM/yyyy'" readonly>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Información laboral y operativa -->
+      <div class="jcf-card jcf-card--pad seccion">
+        <span class="jcf-seccion-titulo">5 · Información laboral y operativa</span>
+
+        <div class="jcf-nota jcf-nota--info" *ngIf="!derivados.iCveComunidad">
+          <mat-icon>info</mat-icon>
+          <span>
+            Este joven todavía no tiene Comunidad Milpera asignada. La asignación se hace
+            desde "Mis Jóvenes" y de ahí sale su sede.
+          </span>
+        </div>
+
+        <div class="rejilla rejilla--ancha" *ngIf="derivados.iCveComunidad">
+          <div class="jcf-campo">
+            <label class="jcf-etiqueta">Comunidad Milpera *</label>
+            <input type="text" class="jcf-input" [value]="derivados.cNombreComunidad || ''" readonly>
+          </div>
+        </div>
+      </div>
+
+      <div class="anexo-pie">
+        <span class="jcf-subtitulo">
+          Los campos requeridos se marcan en guinda hasta que se capturan.
+        </span>
+        <div class="anexo-acciones">
+          <button type="button" class="jcf-btn jcf-btn--ghost" (click)="cerrarModal()">Cancelar</button>
+          <button type="button" class="jcf-btn jcf-btn--confirmar" [disabled]="guardando"
+                  (click)="guardarExpediente()">
+            <mat-icon>save</mat-icon>Guardar
+          </button>
+        </div>
+      </div>
+
+    </ng-container>
+  </div>
+</div>
